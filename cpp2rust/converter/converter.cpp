@@ -1967,6 +1967,17 @@ bool Converter::VisitGotoStmt(clang::GotoStmt *stmt) {
   return false;
 }
 
+// TODO: Implement later
+// Without these, the visitor would skip the node and translate its children,
+// which drops the throw and the handlers from the output.
+bool Converter::VisitCXXThrowExpr(clang::CXXThrowExpr *) {
+  llvm::report_fatal_error("throw is not supported");
+}
+
+bool Converter::VisitCXXTryStmt(clang::CXXTryStmt *) {
+  llvm::report_fatal_error("try/catch is not supported");
+}
+
 void Converter::ConvertCondition(clang::Expr *cond) {
   ConvertFullExpression([&] { ConvertBoolOperand(cond); });
 }

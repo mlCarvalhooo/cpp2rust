@@ -355,6 +355,10 @@ public:
 
   virtual bool VisitGotoStmt(clang::GotoStmt *stmt);
 
+  bool VisitCXXThrowExpr(clang::CXXThrowExpr *expr);
+
+  bool VisitCXXTryStmt(clang::CXXTryStmt *stmt);
+
   void ConvertCondition(clang::Expr *cond);
 
   void ConvertBoolOperand(clang::Expr *operand);
