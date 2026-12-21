@@ -26,6 +26,43 @@ GetToolArgs(const std::vector<std::string_view> &cxx_flags) {
   tool_args.insert(tool_args.end(), end_flags.begin(), end_flags.end());
   return tool_args;
 }
+
+// Runs an action over each file in compile_commands.json, in order. Returns
+// whether it succeeded.
+bool RunOnDir(std::string_view build_dir,
+              clang::tooling::FrontendActionFactory &factory) {
+  std::string error_message;
+  auto compile_dbase = clang::tooling::CompilationDatabase::loadFromDirectory(
+      build_dir, error_message);
+  if (!compile_dbase) {
+    return false;
+  }
+
+  std::vector<std::string> files;
+  for (const auto &compile_command : compile_dbase->getAllCompileCommands()) {
+    files.emplace_back(compile_command.Filename);
+  }
+
+  clang::tooling::ClangTool Tool(*compile_dbase, files);
+  Tool.appendArgumentsAdjuster(clang::tooling::getInsertArgumentAdjuster(
+      getPlatformClangBeginFlags(),
+      clang::tooling::ArgumentInsertPosition::BEGIN));
+  Tool.appendArgumentsAdjuster(clang::tooling::getInsertArgumentAdjuster(
+      getPlatformClangEndFlags(), clang::tooling::ArgumentInsertPosition::END));
+  // Redefine __FILE__ to use just the basename, so the generated code
+  // doesn't contain system-specific absolute paths.
+  Tool.appendArgumentsAdjuster(
+      [](const clang::tooling::CommandLineArguments &args,
+         llvm::StringRef filename) {
+        auto result = args;
+        auto basename =
+            std::filesystem::path(filename.str()).filename().string();
+        result.push_back("-Wno-builtin-macro-redefined");
+        result.push_back("-D__FILE__=\"" + basename + "\"");
+        return result;
+      });
+  return Tool.run(&factory) == 0;
+}
 } // namespace
 
 std::optional<std::string>
@@ -38,6 +75,16 @@ DumpMayThrow(std::string_view cc_code,
           GetToolArgs(cxx_flags),
           std::filesystem::path(filename).filename().string(),
           filename.ends_with(".c") ? CLANG_C_COMPILER : CLANG_CXX_COMPILER)) {
+    return std::nullopt;
+  }
+  analysis.Solve();
+  return analysis.Dump();
+}
+
+std::optional<std::string> DumpMayThrowDir(std::string_view build_dir) {
+  MayThrow analysis;
+  MayThrowActionFactory factory(analysis);
+  if (!RunOnDir(build_dir, factory)) {
     return std::nullopt;
   }
   analysis.Solve();
@@ -64,40 +111,11 @@ std::string TranspileSrc(std::string_view cc_code, Model model,
 
 std::string TranspileDir(std::string_view build_dir, Model model,
                          const std::string &rules_dir) {
-  std::string error_message;
-  auto compile_dbase = clang::tooling::CompilationDatabase::loadFromDirectory(
-      build_dir, error_message);
-  if (!compile_dbase) {
-    return {};
-  }
-
-  std::vector<std::string> files;
-  for (const auto &compile_command : compile_dbase->getAllCompileCommands()) {
-    files.emplace_back(compile_command.Filename);
-  }
-
-  clang::tooling::ClangTool Tool(*compile_dbase, files);
-  Tool.appendArgumentsAdjuster(clang::tooling::getInsertArgumentAdjuster(
-      getPlatformClangBeginFlags(),
-      clang::tooling::ArgumentInsertPosition::BEGIN));
-  Tool.appendArgumentsAdjuster(clang::tooling::getInsertArgumentAdjuster(
-      getPlatformClangEndFlags(), clang::tooling::ArgumentInsertPosition::END));
-  // Redefine __FILE__ to use just the basename, so the generated code
-  // doesn't contain system-specific absolute paths.
-  Tool.appendArgumentsAdjuster(
-      [](const clang::tooling::CommandLineArguments &args,
-         llvm::StringRef filename) {
-        auto result = args;
-        auto basename =
-            std::filesystem::path(filename.str()).filename().string();
-        result.push_back("-Wno-builtin-macro-redefined");
-        result.push_back("-D__FILE__=\"" + basename + "\"");
-        return result;
-      });
-
   std::string rs_code;
   FrontendActionFactory factory(rs_code, model, rules_dir);
-  Tool.run(&factory);
+  if (!RunOnDir(build_dir, factory)) {
+    return {};
+  }
   Converter::EmitOpaqueRecords(model, rs_code);
   Converter::EmitUndefinedRecordTraits(model, rs_code);
   Converter::EmitDeferredImpls(rs_code);

@@ -137,11 +137,6 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  if (DumpMayThrow && CcFile.empty()) {
-    llvm::errs() << "ERROR: --dump-may-throw requires --file\n";
-    return EXIT_FAILURE;
-  }
-
   if (!DumpMayThrow && RsFile.empty()) {
     llvm::errs() << "ERROR: please provide the output file with -o\n";
     return EXIT_FAILURE;
@@ -180,7 +175,9 @@ int main(int argc, char *argv[]) {
   std::vector<std::string_view> cxx_flags(CXXFlags.begin(), CXXFlags.end());
 
   if (DumpMayThrow) {
-    auto dump = cpp2rust::DumpMayThrow(cc_code, cxx_flags, CcFile);
+    auto dump = BuildDir.empty()
+                    ? cpp2rust::DumpMayThrow(cc_code, cxx_flags, CcFile)
+                    : cpp2rust::DumpMayThrowDir(BuildDir);
     if (!dump) {
       llvm::errs() << "ERROR: failed to analyze the program\n";
       return EXIT_FAILURE;

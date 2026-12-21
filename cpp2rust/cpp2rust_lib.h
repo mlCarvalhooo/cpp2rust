@@ -24,5 +24,6 @@ std::optional<std::string>
 DumpMayThrow(std::string_view cc_code,
              const std::vector<std::string_view> &cxx_flags,
              std::string_view filename);
+std::optional<std::string> DumpMayThrowDir(std::string_view build_dir);
 
 } // namespace cpp2rust

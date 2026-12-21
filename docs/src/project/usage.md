@@ -70,7 +70,7 @@ function may let escape, instead of translating the program:
 ./build/cpp2rust/cpp2rust --file=<file>.cpp --dump-may-throw
 ```
 
-The `signature` of a function also has the types thrown by other functions that
-must have the same signature, like the overriders of the same virtual method.
-`anything` means that the types aren't known, e.g., as the function isn't
-defined in the file.
+It also works on a whole program, with `--dir`. The `signature` of a function
+also has the types thrown by other functions that must have the same signature,
+like the overriders of the same virtual method. `anything` means that the types
+aren't known, e.g., as the function isn't defined in the program.

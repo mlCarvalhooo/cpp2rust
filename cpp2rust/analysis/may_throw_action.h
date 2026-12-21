@@ -6,6 +6,7 @@
 #include <clang/AST/ASTConsumer.h>
 #include <clang/Frontend/CompilerInstance.h>
 #include <clang/Frontend/FrontendAction.h>
+#include <clang/Tooling/Tooling.h>
 #include <llvm/Support/ErrorHandling.h>
 
 #include <memory>
@@ -41,6 +42,18 @@ private:
     MayThrow &analysis_;
   };
 
+  MayThrow &analysis_;
+};
+
+class MayThrowActionFactory : public clang::tooling::FrontendActionFactory {
+public:
+  explicit MayThrowActionFactory(MayThrow &analysis) : analysis_(analysis) {}
+
+  std::unique_ptr<clang::FrontendAction> create() override {
+    return std::make_unique<MayThrowAction>(analysis_);
+  }
+
+private:
   MayThrow &analysis_;
 };
 } // namespace cpp2rust
