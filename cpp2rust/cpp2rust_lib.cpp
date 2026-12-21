@@ -9,27 +9,51 @@
 
 #include <filesystem>
 
+#include "analysis/may_throw_action.h"
 #include "compat/platform_flags.h"
 #include "converter/converter.h"
 #include "converter/models/converter_refcount.h"
 #include "frontend_action.h"
 
 namespace cpp2rust {
-std::string TranspileSrc(std::string_view cc_code, Model model,
-                         const std::vector<std::string_view> &cxx_flags,
-                         const std::string &rules_dir,
-                         std::string_view filename) {
+namespace {
+std::vector<std::string>
+GetToolArgs(const std::vector<std::string_view> &cxx_flags) {
   auto tool_args = getPlatformClangBeginFlags();
   tool_args.push_back("-fparse-all-comments");
   tool_args.insert(tool_args.end(), cxx_flags.begin(), cxx_flags.end());
   auto end_flags = getPlatformClangEndFlags();
   tool_args.insert(tool_args.end(), end_flags.begin(), end_flags.end());
+  return tool_args;
+}
+} // namespace
 
+std::optional<std::string>
+DumpMayThrow(std::string_view cc_code,
+             const std::vector<std::string_view> &cxx_flags,
+             std::string_view filename) {
+  MayThrow analysis;
+  if (!clang::tooling::runToolOnCodeWithArgs(
+          std::make_unique<MayThrowAction>(analysis), cc_code,
+          GetToolArgs(cxx_flags),
+          std::filesystem::path(filename).filename().string(),
+          filename.ends_with(".c") ? CLANG_C_COMPILER : CLANG_CXX_COMPILER)) {
+    return std::nullopt;
+  }
+  analysis.Solve();
+  return analysis.Dump();
+}
+
+std::string TranspileSrc(std::string_view cc_code, Model model,
+                         const std::vector<std::string_view> &cxx_flags,
+                         const std::string &rules_dir,
+                         std::string_view filename) {
   std::string rs_code;
   clang::tooling::runToolOnCodeWithArgs(
       std::make_unique<FrontendAction>(rs_code, model, /*first=*/true,
                                        rules_dir),
-      cc_code, tool_args, std::filesystem::path(filename).filename().string(),
+      cc_code, GetToolArgs(cxx_flags),
+      std::filesystem::path(filename).filename().string(),
       filename.ends_with(".c") ? CLANG_C_COMPILER : CLANG_CXX_COMPILER);
   Converter::EmitOpaqueRecords(model, rs_code);
   Converter::EmitUndefinedRecordTraits(model, rs_code);

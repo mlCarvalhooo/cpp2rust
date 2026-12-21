@@ -338,6 +338,9 @@ void SetMangleContext(clang::MangleContext *context);
 
 clang::MangleContext *GetMangleContext();
 
+std::string GetMangledName(clang::MangleContext &context,
+                           const clang::NamedDecl *decl);
+
 std::string GetID(const clang::Decl *decl);
 std::string GetMethodID(const clang::CXXMethodDecl *decl);
 

@@ -1567,11 +1567,10 @@ void SetMangleContext(clang::MangleContext *context) {
 
 clang::MangleContext *GetMangleContext() { return mangle_context; }
 
-static std::string GetMangledName(const clang::Decl *decl) {
-  assert(mangle_context);
-  auto *named = clang::cast<clang::NamedDecl>(decl);
-  if (!mangle_context->shouldMangleDeclName(named)) {
-    return named->getNameAsString();
+std::string GetMangledName(clang::MangleContext &context,
+                           const clang::NamedDecl *decl) {
+  if (!context.shouldMangleDeclName(decl)) {
+    return decl->getNameAsString();
   }
   clang::GlobalDecl global;
   if (auto *ctor = clang::dyn_cast<clang::CXXConstructorDecl>(decl)) {
@@ -1579,12 +1578,17 @@ static std::string GetMangledName(const clang::Decl *decl) {
   } else if (auto *dtor = clang::dyn_cast<clang::CXXDestructorDecl>(decl)) {
     global = clang::GlobalDecl(dtor, clang::Dtor_Complete);
   } else {
-    global = clang::GlobalDecl(named);
+    global = clang::GlobalDecl(decl);
   }
   std::string name;
   llvm::raw_string_ostream os(name);
-  mangle_context->mangleName(global, os);
+  context.mangleName(global, os);
   return name;
+}
+
+static std::string GetMangledName(const clang::Decl *decl) {
+  assert(mangle_context);
+  return GetMangledName(*mangle_context, clang::cast<clang::NamedDecl>(decl));
 }
 
 static std::string

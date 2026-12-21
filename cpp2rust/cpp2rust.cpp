@@ -42,7 +42,6 @@ llvm::cl::opt<std::string>
 
 llvm::cl::opt<std::string> RsFile("o", llvm::cl::desc("Path to the Rust file"),
                                   llvm::cl::value_desc("output.rs"),
-                                  llvm::cl::Required,
                                   llvm::cl::cat(cpp2rust_cmdargs));
 
 llvm::cl::opt<std::string>
@@ -56,6 +55,12 @@ llvm::cl::opt<std::string>
     RulesDir("rules",
              llvm::cl::desc("Directory where translation rules are located"),
              llvm::cl::value_desc("rules"), llvm::cl::cat(cpp2rust_cmdargs));
+
+llvm::cl::opt<bool>
+    DumpMayThrow("dump-may-throw",
+                 llvm::cl::desc("Print the types that each function may throw, "
+                                "instead of translating it"),
+                 llvm::cl::init(false), llvm::cl::cat(cpp2rust_cmdargs));
 
 llvm::cl::list<std::string> CXXFlags("cxxflags",
                                      llvm::cl::desc("Additional CXXFLAGS"),
@@ -132,6 +137,16 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
+  if (DumpMayThrow && CcFile.empty()) {
+    llvm::errs() << "ERROR: --dump-may-throw requires --file\n";
+    return EXIT_FAILURE;
+  }
+
+  if (!DumpMayThrow && RsFile.empty()) {
+    llvm::errs() << "ERROR: please provide the output file with -o\n";
+    return EXIT_FAILURE;
+  }
+
   if (!BuildDir.empty() && !CXXFlags.empty()) {
     llvm::errs() << "ERROR: can't combine --dir with --cxxflags\n";
     return EXIT_FAILURE;
@@ -163,6 +178,16 @@ int main(int argc, char *argv[]) {
   }
 
   std::vector<std::string_view> cxx_flags(CXXFlags.begin(), CXXFlags.end());
+
+  if (DumpMayThrow) {
+    auto dump = cpp2rust::DumpMayThrow(cc_code, cxx_flags, CcFile);
+    if (!dump) {
+      llvm::errs() << "ERROR: failed to analyze the program\n";
+      return EXIT_FAILURE;
+    }
+    llvm::outs() << *dump;
+    return EXIT_SUCCESS;
+  }
 
   if (RulesDir.empty()) {
     ResolveRulesDir();
