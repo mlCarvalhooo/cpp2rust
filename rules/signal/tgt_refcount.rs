@@ -3,6 +3,6 @@
 
 use libcc2rs::*;
 
-fn t1() -> FnPtr<fn(i32)> {
+fn t1() -> FnPtr<fn(i32) -> Result<(), Exc>> {
     FnPtr::null()
 }

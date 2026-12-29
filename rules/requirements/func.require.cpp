@@ -11,8 +11,10 @@ template <class Self, class... Args>
 using InvocableResult = decltype(static_cast<Self &(*)()>(nullptr)()(
     static_cast<Args (*)()>(nullptr)()...));
 
+// noexcept(false): the method of the Rust trait returns Result<T, Exc>.
 template <class Self, class... Args>
-auto invoke(Self &f, Args &&...args) -> InvocableResult<Self, Args...> {
+auto invoke(Self &f, Args &&...args) noexcept(false)
+    -> InvocableResult<Self, Args...> {
   return f(static_cast<Args &&>(args)...);
 }
 } // namespace Invocable

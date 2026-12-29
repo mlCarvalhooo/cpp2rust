@@ -94,7 +94,8 @@ unsafe fn f6<T1: CppRandomAccessIterator<T3>, T2, T3>(
     a0: ParameterObject<T1>,
     a1: ParameterObject<T1>,
     a2: ParameterObject<T2>,
-) where
+) -> Result<(), Exc>
+where
     T2: BinaryPredicate<LvalueRef<T3>, LvalueRef<T3>>,
 {
     stable_sort(a0, a1, a2)
@@ -209,7 +210,7 @@ where
         __bytes.push(__c as u8);
         PrefixIncrement::prefix_increment(__it.bind_lvalue());
     }
-    __out.write_all(&__bytes);
+    _ = __out.write_all(&__bytes);
     a2
 }
 

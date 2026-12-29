@@ -112,8 +112,8 @@ fn f65<T1, T2>(a0: &CxxVector<T1, T2>) -> *mut T1 {
     a0.data()
 }
 
-unsafe fn f66<'a, T1, T2>(a0: &CxxVector<T1, T2>, a1: usize) -> &'a mut T1 {
-    &mut *a0.at(a1)
+unsafe fn f66<T1, T2>(a0: &CxxVector<T1, T2>, a1: usize) -> Result<*mut T1, Exc> {
+    a0.at(a1)
 }
 
 unsafe fn f67<
@@ -293,8 +293,8 @@ where
     Swappable::swap(a0, a1)
 }
 
-unsafe fn f98<'a, T1, T2>(a0: &CxxVector<T1, T2>, a1: usize) -> &'a T1 {
-    &*a0.at(a1)
+unsafe fn f98<T1, T2>(a0: &CxxVector<T1, T2>, a1: usize) -> Result<*mut T1, Exc> {
+    a0.at(a1)
 }
 
 unsafe fn f99<'a, T1, T2>(a0: &CxxVector<T1, T2>) -> &'a T1 {
@@ -758,7 +758,7 @@ unsafe fn f156<
 >(
     a0: &mut CxxVector<T1, T2>,
     a1: ParameterObject<T3>,
-) -> usize
+) -> Result<usize, Exc>
 where
     T3: Predicate<LvalueRef<T1>>,
 {

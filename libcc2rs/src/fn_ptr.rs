@@ -10,6 +10,7 @@ use std::rc::Rc;
 use crate::conversion::{
     ConvertibleTo, ConvertibleToUnsafe, copy_initialize, copy_initialize_unsafe,
 };
+use crate::exception::Exc;
 use crate::fn_ptr_arg::{ArgList, ArgRepr, FnPtrArg, FnPtrArgs, record_from_repr};
 use crate::initialization::ZeroInitialization;
 use crate::invocable::{Invocable, InvocableUnsafe};
@@ -402,27 +403,27 @@ macro_rules! impl_fn_ptr_invocable {
         );
     };
     (@gen $(($A:ident $P:ident $a:ident))*) => {
-        impl<$($A, $P,)* R> Invocable<($($A,)*)> for FnPtr<fn($($P),*) -> R>
+        impl<$($A, $P,)* R> Invocable<($($A,)*)> for FnPtr<fn($($P),*) -> Result<R, Exc>>
         where
             R: FnPtrArg,
             $($P: FnPtrArg + ByteRepr + ZeroInitialization, $A: ConvertibleTo<$P>,)*
         {
             type InvocableResult = R;
 
-            fn invoke(this: LvalueRef<Self>, ($($a,)*): ($($A,)*)) -> R {
+            fn invoke(this: LvalueRef<Self>, ($($a,)*): ($($A,)*)) -> Result<R, Exc> {
                 let function = this.as_pointer().with(FnPtr::clone);
                 function.call($(copy_initialize::<$A, $P>($a)),*)
             }
         }
 
-        impl<$($A, $P,)* R> InvocableUnsafe<($($A,)*)> for FnPtr<fn($($P),*) -> R>
+        impl<$($A, $P,)* R> InvocableUnsafe<($($A,)*)> for FnPtr<fn($($P),*) -> Result<R, Exc>>
         where
             R: FnPtrArg,
             $($P: FnPtrArg, $A: ConvertibleToUnsafe<$P>,)*
         {
             type InvocableResult = R;
 
-            unsafe fn invoke(this: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> R {
+            unsafe fn invoke(this: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> Result<R, Exc> {
                 unsafe {
                     let function = (*this.as_ptr()).clone();
                     function.call($(copy_initialize_unsafe::<$A, $P>($a)),*)
@@ -430,13 +431,13 @@ macro_rules! impl_fn_ptr_invocable {
             }
         }
 
-        impl<$($A, $P,)* R> InvocableUnsafe<($($A,)*)> for Option<unsafe fn($($P),*) -> R>
+        impl<$($A, $P,)* R> InvocableUnsafe<($($A,)*)> for Option<unsafe fn($($P),*) -> Result<R, Exc>>
         where
             $($A: ConvertibleToUnsafe<$P>,)*
         {
             type InvocableResult = R;
 
-            unsafe fn invoke(this: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> R {
+            unsafe fn invoke(this: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> Result<R, Exc> {
                 unsafe {
                     let function = (*this.as_ptr()).expect("ub: null fn pointer call");
                     function($(copy_initialize_unsafe::<$A, $P>($a)),*)

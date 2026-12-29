@@ -32,35 +32,18 @@ unsafe fn f7(
     a1: *const ::libc::c_void,
     a2: usize,
     a3: usize,
-    a4: Option<unsafe fn(*const ::libc::c_void, *const ::libc::c_void) -> i32>,
-) -> *mut ::libc::c_void {
-    libc::bsearch(
-        a0,
-        a1,
-        a2,
-        a3,
-        Some(std::mem::transmute::<
-            *const (),
-            unsafe extern "C" fn(*const ::libc::c_void, *const ::libc::c_void) -> i32,
-        >(a4.expect("ub: null fn pointer call") as *const ())),
-    )
+    a4: Option<unsafe fn(*const ::libc::c_void, *const ::libc::c_void) -> Result<i32, Exc>>,
+) -> Result<*mut ::libc::c_void, Exc> {
+    c_bsearch(a0, a1, a2, a3, a4)
 }
 
 unsafe fn f8(
     a0: *mut ::libc::c_void,
     a1: usize,
     a2: usize,
-    a3: Option<unsafe fn(*const ::libc::c_void, *const ::libc::c_void) -> i32>,
-) {
-    libc::qsort(
-        a0,
-        a1,
-        a2,
-        Some(std::mem::transmute::<
-            *const (),
-            unsafe extern "C" fn(*const ::libc::c_void, *const ::libc::c_void) -> i32,
-        >(a3.expect("ub: null fn pointer call") as *const ())),
-    )
+    a3: Option<unsafe fn(*const ::libc::c_void, *const ::libc::c_void) -> Result<i32, Exc>>,
+) -> Result<(), Exc> {
+    c_qsort(a0, a1, a2, a3)
 }
 
 unsafe fn f9(a0: *const libc::c_char, a1: *mut libc::c_char) -> *mut libc::c_char {

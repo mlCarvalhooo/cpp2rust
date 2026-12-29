@@ -15,21 +15,21 @@ use crate::{
     Cpp17InsertableFrom, Cpp17InsertableFromUnsafe, Cpp17MoveInsertable, Cpp17MoveInsertableUnsafe,
     CppInputIterator, CppInputIteratorUnsafe, CppRange, CxxAllocator, CxxAllocatorUnsafe,
     CxxInitializerList, CxxInitializerListUnsafe, DefaultConstructible, DefaultConstructibleUnsafe,
-    Destructible, DestructibleUnsafe, Disjunction, FalseType, FnPtrArg, ForwardIteratorCategory,
-    Indirection, IndirectionUnsafe, InputIteratorTag, IsThreeWayComparable, IteratorTraits,
-    LessThanComparable, LessThanComparableUnsafe, LocalObject, LvalueRef, LvalueRefUnsafe,
-    MoveAssignable, MoveAssignableUnsafe, MoveConstructible, MoveConstructibleUnsafe,
-    MoveIfNoexceptType, MoveIfNoexceptTypeUnsafe, NotEqualComparable, NotEqualComparableUnsafe,
-    ObjectAccess, ObjectAccessUnsafe, ParameterObject, ParameterObjectUnsafe, Predicate,
-    PredicateUnsafe, PrefixIncrement, PrefixIncrementUnsafe, PropagateCopyAssignment,
-    PropagateCopyAssignmentUnsafe, PropagateMoveAssignment, PropagateMoveAssignmentUnsafe,
-    PropagateSwap, PropagateSwapUnsafe, Ptr, RandomAccessIterator, RandomAccessIteratorUnsafe,
-    ReferenceBinding, ReferenceFrom, RvalueRef, RvalueRefUnsafe, StrongOrdering, Swappable,
-    SwappableUnsafe, SynthThreeWay, SynthThreeWayResult, SynthThreeWayResultUnsafe,
-    SynthThreeWayUnsafe, ThreeWayComparable, ThreeWayComparableUnsafe, TrueType, Value,
-    ZeroInitialization, ZeroInitializationUnsafe, copy_constructed_unsafe, is_neq,
-    move_if_noexcept, move_if_noexcept_unsafe, record_from_repr, synth_three_way,
-    synth_three_way_unsafe,
+    Destructible, DestructibleUnsafe, Disjunction, Exc, FalseType, FnPtrArg,
+    ForwardIteratorCategory, Indirection, IndirectionUnsafe, InputIteratorTag,
+    IsThreeWayComparable, IteratorTraits, LessThanComparable, LessThanComparableUnsafe,
+    LocalObject, LvalueRef, LvalueRefUnsafe, MoveAssignable, MoveAssignableUnsafe,
+    MoveConstructible, MoveConstructibleUnsafe, MoveIfNoexceptType, MoveIfNoexceptTypeUnsafe,
+    NotEqualComparable, NotEqualComparableUnsafe, ObjectAccess, ObjectAccessUnsafe,
+    ParameterObject, ParameterObjectUnsafe, Predicate, PredicateUnsafe, PrefixIncrement,
+    PrefixIncrementUnsafe, PropagateCopyAssignment, PropagateCopyAssignmentUnsafe,
+    PropagateMoveAssignment, PropagateMoveAssignmentUnsafe, PropagateSwap, PropagateSwapUnsafe,
+    Ptr, RandomAccessIterator, RandomAccessIteratorUnsafe, ReferenceBinding, ReferenceFrom,
+    RvalueRef, RvalueRefUnsafe, StrongOrdering, Swappable, SwappableUnsafe, SynthThreeWay,
+    SynthThreeWayResult, SynthThreeWayResultUnsafe, SynthThreeWayUnsafe, ThreeWayComparable,
+    ThreeWayComparableUnsafe, TrueType, Value, ZeroInitialization, ZeroInitializationUnsafe,
+    copy_constructed_unsafe, is_neq, move_if_noexcept, move_if_noexcept_unsafe, record_from_repr,
+    synth_three_way, synth_three_way_unsafe,
 };
 
 // std::vector<T, A> in the refcount model. The elements are in an array of
@@ -63,7 +63,7 @@ impl<T: ByteRepr, A: ByteRepr> CxxVector<T, A> {
         self.start.offset(n)
     }
 
-    pub fn at(&self, n: usize) -> Ptr<T> {
+    pub fn at(&self, n: usize) -> Result<Ptr<T>, Exc> {
         checked_element(&self.start, self.len, n)
     }
 
@@ -404,7 +404,10 @@ impl<
     }
 
     // [vector.erasure]/2
-    pub fn erase_if<P>(mut this: impl ObjectAccess<Self>, pred: ParameterObject<P>) -> usize
+    pub fn erase_if<P>(
+        mut this: impl ObjectAccess<Self>,
+        pred: ParameterObject<P>,
+    ) -> Result<usize, Exc>
     where
         T: MoveAssignable,
         P: Predicate<LvalueRef<T>>,
@@ -416,7 +419,7 @@ impl<
             let result: Value<P::InvocableResult> = Rc::new(RefCell::new(P::invoke(
                 LvalueRef::bind(pred.clone()),
                 (LvalueRef::bind(start.offset(i)),),
-            )));
+            )?));
             let value: Value<bool> = Rc::new(RefCell::new(false));
             <P::InvocableResult as ConvertibleTo<bool>>::convert(
                 value.as_pointer(),
@@ -434,7 +437,7 @@ impl<
             kept += 1;
         }
         Self::truncate(&mut this, kept);
-        len - kept
+        Ok(len - kept)
     }
 
     // [sequence.reqmts]/65-67
@@ -1308,7 +1311,7 @@ impl<T, A> CxxVectorUnsafe<T, A> {
 
     /// # Safety
     /// The vector is live.
-    pub unsafe fn at(&self, n: usize) -> *mut T {
+    pub unsafe fn at(&self, n: usize) -> Result<*mut T, Exc> {
         unsafe { checked_element_unsafe(self.start, self.len, n) }
     }
 
@@ -1734,7 +1737,7 @@ impl<
     pub unsafe fn erase_if<P>(
         this: impl ObjectAccessUnsafe<Self>,
         pred: ParameterObjectUnsafe<P>,
-    ) -> usize
+    ) -> Result<usize, Exc>
     where
         T: MoveAssignableUnsafe,
         P: PredicateUnsafe<LvalueRefUnsafe<T>>,
@@ -1748,7 +1751,7 @@ impl<
                 let mut result = P::invoke(
                     LvalueRefUnsafe::bind(pred),
                     (LvalueRefUnsafe::bind(start.add(i)),),
-                );
+                )?;
                 let mut value = false;
                 <P::InvocableResult as ConvertibleToUnsafe<bool>>::convert(
                     &raw mut value,
@@ -1766,7 +1769,7 @@ impl<
                 kept += 1;
             }
             Self::truncate(LvalueRefUnsafe::bind(this), kept);
-            len - kept
+            Ok(len - kept)
         }
     }
 
@@ -2748,12 +2751,17 @@ impl<
     }
 }
 
+// Temporary: std::out_of_range is thrown as an int until classes are supported.
+fn out_of_range() -> Exc {
+    Exc::Int(Rc::new(RefCell::new(42)))
+}
+
 // The capacity after inserting n elements into a vector of len elements.
-fn checked_element<T: ByteRepr>(start: &Ptr<T>, len: usize, n: usize) -> Ptr<T> {
+fn checked_element<T: ByteRepr>(start: &Ptr<T>, len: usize, n: usize) -> Result<Ptr<T>, Exc> {
     if n >= len {
-        panic!("out of bounds access")
+        return Err(out_of_range());
     }
-    start.offset(n)
+    Ok(start.offset(n))
 }
 
 // [vector.cons]/10: a vector is constructed from a range of forward iterators
@@ -3282,11 +3290,11 @@ fn relocate<T: Cpp17MoveInsertable<A> + Cpp17Erasable<A>, A: AllocatorTraits>(
 
 /// # Safety
 /// `start` points to `len` objects.
-unsafe fn checked_element_unsafe<T>(start: *mut T, len: usize, n: usize) -> *mut T {
+unsafe fn checked_element_unsafe<T>(start: *mut T, len: usize, n: usize) -> Result<*mut T, Exc> {
     if n >= len {
-        panic!("out of bounds access")
+        return Err(out_of_range());
     }
-    unsafe { start.add(n) }
+    Ok(unsafe { start.add(n) })
 }
 
 // Storage for n objects from the allocator that alloc points to; null if n is

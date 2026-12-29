@@ -2,14 +2,16 @@
 // Distributed under the MIT license that can be found in the LICENSE file.
 
 use crate::conversion::{BooleanTestable, BooleanTestableUnsafe};
+use crate::exception::Exc;
 use crate::reference::{LvalueRef, LvalueRefUnsafe};
 use crate::reinterpret::ByteRepr;
 
-// [func.require]: `F::invoke(f, (args,...))` is INVOKE(f, args...).
+// [func.require]: `F::invoke(f, (args,...))` is INVOKE(f, args...), which may
+// throw. InvocableResult is the type of its value, without the Result.
 pub trait Invocable<Args>: ByteRepr + Sized {
     type InvocableResult;
 
-    fn invoke(this: LvalueRef<Self>, args: Args) -> Self::InvocableResult;
+    fn invoke(this: LvalueRef<Self>, args: Args) -> Result<Self::InvocableResult, Exc>;
 }
 
 pub trait InvocableUnsafe<Args>: Sized {
@@ -17,7 +19,8 @@ pub trait InvocableUnsafe<Args>: Sized {
 
     /// # Safety
     /// `this` and `args` refer to live objects.
-    unsafe fn invoke(this: LvalueRefUnsafe<Self>, args: Args) -> Self::InvocableResult;
+    unsafe fn invoke(this: LvalueRefUnsafe<Self>, args: Args)
+    -> Result<Self::InvocableResult, Exc>;
 }
 
 // [algorithms.requirements]/6: Predicate, `pred(*first)` converts to bool.

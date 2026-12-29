@@ -98,7 +98,7 @@ fn f65<T1: ByteRepr, T2: ByteRepr>(a0: &CxxVector<T1, T2>) -> Ptr<T1> {
     a0.data()
 }
 
-fn f66<T1: ByteRepr, T2: ByteRepr>(a0: &CxxVector<T1, T2>, a1: usize) -> Ptr<T1> {
+fn f66<T1: ByteRepr, T2: ByteRepr>(a0: &CxxVector<T1, T2>, a1: usize) -> Result<Ptr<T1>, Exc> {
     a0.at(a1)
 }
 
@@ -255,7 +255,7 @@ fn f97<T1: ByteRepr, T2: ByteRepr>(
     Swappable::swap(a0, a1)
 }
 
-fn f98<T1: ByteRepr, T2: ByteRepr>(a0: &CxxVector<T1, T2>, a1: usize) -> Ptr<T1> {
+fn f98<T1: ByteRepr, T2: ByteRepr>(a0: &CxxVector<T1, T2>, a1: usize) -> Result<Ptr<T1>, Exc> {
     a0.at(a1)
 }
 
@@ -716,7 +716,7 @@ fn f156<
 >(
     a0: &mut CxxVector<T1, T2>,
     a1: ParameterObject<T3>,
-) -> usize
+) -> Result<usize, Exc>
 where
     T3: Predicate<LvalueRef<T1>>,
 {
