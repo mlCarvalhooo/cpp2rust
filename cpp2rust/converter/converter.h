@@ -359,6 +359,10 @@ public:
 
   virtual bool VisitGotoStmt(clang::GotoStmt *stmt);
 
+  bool VisitCXXThrowExpr(clang::CXXThrowExpr *expr);
+
+  bool VisitCXXTryStmt(clang::CXXTryStmt *stmt);
+
   void ConvertCondition(clang::Expr *cond);
 
   void ConvertBoolOperand(clang::Expr *operand);
@@ -586,6 +590,56 @@ public:
   void EmitVariadicArgs(llvm::ArrayRef<clang::Expr *> args, bool into_va_arg);
 
   void EmitCall(CallInfo &&info);
+
+  // Exceptions, in exceptions.cpp, which has examples of the translation.
+
+  // What an exception does at the point being converted.
+  enum class ExceptionExit {
+    kTry,         // jumps to the handlers of the enclosing try
+    kReturn,      // is returned by the function
+    kTerminate,   // ends the program, as in C++
+    kUnsupported, // should leave a function that can't return a Result
+  };
+
+  ExceptionExit GetExceptionExit();
+
+  // The label of the block of the enclosing try.
+  std::string GetTryLabel() const;
+
+  // The code that throws an Exc.
+  std::string ThrowException(std::string_view exception);
+
+  // The value of a call that returns a Result, whose exception is propagated.
+  std::string PropagateException(std::string_view call);
+  std::string PropagateException(std::string_view call, ExceptionExit exit);
+
+  // Whether the Rust function returns Result<T, Exc>.
+  static bool ReturnsResult(const clang::FunctionDecl *decl);
+
+  // Whether the function that expr calls does, which may be through a pointer.
+  static bool CallReturnsResult(const clang::CallExpr *expr);
+
+  // Whether an exception that leaves the function ends the program, which is
+  // also the case of most destructors.
+  bool IsNoexcept(const clang::FunctionDecl *decl);
+
+  // Emits the arm of the match for a catch.
+  void ConvertHandler(clang::CXXCatchStmt *handler);
+
+  // The initializer of the variable of a catch. type is the one that it
+  // catches, e.g., int for catch (const int &e).
+  virtual std::string GetCaughtObject(const clang::VarDecl *var,
+                                      clang::QualType type);
+
+  // Whether stmt is an expression whose value Rust may require to be used,
+  // other than the call of a function that returns a Result.
+  bool DiscardsValue(const clang::Stmt *stmt);
+
+  // Whether evaluating expr may throw an exception.
+  bool MayThrow(const clang::Expr *expr);
+
+  // The Rust function that a pointer to the C++ function points to.
+  std::string GetFunctionPointee(const clang::FunctionDecl *decl);
 
   void ConvertGenericCallExpr(clang::CallExpr *expr);
   static bool HoistsArgs(const CallInfo &info);
@@ -904,6 +958,28 @@ protected:
     }
     ~Buffer() { c.rs_code_ = full_code; }
     std::string str() && { return std::move(partial_code); }
+  };
+
+  // Propagates the exception of the call written while in scope, if enabled.
+  class PushPropagate {
+    Converter &c;
+    std::optional<Buffer> call;
+
+  public:
+    PushPropagate(Converter &c, bool enabled) : c(c) {
+      if (enabled) {
+        call.emplace(c);
+      }
+    }
+    ~PushPropagate() {
+      if (call) {
+        auto str = std::move(*call).str();
+        call.reset();
+        c.StrCat(c.PropagateException(str));
+      }
+    }
+    PushPropagate(const PushPropagate &) = delete;
+    PushPropagate &operator=(const PushPropagate &) = delete;
   };
 
   template <auto kOpen, auto kClose> class PushDelim {
@@ -1249,6 +1325,16 @@ protected:
   // Breaks in a for body must leave the loop, not just the labeled body.
   // A switch! macro owns plain breaks; a plain match uses 'switch.
   const char *break_label_ = "";
+
+  // The try blocks and handlers around the code being converted, in the
+  // current function. A handler is not in the try block of its own try.
+  struct ExceptionScope {
+    unsigned try_depth = 0;
+    // The exception of the handler, which throw; throws again. Empty outside of
+    // a handler.
+    std::string caught;
+  };
+  ExceptionScope exception_scope_;
 
   // Local variables hoisted outside a goto_block so that all labels can see and
   // use the variables.

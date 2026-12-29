@@ -492,6 +492,10 @@ bool ReferencesThis(const clang::Stmt *stmt);
 // Whether evaluating `stmt` reads a value from memory, e.g., a pointer.
 bool ReadsMemory(const clang::Stmt *stmt);
 
+// Whether pred holds for stmt or for any statement in it.
+bool AnyStmt(const clang::Stmt *stmt,
+             llvm::function_ref<bool(const clang::Stmt *)> pred);
+
 // Whether stmt materializes a temporary, which a value may point to.
 bool CreatesTemporary(const clang::Stmt *stmt);
 

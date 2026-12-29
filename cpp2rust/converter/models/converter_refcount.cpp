@@ -29,7 +29,9 @@ ConverterRefCount::ConverterRefCount(
 }
 
 void ConverterRefCount::EmitFilePreamble() {
-  StrCat(R"(
+  // An exception can't be ignored.
+  StrCat(R"(#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -822,6 +824,15 @@ ConverterRefCount::GetReferredObjectPointer(std::string_view reference,
   return std::format("{}.as_pointer()", reference);
 }
 
+std::string ConverterRefCount::GetCaughtObject(const clang::VarDecl *var,
+                                               clang::QualType type) {
+  if (var->getType()->isReferenceType()) {
+    return "__object.as_pointer()";
+  }
+  PushConversionKind push(*this, VarConversionKind(var));
+  return BoxValue(Converter::GetCaughtObject(var, type));
+}
+
 void ConverterRefCount::EmitFunctionPreamble(clang::FunctionDecl *decl) {
   Converter::EmitFunctionPreamble(decl);
   PushConversionKind push(*this, ConversionKind::FullRefCount);
@@ -1366,7 +1377,7 @@ void ConverterRefCount::ConvertFunctionToFunctionPointer(
       std::format("FnPtr::<{}>::new({})",
                   ConvertFunctionPointerType(
                       fn_decl->getType()->getAs<clang::FunctionProtoType>()),
-                  GetFunctionRefName(fn_decl)));
+                  GetFunctionPointee(fn_decl)));
 }
 
 void ConverterRefCount::ConvertEqualsNullPtr(clang::Expr *expr) {
@@ -2939,11 +2950,11 @@ pub fn main() {
     ));
     __cpp2rust_init_globals();
     libcc2rs::cpp2rust_exit(main_0(::std::env::args().len() as i32,
-                                argv.decay()));
+                                argv.decay()).unwrap());
 })");
   } else {
     StrCat("pub fn main() { __cpp2rust_init_globals(); "
-           "libcc2rs::cpp2rust_exit(main_0()); }");
+           "libcc2rs::cpp2rust_exit(main_0().unwrap()); }");
   }
 }
 

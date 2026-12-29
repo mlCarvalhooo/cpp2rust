@@ -44,8 +44,10 @@ std::set<std::pair<std::string, std::string>>
     Converter::converted_record_traits_;
 
 void Converter::EmitFilePreamble() {
-  // The body of an unsafe fn is an unsafe context, as in Rust 2021.
-  StrCat(R"(#![allow(unsafe_op_in_unsafe_fn)]
+  // An exception can't be ignored. The body of an unsafe fn is an unsafe
+  // context, as in Rust 2021.
+  StrCat(R"(#![deny(unused_must_use)]
+#![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
 extern crate libcc2rs;
@@ -376,7 +378,7 @@ Converter::Temporary Converter::CreateTemporary(clang::Expr *init,
   temporary.ref = TemporaryPointer(name, type, is_static);
   if (!is_static) {
     temporary.expression = TemporaryReferencePointer(temporary.binding, type);
-    temporary.binding += ';';
+    temporary.binding = "_ = " + temporary.binding + ';';
   }
   borrows_ = outer_borrows;
   return temporary;
@@ -485,13 +487,13 @@ Converter::ConvertFunctionPointerType(const clang::FunctionProtoType *proto) {
     result += "Box<[VaArg]>,";
   }
   result += ')';
+  std::string value_type = "()";
   if (!return_type->isVoidType() && !return_slot) {
-    result +=
-        std::format(" -> {}", IsReferenceToObject(return_type)
-                                  ? GetReferenceMarkerAsString(return_type)
-                                  : ToString(return_type));
+    value_type = IsReferenceToObject(return_type)
+                     ? GetReferenceMarkerAsString(return_type)
+                     : ToString(return_type);
   }
-  return result;
+  return std::format("{} -> Result<{}, Exc>", result, value_type);
 }
 
 bool Converter::VisitPointerType(clang::PointerType *type) {
@@ -707,6 +709,8 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
   auto *pattern = method->getTemplateInstantiationPattern();
   auto result = object ? object->getType() : method->getReturnType();
   bool storage = RequirementBuildsInStorage(method);
+  bool returns_value = !storage && !result->isVoidType();
+  bool returns_result = ReturnsResult(method);
   bool has_pack =
       pattern->getNumParams() > 0 &&
       pattern->getParamDecl(pattern->getNumParams() - 1)->isParameterPack();
@@ -740,8 +744,11 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
       StrCat(tuple + overload_tag + ')');
     }
   }
-  if (!storage && !result->isVoidType()) {
-    StrCat(token::kArrow, GetRequirementArgAsString(result));
+  auto value_type = returns_value ? GetRequirementArgAsString(result) : "()";
+  if (returns_result) {
+    StrCat(token::kArrow, std::format("Result<{}, Exc>", value_type));
+  } else if (returns_value) {
+    StrCat(token::kArrow, value_type);
   }
   PushBrace brace(*this);
   if (has_pack) {
@@ -769,10 +776,13 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
     }
     HoistMaterializedTempBindings hoist_temps(*this);
     if (result->isVoidType()) {
+      StrCat("_ =");
       Convert(expr);
       StrCat(token::kSemiColon);
       return;
     }
+    StrCat(returns_result ? "Ok" : "");
+    PushParen ok(*this, returns_result);
     if (result->isReferenceType()) {
       StrCat(GetReferenceMarker(result->isRValueReferenceType()), "::bind");
       PushParen bind(*this);
@@ -781,6 +791,9 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
     }
     ConvertVarInit(result, expr);
   });
+  if (returns_result && !returns_value) {
+    StrCat("Ok(())");
+  }
 }
 
 static void DumpVerbose(const clang::Decl *decl) {
@@ -879,23 +892,30 @@ void Converter::ConvertGotoBlock(clang::CompoundStmt *body) {
 void Converter::ConvertFunctionBody(clang::FunctionDecl *decl) {
   ConvertBodyStmts(decl->getBody());
   if (auto *dtor = clang::dyn_cast<clang::CXXDestructorDecl>(decl)) {
+    if (clang::isa<clang::CXXTryStmt>(decl->getBody())) {
+      llvm::report_fatal_error(
+          "a function-try-block of a destructor is not supported");
+    }
     StrCat(DestroyMembers(dtor->getParent()));
   }
-  if (decl->getReturnType()->isVoidType()) {
-    return;
-  }
+  // The body is a try statement if it isn't a compound one.
   auto compound = clang::dyn_cast<clang::CompoundStmt>(decl->getBody());
-  if (decl->isMain() && compound &&
-      (compound->body_empty() ||
-       !clang::isa<clang::ReturnStmt>(compound->body_back()))) {
-    StrCat('0');
+  bool ends_in_return = compound && !compound->body_empty() &&
+                        clang::isa<clang::ReturnStmt>(compound->body_back());
+  if (decl->getReturnType()->isVoidType()) {
+    if (ReturnsResult(decl) && !ends_in_return) {
+      StrCat("Ok(())");
+    }
     return;
   }
-  if (!compound || compound->body_empty()) {
+  if (decl->isMain() && !ends_in_return) {
+    StrCat("Ok(0)");
     return;
   }
-  if (CompoundHasTopLevelLabel(compound) ||
-      !clang::isa<clang::ReturnStmt>(compound->body_back())) {
+  if (compound && compound->body_empty()) {
+    return;
+  }
+  if (!ends_in_return || CompoundHasTopLevelLabel(compound)) {
     StrCat(R"(panic!("ub: non-void function does not return a value"))");
   }
 }
@@ -1408,9 +1428,12 @@ void Converter::AddAssignmentTraits(const clang::CXXRecordDecl *decl) {
                                  "this", ctx_.getLValueReferenceType(
                                              ctx_.getCanonicalTagType(decl))));
     }
-    StrCat(std::format("{}::{}({}, {});", GetUFCSName(method),
-                       GetMethodName(method), receiver, arg),
-           "this");
+    auto call = std::format("{}::{}({}, {})", GetUFCSName(method),
+                            GetMethodName(method), receiver, arg);
+    if (ReturnsResult(method)) {
+      call = PropagateException(call, ExceptionExit::kUnsupported);
+    }
+    StrCat(call, token::kSemiColon, "this");
   }
 }
 
@@ -1730,6 +1753,10 @@ bool Converter::VisitCXXConstructorDecl(clang::CXXConstructorDecl *decl) {
   if (!IsConvertedConstructor(decl)) {
     return false;
   }
+  if (clang::isa_and_nonnull<clang::CXXTryStmt>(decl->getBody())) {
+    llvm::report_fatal_error(
+        "a function-try-block of a constructor is not supported");
+  }
   ScopedValue push_fn(curr_function_, decl);
 
   StrCat(AccessSpecifierAsString(decl->getAccess()));
@@ -1885,6 +1912,7 @@ static bool IsaSemiColonStmt(const clang::Stmt *stmt) {
   case clang::Stmt::CXXForRangeStmtClass:
   case clang::Stmt::CaseStmtClass:
   case clang::Stmt::DefaultStmtClass:
+  case clang::Stmt::CXXTryStmtClass:
     return false;
   default:
     return true;
@@ -1896,7 +1924,11 @@ bool Converter::Convert(clang::Stmt *stmt) {
   bool exited_visit = false;
   if (stmt &&
       (clang::isa<clang::Expr>(stmt) || clang::isa<clang::ReturnStmt>(stmt))) {
+    auto start = rs_code_->size();
     ConvertFullExpression([&] { exited_visit = TraverseStmt(stmt); });
+    if (rs_code_->size() > start && DiscardsValue(stmt)) {
+      rs_code_->insert(start, "_ = ");
+    }
   } else {
     exited_visit = TraverseStmt(stmt);
   }
@@ -1936,6 +1968,7 @@ bool Converter::VisitDeclStmt(clang::DeclStmt *stmt) {
     auto *var = clang::dyn_cast<clang::VarDecl>(decl);
     if (clang::isa<clang::TagDecl>(decl) || (var && var->isStaticLocal())) {
       Buffer buf(*this);
+      ScopedValue no_try(exception_scope_, {});
       Convert(decl);
       hoisted_records_ += std::move(buf).str();
       continue;
@@ -1959,14 +1992,16 @@ bool Converter::VisitDeclStmt(clang::DeclStmt *stmt) {
 bool Converter::VisitReturnStmt(clang::ReturnStmt *stmt) {
   ScopedValue return_value(return_value_, stmt->getRetValue());
   auto return_type = curr_function_->getReturnType();
+  bool returns_result = ReturnsResult(curr_function_);
   if (auto *value = stmt->getRetValue(); value && UsesReturnSlot(return_type)) {
     InitializeReturnSlot(return_type, value);
-    StrCat(keyword::kReturn, token::kSemiColon);
+    StrCat(keyword::kReturn, returns_result ? "Ok(())" : "", token::kSemiColon);
     return false;
   }
   if (!return_type->isVoidType()) {
     HoistMaterializedTempBindings hoist_temps(*this);
-    StrCat(keyword::kReturn);
+    StrCat(keyword::kReturn, returns_result ? "Ok" : "");
+    PushParen ok(*this, returns_result);
     bool bind = IsReferenceToObject(return_type);
     if (bind) {
       StrCat(GetReferenceMarker(return_type->isRValueReferenceType()),
@@ -1986,7 +2021,8 @@ bool Converter::VisitReturnStmt(clang::ReturnStmt *stmt) {
     ConvertVarInit(return_type, stmt->getRetValue());
   } else {
     Convert(stmt->getRetValue());
-    StrCat(token::kSemiColon, keyword::kReturn, token::kSemiColon);
+    StrCat(token::kSemiColon, keyword::kReturn, returns_result ? "Ok(())" : "",
+           token::kSemiColon);
   }
   return false;
 }
@@ -2095,7 +2131,7 @@ bool Converter::VisitAttributedStmt(clang::AttributedStmt *stmt) {
 }
 
 bool Converter::VisitWhileStmt(clang::WhileStmt *stmt) {
-  ScopedValue break_loop(break_label_, "");
+  ScopedValue break_loop(break_label_, "'loop_");
   StrCat("'loop_:");
   ScopedValue no_inc(continue_for_, false);
   if (auto *cond_var = stmt->getConditionVariableDeclStmt()) {
@@ -2124,7 +2160,7 @@ void Converter::ConvertConditionVariableTest(clang::DeclStmt *cond_var,
 }
 
 bool Converter::VisitDoStmt(clang::DoStmt *stmt) {
-  ScopedValue break_loop(break_label_, "");
+  ScopedValue break_loop(break_label_, "'loop_");
   const char *control_var = "__do_while";
   StrCat(keyword::kLet, "mut", control_var, token::kAssign, keyword::kTrue,
          token::kSemiColon);
@@ -2143,7 +2179,7 @@ bool Converter::VisitDoStmt(clang::DoStmt *stmt) {
 }
 
 bool Converter::VisitForStmt(clang::ForStmt *stmt) {
-  ScopedValue break_loop(break_label_, stmt->getInc() ? "'loop_" : "");
+  ScopedValue break_loop(break_label_, "'loop_");
   // The variables of the init statement are only visible in the for.
   PushBrace scope(*this, stmt->getInit() &&
                              clang::isa<clang::DeclStmt>(stmt->getInit()));
@@ -2183,7 +2219,7 @@ bool Converter::VisitForStmt(clang::ForStmt *stmt) {
 }
 
 bool Converter::VisitCXXForRangeStmt(clang::CXXForRangeStmt *stmt) {
-  ScopedValue break_loop(break_label_, "");
+  ScopedValue break_loop(break_label_, "'loop_");
   PushBrace scope(*this);
   Convert(stmt->getInit());
   Convert(stmt->getRangeStmt());
@@ -2476,20 +2512,20 @@ void Converter::ConvertCallToOstream(clang::CallExpr *expr) {
   // The pieces are written at once, as the stream is not buffered.
   auto write_raw_args = [&]() {
     if (raw_args.size() == 1) {
-      StrCat(stream_str, ".write_all(", raw_args.front(), ");");
+      StrCat("_ =", stream_str, ".write_all(", raw_args.front(), ");");
     } else if (!raw_args.empty()) {
       std::string pieces;
       for (const auto &piece : raw_args) {
         pieces += std::format("({} as &[u8]),", piece);
       }
-      StrCat(stream_str, ".write_all(&([", pieces, "].concat()));");
+      StrCat("_ =", stream_str, ".write_all(&([", pieces, "].concat()));");
     }
     raw_args.clear();
   };
 
   auto write_fmt_args = [&]() {
     if (!fmt_args.empty() || !fmt.empty()) {
-      StrCat("write!(", stream_str, ',',
+      StrCat("_ =", "write!(", stream_str, ',',
              std::format(R"("{}",)", std::move(fmt)), std::move(fmt_args),
              ");");
       fmt_args.clear();
@@ -2498,12 +2534,16 @@ void Converter::ConvertCallToOstream(clang::CallExpr *expr) {
   };
 
   size_t i = 0;
+  // What comes before an argument that throws is written.
+  auto joins_write = [&](bool pending) {
+    return i < arg_count && !(pending && MayThrow(args[i]));
+  };
   while (i < arg_count) {
-    while (i < arg_count &&
+    while (joins_write(!fmt.empty()) &&
            GetFmtArg(args[i], fmt, fmt_args, fmt_trait, fmt_width))
       ++i;
     write_fmt_args();
-    while (i < arg_count && GetRawArg(args[i], raw_args))
+    while (joins_write(!raw_args.empty()) && GetRawArg(args[i], raw_args))
       ++i;
     write_raw_args();
   }
@@ -2725,7 +2765,7 @@ void Converter::ConvertFunctionToFunctionPointer(
     return;
   }
   EmitFresh(std::format(
-      "Some({} as {} {})", GetFunctionRefName(fn_decl), keyword_unsafe_,
+      "Some({} as {} {})", GetFunctionPointee(fn_decl), keyword_unsafe_,
       ConvertFunctionPointerType(
           fn_decl->getType()->getAs<clang::FunctionProtoType>())));
 }
@@ -2805,8 +2845,14 @@ Converter::CallInfo Converter::CollectCallInfo(clang::CallExpr *expr) {
 
   // Inline arguments that don't alias
   clang::Expr *receiver = GetCallObject(expr);
+  // An exception shows the order of evaluation, and the receiver is first.
+  bool receiver_first = receiver && receiver->HasSideEffects(ctx_);
   for (auto &ca : info.args) {
     if (ca.kind != Kind::Hoisted) {
+      continue;
+    }
+    if (receiver_first) {
+      ca.kind = Kind::Inline;
       continue;
     }
     bool aliases = receiver && ArgsMayConflict(ca.expr, receiver);
@@ -2818,6 +2864,16 @@ Converter::CallInfo Converter::CollectCallInfo(clang::CallExpr *expr) {
     }
     if (!aliases) {
       ca.kind = Kind::Inline;
+    }
+  }
+
+  // An argument that throws is evaluated in order with the others.
+  if (!receiver_first && HoistsArgs(info)) {
+    for (auto &ca : info.args) {
+      if (ca.kind == Kind::Inline && ca.expr->HasSideEffects(ctx_) &&
+          !clang::isa<clang::MaterializeTemporaryExpr>(ca.expr)) {
+        ca.kind = Kind::Hoisted;
+      }
     }
   }
 
@@ -2981,6 +3037,7 @@ void Converter::EmitVariadicArgs(llvm::ArrayRef<clang::Expr *> args,
 void Converter::EmitCall(CallInfo &&info) {
   EmitHoistedArgs(info);
 
+  PushPropagate propagate(*this, CallReturnsResult(info.expr));
   if (info.is_fn_ptr_call) {
     EmitFnPtrCall(info.expr);
   } else if (info.is_libc_passthrough) {
@@ -3032,6 +3089,7 @@ void Converter::ConvertUserOperatorCall(clang::CXXOperatorCallExpr *expr) {
   PushParen outer(*this, block);
   PushBrace brace(*this, block);
   EmitHoistedArgs(info);
+  PushPropagate propagate(*this, CallReturnsResult(expr));
   if (auto *method = clang::dyn_cast<clang::CXXMethodDecl>(callee)) {
     if (method->isInstance()) {
       SetUFCSReceiver(expr->getArg(0), false, method);
@@ -3942,6 +4000,9 @@ void Converter::ConvertBinaryOperator(clang::BinaryOperator *expr) {
       PushExprKind push(*this, ExprKind::Void);
       ScopedValue outlive(temporaries_outlive_block_, true);
       effect = ToString(lhs);
+      if (!effect.empty() && DiscardsValue(lhs)) {
+        effect = "_ = " + effect;
+      }
     }
 
     ScopedValue outlive(temporaries_outlive_block_,
@@ -5807,6 +5868,7 @@ void Converter::ConvertLambdaClosure(const clang::CXXRecordDecl *decl,
   }
   EmitFunctionPreamble(call_operator);
   ScopedValue push_fn(curr_function_, call_operator);
+  ScopedValue no_try(exception_scope_, {});
   ScopedValue function_body(in_const_initializer_, false);
   ScopedValue runtime_body(constant_evaluated_, false);
   ConvertFunctionBody(curr_function_);
@@ -6419,15 +6481,26 @@ void Converter::ConvertParamList(llvm::ArrayRef<clang::ParmVarDecl *> params,
 
 void Converter::ConvertFunctionReturnType(clang::FunctionDecl *decl) {
   auto return_type = decl->getReturnType();
-  if (return_type->isVoidType() || UsesReturnSlot(return_type)) {
+  bool returns_result = ReturnsResult(decl);
+  bool returns_value =
+      !return_type->isVoidType() && !UsesReturnSlot(return_type);
+  if (!returns_value && !returns_result) {
     return;
   }
   StrCat(token::kArrow);
-  if (IsReferenceToObject(return_type)) {
-    StrCat(GetReferenceMarkerAsString(return_type));
-    return;
+  if (returns_result) {
+    StrCat("Result<");
   }
-  Convert(return_type);
+  if (!returns_value) {
+    StrCat("()");
+  } else if (IsReferenceToObject(return_type)) {
+    StrCat(GetReferenceMarkerAsString(return_type));
+  } else {
+    Convert(return_type);
+  }
+  if (returns_result) {
+    StrCat(", Exc>");
+  }
 }
 
 void Converter::ConvertFunctionMain(const clang::FunctionDecl *decl) {
@@ -6440,12 +6513,12 @@ pub fn main() {
     argv.push(::std::ptr::null_mut());
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0((argv.len() - 1) as i32, argv.as_mut_ptr()) as i32)
+        libcc2rs::cpp2rust_exit(main_0((argv.len() - 1) as i32, argv.as_mut_ptr()).unwrap() as i32)
     }
 })");
   } else {
     StrCat("pub fn main() { unsafe { __cpp2rust_init_globals(); "
-           "libcc2rs::cpp2rust_exit(main_0() as i32); } }");
+           "libcc2rs::cpp2rust_exit(main_0().unwrap() as i32); } }");
   }
 }
 
@@ -6586,6 +6659,7 @@ void Converter::AddDefaultTrait(const clang::RecordDecl *decl) {
     PushBrace fn_brace(*this);
     StrCat(keyword_unsafe_);
     PushBrace unsafe_brace(*this);
+    ScopedValue push_fn(curr_function_, default_ctor);
     ConvertDefaultValue(clang::cast<clang::CXXRecordDecl>(decl), default_ctor);
   }
 }
@@ -7351,6 +7425,9 @@ std::string Converter::GetMappedAsString(clang::Expr *expr, clang::Expr **args,
   }
   mut_borrows_ = std::move(saved_borrows);
   borrowed_args_ = std::move(saved_borrowed_args);
+  if (tgt_ir->throws) {
+    result = PropagateException(result);
+  }
 
   // A pointer that the rule returns doesn't need the borrows of its arguments,
   // e.g., of the map that std::map::operator[] inserts into, which end with

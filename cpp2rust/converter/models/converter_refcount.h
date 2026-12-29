@@ -212,6 +212,9 @@ public:
   bool VisitStmtExpr(clang::StmtExpr *expr) override;
   bool VisitReturnStmt(clang::ReturnStmt *stmt) override;
 
+  std::string GetCaughtObject(const clang::VarDecl *var,
+                              clang::QualType type) override;
+
   void ConvertScalarInitList(clang::InitListExpr *expr) override;
   void ConvertRecordInitList(clang::InitListExpr *expr, bool is_empty) override;
   void ConvertUnionInitList(clang::InitListExpr *expr,

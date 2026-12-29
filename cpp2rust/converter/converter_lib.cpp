@@ -80,6 +80,7 @@ static const char rust_keywords[][12] = {
     // Standard library keywords
     "vec",
     "Err",
+    "Result",
 };
 
 namespace cpp2rust {
@@ -2507,7 +2508,10 @@ bool IsMethodOnPtr(const clang::CXXMethodDecl *method) {
 clang::ConditionalOperator *
 MakeConditionalAddrOf(clang::ASTContext &ctx,
                       clang::ConditionalOperator *expr) {
-  auto addr_of = [&](clang::Expr *branch) {
+  auto addr_of = [&](clang::Expr *branch) -> clang::Expr * {
+    if (clang::isa<clang::CXXThrowExpr>(branch->IgnoreParens())) {
+      return branch;
+    }
     return clang::UnaryOperator::Create(
         ctx, branch, clang::UO_AddrOf, ctx.getPointerType(branch->getType()),
         clang::VK_PRValue, clang::OK_Ordinary, branch->getExprLoc(), false,
@@ -2679,9 +2683,8 @@ GetAllVars(const clang::Stmt *stmt) {
   return vars;
 }
 
-// Whether pred holds for stmt or for any statement in it.
-static bool AnyStmt(const clang::Stmt *stmt,
-                    llvm::function_ref<bool(const clang::Stmt *)> pred) {
+bool AnyStmt(const clang::Stmt *stmt,
+             llvm::function_ref<bool(const clang::Stmt *)> pred) {
   return stmt &&
          (pred(stmt) ||
           std::ranges::any_of(stmt->children(), [&](const clang::Stmt *child) {
@@ -3326,7 +3329,8 @@ static bool SwitchCaseHasFallthrough(clang::Stmt *stmt) {
   if (clang::isa<clang::BreakStmt>(stmt) ||
       clang::isa<clang::ContinueStmt>(stmt) ||
       clang::isa<clang::ReturnStmt>(stmt) ||
-      clang::isa<clang::GotoStmt>(stmt)) {
+      clang::isa<clang::GotoStmt>(stmt) ||
+      clang::isa<clang::CXXThrowExpr>(stmt)) {
     return false;
   }
   return true;
