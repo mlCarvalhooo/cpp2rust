@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -32,15 +34,15 @@ impl Counted {
         (*copies_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-pub fn make_counted_1(__return: Ptr<Counted>) {
+pub fn make_counted_1(__return: Ptr<Counted>) -> Result<(), Exc> {
     Counted::constructor_1(__return.clone(), 5, 6);
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(s, Counted::constructor_1(1, 2));
     object!(
         __decomp_2,
@@ -57,12 +59,12 @@ fn main_0() -> i32 {
     assert!((copies_0.with(|rc| *rc.borrow()) == 1));
     assert!((__decomp_4.with(|__s| __s.x) == 1));
     object!(__decomp_5, (Counted), |__decomp_5| ({
-        make_counted_1(__decomp_5.clone())
+        make_counted_1(__decomp_5.clone())?
     }));
     assert!((copies_0.with(|rc| *rc.borrow()) == 1));
     assert!(({ (*__decomp_5.borrow()).x } == 5));
     assert!(({ (*__decomp_5.borrow()).y } == 6));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = copies_0.with(|_| ());

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -83,7 +85,7 @@ impl CopyAssignable for Buffer {
         return LvalueRef::bind((this).clone());
     }
 }
-pub fn sum_2(b: LvalueRef<Const<Buffer>>) -> i32 {
+pub fn sum_2(b: LvalueRef<Const<Buffer>>) -> Result<i32, Exc> {
     let b = b.const_cast();
     let mut s: i32 = 0;
     {
@@ -95,13 +97,13 @@ pub fn sum_2(b: LvalueRef<Const<Buffer>>) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     {
         object!(a, Buffer::constructor_1(4));
         object!(b, Buffer::constructor_2(LvalueRef::bind(a.as_pointer())));
@@ -120,8 +122,8 @@ fn main_0() -> i32 {
         );
         assign!(c = c);
         assert!((copies_1.with(|rc| *rc.borrow()) == 2));
-        assert!((({ sum_2(LvalueRef::bind(a.as_pointer()),) }) == 6));
-        assert!((({ sum_2(LvalueRef::bind(b.as_pointer()),) }) == 106));
+        assert!((({ sum_2(LvalueRef::bind(a.as_pointer()),)? }) == 6));
+        assert!((({ sum_2(LvalueRef::bind(b.as_pointer()),)? }) == 106));
         object!(d, Buffer::constructor_2(LvalueRef::bind(a.as_pointer())));
         assert!(
             ((alive_0.with(|rc| *rc.borrow()) == 4) && (copies_1.with(|rc| *rc.borrow()) == 3))
@@ -137,7 +139,7 @@ fn main_0() -> i32 {
         );
     }
     assert!((alive_0.with(|rc| *rc.borrow()) == 0));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = alive_0.with(|_| ());

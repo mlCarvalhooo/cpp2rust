@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -30,17 +32,17 @@ pub struct HasTwoShorts {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut pm: DataMemberPointer =
         DataMemberPointer::from_offset(offset_of_field!(HasTwoInts, second) as isize);
     let obj: Value<HasTwoShorts> = Rc::new(RefCell::new(HasTwoShorts {
         first: 3_i16,
         second: 4_i16,
     }));
-    return ((obj.as_pointer().reinterpret_cast::<HasTwoInts>())
+    return Ok(((obj.as_pointer().reinterpret_cast::<HasTwoInts>())
         .member::<i32>(pm)
-        .read());
+        .read()));
 }
 pub fn __cpp2rust_init_globals() {}

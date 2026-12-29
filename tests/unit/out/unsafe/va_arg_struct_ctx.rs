@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,12 +18,13 @@ pub unsafe fn set_error_0(
     mut ctx: *mut context,
     mut fmt: *const libc::c_char,
     __args: Box<[VaArg]>,
-) {
+) -> Result<(), Exc> {
     if ((*ctx).verbose != 0) {
         let mut ap: *const VaArg = ::std::ptr::null();
         ap = __args.as_ptr();
         (*ctx).last_error = ap.arg::<i32>();
     }
+    Ok(())
 }
 #[repr(C)]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
@@ -30,22 +32,22 @@ pub union value {
     pub i: i32,
     pub l: i64,
 }
-pub unsafe fn pick_1(mut use_long: i32, __args: Box<[VaArg]>) -> i64 {
+pub unsafe fn pick_1(mut use_long: i32, __args: Box<[VaArg]>) -> Result<i64, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     let mut v: value = ap.arg::<value>();
     if (use_long != 0) {
-        return v.l;
+        return Ok(v.l);
     }
-    return (v.i as i64);
+    return Ok((v.i as i64));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut ctx: context = <context>::default();
     ctx.verbose = 1;
     ctx.last_error = 0;
@@ -53,20 +55,20 @@ unsafe fn main_0() -> i32 {
         (&mut ctx as *mut context),
         (c"error %d".as_ptr().cast_mut()).cast_const(),
         Box::new([(42).into()]),
-    );
+    )?;
     assert!(((ctx.last_error) == (42)));
     ctx.verbose = 0;
     set_error_0(
         (&mut ctx as *mut context),
         (c"error %d".as_ptr().cast_mut()).cast_const(),
         Box::new([(99).into()]),
-    );
+    )?;
     assert!(((ctx.last_error) == (42)));
     let mut v: value = <value>::default();
     v.l = ((1_i64) << (40));
-    assert!(((pick_1(1, Box::new([(v).into(),]))) == ((1_i64) << (40))));
+    assert!(((pick_1(1, Box::new([(v).into(),]))?) == ((1_i64) << (40))));
     v.i = 7;
-    assert!(((pick_1(0, Box::new([(v).into(),]))) == (7_i64)));
-    return 0;
+    assert!(((pick_1(0, Box::new([(v).into(),]))?) == (7_i64)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

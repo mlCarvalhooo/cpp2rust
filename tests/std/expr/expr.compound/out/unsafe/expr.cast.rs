@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,20 +8,22 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn set_0(r: LvalueRef<i32>) {
+pub unsafe fn set_0(r: LvalueRef<i32>) -> Result<(), Exc> {
     let r = (r.as_ptr() as *mut i32);
     (*r) = 7;
+    Ok(())
 }
-pub unsafe fn take_1(r: RvalueRef<i32>) {
+pub unsafe fn take_1(r: RvalueRef<i32>) -> Result<(), Exc> {
     let r = (r.as_ptr() as *mut i32);
     (*r) = 8;
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut v: i32 = 1;
     let cr: *const i32 = &v;
-    set_0(LvalueRef::bind((&raw const (*cr) as *mut i32)));
+    set_0(LvalueRef::bind((&raw const (*cr) as *mut i32)))?;
     assert!(((v) == (7)));
-    take_1(RvalueRef::bind((&raw const (*cr) as *mut i32)));
+    take_1(RvalueRef::bind((&raw const (*cr) as *mut i32)))?;
     assert!(((v) == (8)));
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_),
@@ -35,15 +38,16 @@ pub unsafe fn test_2() {
         (2),
     );
     assert!((((vec_).size()) == (2_usize)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_2()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

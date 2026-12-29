@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,31 +8,35 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn identity_0(mut x: i32) -> i32 {
-    return x;
+pub unsafe fn identity_0(mut x: i32) -> Result<i32, Exc> {
+    return Ok(x);
 }
-pub unsafe fn apply_1(mut x: i32, mut fn_: Option<unsafe fn(i32) -> i32>) -> i32 {
+pub unsafe fn apply_1(
+    mut x: i32,
+    mut fn_: Option<unsafe fn(i32) -> Result<i32, Exc>>,
+) -> Result<i32, Exc> {
     if !(fn_).is_none() {
-        return (fn_).unwrap()(x);
+        return Ok((fn_).unwrap()(x)?);
     }
-    return x;
+    return Ok(x);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((apply_1(5, None,)) == (5)));
-    assert!(((apply_1(5, None,)) == (5)));
-    assert!(((apply_1(5, Some(identity_0 as unsafe fn(i32) -> i32),)) == (5)));
-    let mut negate: Option<unsafe fn(i32) -> i32> = Some(|mut x: i32| -> i32 {
-        unsafe {
-            return -x;
-        }
-    });
-    assert!(((apply_1(5, negate,)) == (-5_i32)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((apply_1(5, None,)?) == (5)));
+    assert!(((apply_1(5, None,)?) == (5)));
+    assert!(((apply_1(5, Some(identity_0 as unsafe fn(i32) -> Result<i32, Exc>),)?) == (5)));
+    let mut negate: Option<unsafe fn(i32) -> Result<i32, Exc>> =
+        Some(|mut x: i32| -> Result<i32, Exc> {
+            unsafe {
+                return Ok(-x);
+            }
+        });
+    assert!(((apply_1(5, negate,)?) == (-5_i32)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

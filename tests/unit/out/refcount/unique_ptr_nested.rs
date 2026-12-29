@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -39,9 +41,9 @@ impl Outer {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let o: Value<Option<Value<Outer>>> = Rc::new(RefCell::new({
         temporary!(__tmp_0: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         Some(new_object::<Outer, _, _>((<RvalueRef<Outer>>::bind(
@@ -71,14 +73,14 @@ fn main_0() -> i32 {
     let _dtor_b = DestroyGuard::new(&b);
     ({ (*b.borrow()).as_pointer() }).write((({ (*a.borrow()).as_pointer() }).read()));
     assert!(((sum + (({ (*b.borrow()).as_pointer() }).read())) == 135));
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for Outer {
     fn construct_from(p: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Outer::constructor_3(__p.clone(), RvalueRef::bind((args).clone()));
             __p

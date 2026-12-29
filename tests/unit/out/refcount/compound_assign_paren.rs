@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,9 +19,9 @@ pub struct Item {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let item: Value<Item> = Rc::new(RefCell::new(Item { flags: 0_u8 }));
     let mut ptr: Ptr<Item> = (item.as_pointer());
     field!((ptr), flags).write({ (((ptr).with(|__s| __s.flags) as i32) | (1 << 0)) as u8 });
@@ -41,6 +43,6 @@ fn main_0() -> i32 {
             .write({ (((ptr).with(|__s| __s.flags) as i32) & ((!(1 << 1) as u8) as i32)) as u8 });
     }
     assert!(((ptr.with(|__s| __s.flags) as i32) == 0));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

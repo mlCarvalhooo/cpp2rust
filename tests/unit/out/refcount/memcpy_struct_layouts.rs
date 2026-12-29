@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -57,9 +59,9 @@ pub struct array {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new((0..64).map(|_| 0_u8).collect::<Box<[u8]>>()));
     let p: Value<Box<[packed]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         packed {
@@ -75,7 +77,7 @@ fn main_0() -> i32 {
             d: 8_i16,
         },
     ])));
-    {
+    _ = {
         let mut __tmp_0 = { (buf.decay()).to_any() };
         (__tmp_0).memcpy(&((p.decay()).to_any()), (16usize));
         ((__tmp_0).clone())
@@ -88,7 +90,7 @@ fn main_0() -> i32 {
             .map(|_| <packed>::default())
             .collect::<Box<[packed]>>(),
     ));
-    {
+    _ = {
         let mut __tmp_1 = { (p2.decay()).to_any() };
         (__tmp_1).memcpy(&((buf.decay()).to_any()), (16usize));
         ((__tmp_1).clone())
@@ -111,7 +113,7 @@ fn main_0() -> i32 {
             c: 6_i8,
         },
     ])));
-    {
+    _ = {
         let mut __tmp_2 = { (buf.decay()).to_any() };
         (__tmp_2).memcpy(&((r.decay()).to_any()), (24usize));
         ((__tmp_2).clone())
@@ -124,7 +126,7 @@ fn main_0() -> i32 {
             .map(|_| <reordered>::default())
             .collect::<Box<[reordered]>>(),
     ));
-    {
+    _ = {
         let mut __tmp_3 = { (r2.decay()).to_any() };
         (__tmp_3).memcpy(&((buf.decay()).to_any()), (24usize));
         ((__tmp_3).clone())
@@ -150,7 +152,7 @@ fn main_0() -> i32 {
             c: 6_i8,
         },
     ])));
-    {
+    _ = {
         let mut __tmp_4 = { (buf.decay()).to_any() };
         (__tmp_4).memcpy(&((n.decay()).to_any()), (48usize));
         ((__tmp_4).clone())
@@ -163,7 +165,7 @@ fn main_0() -> i32 {
             .map(|_| <nested>::default())
             .collect::<Box<[nested]>>(),
     ));
-    {
+    _ = {
         let mut __tmp_5 = { (n2.decay()).to_any() };
         (__tmp_5).memcpy(&((buf.decay()).to_any()), (48usize));
         ((__tmp_5).clone())
@@ -183,7 +185,7 @@ fn main_0() -> i32 {
             x: 2,
         },
     ])));
-    {
+    _ = {
         let mut __tmp_6 = { (buf.decay()).to_any() };
         (__tmp_6).memcpy(&((a.decay()).to_any()), (16usize));
         ((__tmp_6).clone())
@@ -197,7 +199,7 @@ fn main_0() -> i32 {
     let a2: Value<Box<[array]>> = Rc::new(RefCell::new(
         (0..2).map(|_| <array>::default()).collect::<Box<[array]>>(),
     ));
-    {
+    _ = {
         let mut __tmp_7 = { (a2.decay()).to_any() };
         (__tmp_7).memcpy(&((buf.decay()).to_any()), (16usize));
         ((__tmp_7).clone())
@@ -207,6 +209,6 @@ fn main_0() -> i32 {
             && (((array_elem!(a2.decay().offset(1), name, 2).read()) as i32) == 0))
             && ({ (*a2.borrow())[(1) as usize].x } == 2))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

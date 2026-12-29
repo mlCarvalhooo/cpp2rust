@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn sum_0(mut n: i32, __args: Box<[VaArg]>) -> i32 {
+pub unsafe fn sum_0(mut n: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     object!(guard, Guard_1::constructor_1(&mut ap));
@@ -21,7 +22,7 @@ pub unsafe fn sum_0(mut n: i32, __args: Box<[VaArg]>) -> i32 {
             i.prefix_inc();
         }
     }
-    return total;
+    return Ok(total);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -44,7 +45,7 @@ impl Destructible for Guard_1 {
         if (*this).active {}
     }
 }
-pub unsafe fn sum_ptr_2(mut n: i32, __args: Box<[VaArg]>) -> i32 {
+pub unsafe fn sum_ptr_2(mut n: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     let mut cursor: Cursor_3 = Cursor_3 {
@@ -60,7 +61,7 @@ pub unsafe fn sum_ptr_2(mut n: i32, __args: Box<[VaArg]>) -> i32 {
             i.prefix_inc();
         }
     };
-    return total;
+    return Ok(total);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -73,12 +74,12 @@ pub struct Cursor_3 {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((sum_0(3, Box::new([(1).into(), (2).into(), (3).into(),]))) == (6)));
-    assert!(((sum_ptr_2(2, Box::new([(4).into(), (5).into(),]))) == (9)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((sum_0(3, Box::new([(1).into(), (2).into(), (3).into(),]))?) == (6)));
+    assert!(((sum_ptr_2(2, Box::new([(4).into(), (5).into(),]))?) == (9)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

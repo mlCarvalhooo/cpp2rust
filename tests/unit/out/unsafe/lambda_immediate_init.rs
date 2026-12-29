@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,8 +8,8 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn pick_0(mut x: i32) -> i32 {
-    return x;
+pub unsafe fn pick_0(mut x: i32) -> Result<i32, Exc> {
+    return Ok(x);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -29,19 +30,20 @@ impl Default for S {
         unsafe {
             S {
                 j: 10,
-                k: ((FnPtr::<fn() -> i32>::new(|| -> i32 {
+                k: ((FnPtr::<fn() -> Result<i32, Exc>>::new(|| -> Result<i32, Exc> {
                     unsafe {
-                        return 3;
+                        return Ok(3);
                     }
                 })
-                .call())
+                .call()
+                .expect("unsupported exception"))
                     + (1)),
             }
         }
     }
 }
 pub static mut g_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe {
-    FnPtr::<fn() -> i32>::new(|| -> i32 {
+    FnPtr::<fn() -> Result<i32, Exc>>::new(|| -> Result<i32, Exc> {
         unsafe {
             let mut s: i32 = 0;
             {
@@ -53,29 +55,30 @@ pub static mut g_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsaf
                     i.postfix_inc();
                 }
             }
-            return s;
+            return Ok(s);
         }
     })
     .call()
+    .unwrap()
 });
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(
         ((pick_0(
-            FnPtr::<fn() -> i32>::new(|| -> i32 {
+            FnPtr::<fn() -> Result<i32, Exc>>::new(|| -> Result<i32, Exc> {
                 unsafe {
-                    return 237;
+                    return Ok(237);
                 }
             })
-            .call(),
-        )) == (237))
+            .call()?,
+        )?) == (237))
     );
-    assert!(((pick_0(1,)) == (1)));
+    assert!(((pick_0(1,)?) == (1)));
     let mut s: S = <S>::default();
     assert!(((s.k) == (4)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut g_1)) == (10)));
@@ -84,15 +87,15 @@ unsafe fn main_0() -> i32 {
         {
             let a: *mut i32 = &mut a;
         },
-        || -> i32 {
+        || -> Result<i32, Exc> {
             (*a).postfix_inc();
-            return ((*a) * (10));
+            return Ok(((*a) * (10)));
         }
     )
-    .call();
+    .call()?;
     assert!(((c) == (30)));
     assert!(((a) == (3)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const g_1);

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,16 +17,16 @@ pub struct Point {
     pub x: i32,
     pub y: i32,
 }
-pub unsafe fn sum_0(mut p: Point) -> i32 {
-    return ((p.x) + (p.y));
+pub unsafe fn sum_0(mut p: Point) -> Result<i32, Exc> {
+    return Ok(((p.x) + (p.y)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut p: Option<Box<Point>> = Some(new_object::<Point, _, _>(Point { x: 3, y: 4 }));
     let _dtor_p = DestroyGuard::new(&raw mut p);
     (*(p)
@@ -46,8 +47,8 @@ unsafe fn main_0() -> i32 {
         (*(p)
             .as_deref()
             .map_or(::std::ptr::null_mut(), |v| v as *const Point as *mut Point)),
-    );
+    )?;
     assert!(((s) == (30)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut x1: i32 = 1;
     let mut x2: i16 = 2_i16;
     let mut x3: u32 = 4_u32;
@@ -33,6 +35,6 @@ fn main_0() -> i32 {
         }
     }
     assert!((sum == 3));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

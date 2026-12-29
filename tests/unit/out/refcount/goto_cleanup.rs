@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn early_0(mut n: i32) -> i32 {
+pub fn early_0(mut n: i32) -> Result<i32, Exc> {
     let ret: Value<i32> = Rc::new(RefCell::new(0_i32));
     let intentionally_const_var: Value<i32> = Rc::new(RefCell::new(0_i32));
     goto_block!({
@@ -20,13 +22,13 @@ pub fn early_0(mut n: i32) -> i32 {
             *intentionally_const_var.borrow_mut() = 22;
         }
         'out: {
-            return (((*ret.borrow()) + (*intentionally_const_var.borrow()))
-                - (*intentionally_const_var.borrow()));
+            return Ok((((*ret.borrow()) + (*intentionally_const_var.borrow()))
+                - (*intentionally_const_var.borrow())));
         }
     });
     panic!("ub: non-void function does not return a value")
 }
-pub fn from_loop_1(mut n: i32) -> i32 {
+pub fn from_loop_1(mut n: i32) -> Result<i32, Exc> {
     let ret: Value<i32> = Rc::new(RefCell::new(0_i32));
     goto_block!({
         '__entry: {
@@ -47,12 +49,12 @@ pub fn from_loop_1(mut n: i32) -> i32 {
             (*ret.borrow_mut()) = 999;
         }
         'out: {
-            return (*ret.borrow());
+            return Ok((*ret.borrow()));
         }
     });
     panic!("ub: non-void function does not return a value")
 }
-pub fn from_switch_2(mut n: i32) -> i32 {
+pub fn from_switch_2(mut n: i32) -> Result<i32, Exc> {
     let ret: Value<i32> = Rc::new(RefCell::new(0_i32));
     goto_block!({
         '__entry: {
@@ -72,7 +74,7 @@ pub fn from_switch_2(mut n: i32) -> i32 {
             (*ret.borrow_mut()) = 999;
         }
         'out: {
-            return (*ret.borrow());
+            return Ok((*ret.borrow()));
         }
     });
     panic!("ub: non-void function does not return a value")
@@ -84,7 +86,7 @@ pub struct wrapper {
     #[byte_size(8)]
     pub item: Ptr<i32>,
 }
-pub fn via_pointer_3(mut w: Ptr<wrapper>, mut fail: i32) -> i32 {
+pub fn via_pointer_3(mut w: Ptr<wrapper>, mut fail: i32) -> Result<i32, Exc> {
     let ret: Value<i32> = Rc::new(RefCell::new(0_i32));
     let item: Value<Ptr<i32>> = Rc::new(RefCell::new(Ptr::<i32>::null()));
     goto_block!({
@@ -98,12 +100,12 @@ pub fn via_pointer_3(mut w: Ptr<wrapper>, mut fail: i32) -> i32 {
             (*ret.borrow_mut()) = { ((*item.borrow()).read()) };
         }
         'out: {
-            return (*ret.borrow());
+            return Ok((*ret.borrow()));
         }
     });
     panic!("ub: non-void function does not return a value")
 }
-pub fn via_arrays_4(mut fail: i32) -> i32 {
+pub fn via_arrays_4(mut fail: i32) -> Result<i32, Exc> {
     let ret: Value<i32> = Rc::new(RefCell::new(0_i32));
     let remain: Value<Box<[u8]>> =
         Rc::new(RefCell::new((0..4).map(|_| 0_u8).collect::<Box<[u8]>>()));
@@ -124,30 +126,30 @@ pub fn via_arrays_4(mut fail: i32) -> i32 {
                 + ((((*name.borrow())[(4) as usize] as i32) == ('\0' as i32)) as i32));
         }
         'out: {
-            return (*ret.borrow());
+            return Ok((*ret.borrow()));
         }
     });
     panic!("ub: non-void function does not return a value")
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ early_0(-1_i32,) }) == -1_i32));
-    assert!((({ early_0(5,) }) == 100));
-    assert!((({ from_loop_1(2,) }) == 999));
-    assert!((({ from_loop_1(10,) }) == 7));
-    assert!((({ from_switch_2(1,) }) == 10));
-    assert!((({ from_switch_2(2,) }) == 999));
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ early_0(-1_i32,)? }) == -1_i32));
+    assert!((({ early_0(5,)? }) == 100));
+    assert!((({ from_loop_1(2,)? }) == 999));
+    assert!((({ from_loop_1(10,)? }) == 7));
+    assert!((({ from_switch_2(1,)? }) == 10));
+    assert!((({ from_switch_2(2,)? }) == 999));
     let value: Value<i32> = Rc::new(RefCell::new(42));
     let w: Value<wrapper> = Rc::new(RefCell::new(wrapper {
         item: (value.as_pointer()),
     }));
-    assert!((({ via_pointer_3((w.as_pointer()), 0,) }) == 42));
-    assert!((({ via_pointer_3((w.as_pointer()), 1,) }) == -1_i32));
-    assert!((({ via_arrays_4(0,) }) == 11));
-    assert!((({ via_arrays_4(1,) }) == -1_i32));
-    return 0;
+    assert!((({ via_pointer_3((w.as_pointer()), 0,)? }) == 42));
+    assert!((({ via_pointer_3((w.as_pointer()), 1,)? }) == -1_i32));
+    assert!((({ via_arrays_4(0,)? }) == 11));
+    assert!((({ via_arrays_4(1,)? }) == -1_i32));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

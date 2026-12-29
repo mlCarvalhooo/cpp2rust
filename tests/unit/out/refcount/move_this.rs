@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,50 +29,50 @@ impl Chain {
         field!(this, v).write((o.with(|__s| __s.v) + 1));
         field!(o, v).write(0);
     }
-    pub fn add_4(this: LvalueRef<Self>, mut n: i32) -> LvalueRef<Chain> {
+    pub fn add_4(this: LvalueRef<Self>, mut n: i32) -> Result<LvalueRef<Chain>, Exc> {
         let this = this.as_pointer();
         {
             field!(this, v).with_mut(|__v| *__v = *__v + n)
         };
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
-    pub fn add_5(this: RvalueRef<Self>, mut n: i32) -> RvalueRef<Chain> {
+    pub fn add_5(this: RvalueRef<Self>, mut n: i32) -> Result<RvalueRef<Chain>, Exc> {
         let this = this.as_pointer();
         {
             field!(this, v).with_mut(|__v| *__v = *__v + n)
         };
-        return RvalueRef::bind((this).clone());
+        return Ok(RvalueRef::bind((this).clone()));
     }
-    pub fn take(this: RvalueRef<Self>, __return: Ptr<Chain>) {
+    pub fn take(this: RvalueRef<Self>, __return: Ptr<Chain>) -> Result<(), Exc> {
         let this = this.as_pointer();
         Chain::constructor_3(__return.clone(), RvalueRef::bind((this).clone()));
-        return;
+        return Ok(());
     }
-    pub fn copy(this: LvalueRef<Const<Self>>, __return: Ptr<Chain>) {
+    pub fn copy(this: LvalueRef<Const<Self>>, __return: Ptr<Chain>) -> Result<(), Exc> {
         let this = this.const_cast();
         Chain::constructor_2(__return.clone(), LvalueRef::bind((this).clone()));
-        return;
+        return Ok(());
     }
-    pub fn self_(this: RvalueRef<Self>) -> RvalueRef<Chain> {
+    pub fn self_(this: RvalueRef<Self>) -> Result<RvalueRef<Chain>, Exc> {
         let this = this.as_pointer();
-        return RvalueRef::bind((this).clone());
+        return Ok(RvalueRef::bind((this).clone()));
     }
 }
-pub fn consume_0(c: ParameterObject<Chain>) -> i32 {
+pub fn consume_0(c: ParameterObject<Chain>) -> Result<i32, Exc> {
     let c = c.as_pointer();
-    return c.with(|__s| __s.v);
+    return Ok(c.with(|__s| __s.v));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, Chain::constructor_1(1));
     ({
         Chain::add_4(
-            LvalueRef::bind(({ Chain::add_4(LvalueRef::bind(a.as_pointer()), 1) }).as_pointer()),
+            LvalueRef::bind(({ Chain::add_4(LvalueRef::bind(a.as_pointer()), 1)? }).as_pointer()),
             1,
-        )
+        )?
     });
     assert!(({ (*a.borrow()).v } == 3));
     object!(b0, Chain::constructor_1(5));
@@ -80,10 +82,10 @@ fn main_0() -> i32 {
             ({
                 Chain::add_5(
                     RvalueRef::bind(
-                        ({ Chain::add_5(RvalueRef::bind(b0.as_pointer()), 1) }).as_pointer(),
+                        ({ Chain::add_5(RvalueRef::bind(b0.as_pointer()), 1)? }).as_pointer(),
                     ),
                     1,
-                )
+                )?
             })
             .as_pointer()
         ))
@@ -98,12 +100,12 @@ fn main_0() -> i32 {
                     Chain::constructor_1(__tmp_0.as_pointer(), 10)
                 )),
                 c.clone(),
-            )
+            )?
         })
     });
     assert!(({ (*c.borrow()).v } == 11));
     object!(d, (Chain), |d| ({
-        Chain::copy(LvalueRef::bind(c.as_pointer()), d.clone())
+        Chain::copy(LvalueRef::bind(c.as_pointer()), d.clone())?
     }));
     assert!((({ (*d.borrow()).v } == 111) && ({ (*c.borrow()).v } == 11)));
     object!(g, Chain::constructor_1(20));
@@ -111,24 +113,24 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Chain > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_1,
                     Chain::constructor_3(
                         __tmp_1.as_pointer(),
                         RvalueRef::bind(
-                            ({ Chain::self_(RvalueRef::bind(g.as_pointer()),) }).as_pointer()
+                            ({ Chain::self_(RvalueRef::bind(g.as_pointer()),)? }).as_pointer()
                         )
                     )
                 );
-                consume_0(ParameterObject::bind(__tmp_1.as_pointer()))
+                consume_0(ParameterObject::bind(__tmp_1.as_pointer()))?
             }) == 21)
         )
     };
     object!(e, Chain::constructor_1(30));
     object!(f, (Chain), |f| ({
-        Chain::take(RvalueRef::bind(e.as_pointer()), f.clone())
+        Chain::take(RvalueRef::bind(e.as_pointer()), f.clone())?
     }));
     assert!((({ (*f.borrow()).v } == 31) && ({ (*e.borrow()).v } == 0)));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

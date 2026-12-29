@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn base_name_0(mut path: Ptr<i8>) -> Ptr<i8> {
+pub fn base_name_0(mut path: Ptr<i8>) -> Result<Ptr<i8>, Exc> {
     let mut slash: Ptr<i8> = {
         let __t = (('/' as i8) as i32) as i8;
         match (path)
@@ -25,27 +27,28 @@ pub fn base_name_0(mut path: Ptr<i8>) -> Ptr<i8> {
             }
         }
     };
-    return if !(slash).is_null() {
+    return Ok(if !(slash).is_null() {
         slash.offset((1) as isize)
     } else {
         path
-    };
+    });
 }
-pub fn log_1(mut file: Ptr<i8>, mut line: i32, mut func: Ptr<i8>) {
-    printf!(b"%s %d %s\n", (file).clone(), line, (func).clone());
+pub fn log_1(mut file: Ptr<i8>, mut line: i32, mut func: Ptr<i8>) -> Result<(), Exc> {
+    _ = printf!(b"%s %d %s\n", (file).clone(), line, (func).clone());
+    Ok(())
 }
-pub fn line_2() -> i32 {
-    return (line!() as u32 as i32);
+pub fn line_2() -> Result<i32, Exc> {
+    return Ok((line!() as u32 as i32));
 }
-pub fn function_3() -> Ptr<i8> {
-    return Ptr::<i8>::from_string_literal(b"function");
+pub fn function_3() -> Result<Ptr<i8>, Exc> {
+    return Ok(Ptr::<i8>::from_string_literal(b"function"));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    printf!(
+fn main_0() -> Result<i32, Exc> {
+    _ = printf!(
         b"%s %d %s\n",
         Ptr::<i8>::from_string_literal(b"macros.cpp"),
         19,
@@ -56,19 +59,19 @@ fn main_0() -> i32 {
             Ptr::<i8>::from_string_literal(b"macros.cpp"),
             20,
             Ptr::<i8>::from_string_literal(b"main"),
-        )
+        )?
     });
     assert!((line!() as u32 > 0_u32));
     assert!(
         (((elem!(
-            ({ base_name_0(Ptr::<i8>::from_string_literal(file!().as_bytes()),) }),
+            ({ base_name_0(Ptr::<i8>::from_string_literal(file!().as_bytes()),)? }),
             0
         )
         .read()) as i32)
             != (('\0' as i8) as i32))
     );
-    assert!((({ line_2() }) > 0));
-    printf!(b"%s\n", ({ function_3() }));
-    return 0;
+    assert!((({ line_2()? }) > 0));
+    _ = printf!(b"%s\n", ({ function_3()? }));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

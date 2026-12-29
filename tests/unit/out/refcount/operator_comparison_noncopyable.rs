@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,15 +8,15 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
+pub fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.data_) } == { y.with(|__s| __s.data_) });
+    return Ok(({ x.with(|__s| __s.data_) } == { y.with(|__s| __s.data_) }));
 }
-pub fn operator_lt_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
+pub fn operator_lt_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.data_) } < { y.with(|__s| __s.data_) });
+    return Ok(({ x.with(|__s| __s.data_) } < { y.with(|__s| __s.data_) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -35,9 +37,9 @@ impl S {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, S::constructor_1(1));
     object!(b, S::constructor_1(2));
     object!(c, S::constructor_1(1));
@@ -46,7 +48,7 @@ fn main_0() -> i32 {
             operator_eq_0(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(c.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -54,7 +56,7 @@ fn main_0() -> i32 {
             operator_lt_1(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(b.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -62,9 +64,9 @@ fn main_0() -> i32 {
             operator_lt_1(
                 LvalueRef::bind(b.as_pointer()),
                 LvalueRef::bind(a.as_pointer()),
-            )
+            )?
         }))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

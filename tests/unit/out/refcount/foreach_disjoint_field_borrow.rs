@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -32,9 +34,9 @@ impl S {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1());
     CxxVector::push_back((field_ptr!(s.as_pointer(), v)).bind_lvalue(), (1));
     {
@@ -53,6 +55,6 @@ fn main_0() -> i32 {
             (*s.borrow_mut()).a.postfix_inc();
         }
     }
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

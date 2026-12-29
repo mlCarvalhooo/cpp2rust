@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,19 +8,19 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn mixed_return_break_0(mut x: i32) -> i32 {
+pub fn mixed_return_break_0(mut x: i32) -> Result<i32, Exc> {
     let mut r: i32 = -1_i32;
     'switch: {
         match { x } {
             __v if __v == 0 => {
-                return 100;
+                return Ok(100);
             }
             __v if __v == 1 => {
                 r = 10;
                 break 'switch;
             }
             __v if __v == 2 => {
-                return 200;
+                return Ok(200);
             }
             _ => {
                 r = 99;
@@ -26,17 +28,17 @@ pub fn mixed_return_break_0(mut x: i32) -> i32 {
             }
         }
     };
-    return r;
+    return Ok(r);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ mixed_return_break_0(0,) }) == 100));
-    assert!((({ mixed_return_break_0(1,) }) == 10));
-    assert!((({ mixed_return_break_0(2,) }) == 200));
-    assert!((({ mixed_return_break_0(99,) }) == 99));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ mixed_return_break_0(0,)? }) == 100));
+    assert!((({ mixed_return_break_0(1,)? }) == 10));
+    assert!((({ mixed_return_break_0(2,)? }) == 200));
+    assert!((({ mixed_return_break_0(99,)? }) == 99));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -58,9 +60,9 @@ impl underscores {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let u: Value<basic> = Rc::new(RefCell::new(<basic>::default()));
     let e: Value<empty> = Rc::new(RefCell::new(<empty>::default()));
     basic::i(u.as_pointer()).write(42);
@@ -68,7 +70,7 @@ fn main_0() -> i32 {
     basic::f(u.as_pointer()).write(3.14_f32);
     assert!(((basic::f(u.as_pointer()).read()) == 3.14_f32));
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_u8).collect::<Box<[u8]>>()));
-    {
+    _ = {
         let mut __tmp_0 = { (buf.decay()).to_any() };
         (__tmp_0).memset((0) as u8, (::std::mem::size_of::<[u8; 4]>()));
         ((__tmp_0).clone())
@@ -109,7 +111,7 @@ fn main_0() -> i32 {
     let mut __: i32 = 1;
     let mut ___: i32 = 2;
     assert!(((__ + ___) == 3));
-    return 0;
+    return Ok(0);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]

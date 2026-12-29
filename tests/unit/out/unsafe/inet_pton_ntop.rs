@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,14 +8,14 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_s6_addr_access_0() {
+pub unsafe fn test_s6_addr_access_0() -> Result<(), Exc> {
     let loopback: [u8; 16] = [
         0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8,
         1_u8,
     ];
     let mut addr: ::libc::in6_addr = std::mem::zeroed();
     let mut ap: *mut ::libc::in6_addr = (&mut addr as *mut ::libc::in6_addr);
-    {
+    _ = {
         let mut __tmp_0 = {
             (((*(&mut addr as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr() as *mut ::libc::c_void)
         };
@@ -62,7 +63,7 @@ pub unsafe fn test_s6_addr_access_0() {
         (&mut ((*(ap as *mut ::libc::in6_addr)).s6_addr)[(3) as usize] as *mut u8);
     (*fourth) = 8_u8;
     assert!(((((*(&mut addr as *mut ::libc::in6_addr)).s6_addr)[(3) as usize] as i32) == (8)));
-    {
+    _ = {
         let mut __tmp_2 =
             { (((*(ap as *mut ::libc::in6_addr)).s6_addr).as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_3 = { (loopback.as_ptr() as *const ::libc::c_void) };
@@ -92,15 +93,16 @@ pub unsafe fn test_s6_addr_access_0() {
             diff
         }) == (0))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_s6_addr_access_0();
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_s6_addr_access_0()?;
     let mut buf: [u8; 16] = [0_u8; 16];
     assert!(
         (({
@@ -237,6 +239,6 @@ unsafe fn main_0() -> i32 {
         })
         .is_null())
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

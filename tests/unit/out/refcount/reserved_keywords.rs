@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -148,14 +150,14 @@ pub fn foo_0(
     mut safe_: i32,
     mut vec_: i32,
     mut dummy: i32,
-) -> i32 {
-    return 0;
+) -> Result<i32, Exc> {
+    return Ok(0);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut s: S = S {
         as_: 0,
         async_: 0,
@@ -236,7 +238,7 @@ fn main_0() -> i32 {
     let mut vec_: i32 = 0;
     let mut l: loop_ = loop_ { t: type_ { v: 3 } };
     let mut t: type_ = l.t;
-    return ({
+    return Ok(({
         foo_0(
             0,
             0,
@@ -277,7 +279,7 @@ fn main_0() -> i32 {
             0,
             0,
             (t.v - 3),
-        )
-    });
+        )?
+    }));
 }
 pub fn __cpp2rust_init_globals() {}

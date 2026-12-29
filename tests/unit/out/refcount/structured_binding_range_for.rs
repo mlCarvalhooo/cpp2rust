@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,9 +21,9 @@ pub struct Pair {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let arr: Value<Box<[Pair]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         Pair {
             first: 1,
@@ -80,6 +82,6 @@ fn main_0() -> i32 {
         }
     }
     assert!((sum == (((3 * 2) + (7 * 4)) + (11 * 6))));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

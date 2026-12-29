@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(a, (CxxVector<i32>), |a| CxxVector::construct(
         (a.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -52,6 +54,7 @@ pub fn test_0() {
             (c.as_pointer()).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -63,13 +66,16 @@ pub struct ordering_Key {
     pub v: i32,
 }
 impl ordering_Key {
-    pub fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<ordering_Key>>) -> bool {
+    pub fn operator_lt(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<ordering_Key>>,
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) }));
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(a, (CxxVector<ordering_Key>), |a| CxxVector::construct(
         (a.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -155,8 +161,9 @@ pub fn test_1() {
             (b.as_pointer()).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     object!(a, (CxxVector<f64>), |a| CxxVector::construct(
         (a.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -196,16 +203,17 @@ pub fn test_2() {
             (b.as_pointer()).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    return Ok(0);
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for ordering_Key {
     type Result = bool;
@@ -213,7 +221,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(
         ((if (0..=255).contains(&(('a' as libc::c_char) as i32)) {
             ((('a' as libc::c_char) as i32) as u8).to_ascii_uppercase() as i32
@@ -35,6 +36,6 @@ unsafe fn main_0() -> i32 {
             (('5' as libc::c_char) as i32)
         }) == (('5' as libc::c_char) as i32))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

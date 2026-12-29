@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,14 +19,14 @@ pub struct Point {
     #[offset(4)]
     pub y: i32,
 }
-pub fn sum_0(mut p: Point) -> i32 {
-    return (p.x + p.y);
+pub fn sum_0(mut p: Point) -> Result<i32, Exc> {
+    return Ok((p.x + p.y));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let p: Value<Option<Value<Point>>> =
         Rc::new(RefCell::new(Some(new_object::<Point, _, _>(Point {
             x: 3,
@@ -38,8 +40,8 @@ fn main_0() -> i32 {
         (({ (*p.borrow()).as_pointer() }).with(|__s| __s.x)
             + ({ (*p.borrow()).as_pointer() }).with(|__s| __s.y)),
     );
-    let mut s: i32 = ({ sum_0({ (*({ (*p.borrow()).as_pointer() }).upgrade().deref()) }) });
+    let mut s: i32 = ({ sum_0({ (*({ (*p.borrow()).as_pointer() }).upgrade().deref()) })? });
     assert!((s == 30));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

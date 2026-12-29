@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,34 +18,37 @@ pub struct node_t {
     pub right: *mut node_t,
     pub value: i32,
 }
-pub unsafe fn find_0(mut node: *mut node_t, mut value: i32) -> *mut node_t {
+pub unsafe fn find_0(mut node: *mut node_t, mut value: i32) -> Result<*mut node_t, Exc> {
     if ((value) < ((*node).value)) && (!(((*node).left).is_null())) {
-        return find_0((*node).left, value);
+        return Ok(find_0((*node).left, value)?);
     } else if ((value) > ((*node).value)) && (!(((*node).right).is_null())) {
-        return find_0((*node).right, value);
+        return Ok(find_0((*node).right, value)?);
     } else if ((value) == ((*node).value)) {
-        return node;
+        return Ok(node);
     }
-    return std::ptr::null_mut();
+    return Ok(std::ptr::null_mut());
 }
-pub unsafe fn insert_1(mut node: *mut node_t, mut new_node: *mut node_t) -> *mut node_t {
+pub unsafe fn insert_1(
+    mut node: *mut node_t,
+    mut new_node: *mut node_t,
+) -> Result<*mut node_t, Exc> {
     if (node).is_null() {
-        return new_node;
+        return Ok(new_node);
     }
     if (((*new_node).value) < ((*node).value)) {
-        (*node).left = insert_1((*node).left, new_node);
+        (*node).left = insert_1((*node).left, new_node)?;
     } else if (((*new_node).value) > ((*node).value)) {
-        (*node).right = insert_1((*node).right, new_node);
+        (*node).right = insert_1((*node).right, new_node)?;
     }
-    return node;
+    return Ok(node);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut tree: Option<Box<node_t>> = Some(new_object::<node_t, _, _>(node_t {
         left: std::ptr::null_mut(),
         right: std::ptr::null_mut(),
@@ -83,32 +87,32 @@ unsafe fn main_0() -> i32 {
         (&mut (*(n1).as_deref().map_or(::std::ptr::null_mut(), |v| {
             v as *const node_t as *mut node_t
         })) as *mut node_t),
-    );
+    )?;
     ptr1 = insert_1(
         ptr1,
         (&mut (*(n2).as_deref().map_or(::std::ptr::null_mut(), |v| {
             v as *const node_t as *mut node_t
         })) as *mut node_t),
-    );
+    )?;
     ptr1 = insert_1(
         ptr1,
         (&mut (*(n3).as_deref().map_or(::std::ptr::null_mut(), |v| {
             v as *const node_t as *mut node_t
         })) as *mut node_t),
-    );
+    )?;
     ptr1 = insert_1(
         ptr1,
         (&mut (*(n4).as_deref().map_or(::std::ptr::null_mut(), |v| {
             v as *const node_t as *mut node_t
         })) as *mut node_t),
-    );
+    )?;
     assert!(
-        ((((((((*find_0(ptr1, 0,)).value) == (0)) && (((*find_0(ptr1, 1,)).value) == (1)))
-            && (((*find_0(ptr1, 2,)).value) == (2)))
-            && (((*find_0(ptr1, 3,)).value) == (3)))
-            && (((*find_0(ptr1, 4,)).value) == (4)))
-            && ((find_0(ptr1, 5,)).is_null()))
+        ((((((((*find_0(ptr1, 0,)?).value) == (0)) && (((*find_0(ptr1, 1,)?).value) == (1)))
+            && (((*find_0(ptr1, 2,)?).value) == (2)))
+            && (((*find_0(ptr1, 3,)?).value) == (3)))
+            && (((*find_0(ptr1, 4,)?).value) == (4)))
+            && ((find_0(ptr1, 5,)?).is_null()))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

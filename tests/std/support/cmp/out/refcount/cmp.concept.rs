@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -22,7 +24,7 @@ impl p1_defaulted_three_way_Version {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         _a0: LvalueRef<Const<p1_defaulted_three_way_Version>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let _a0 = _a0.const_cast();
         {
@@ -31,7 +33,7 @@ impl p1_defaulted_three_way_Version {
                     std::cmp::Ord::cmp(&(this.with(|__s| __s.major)), &(_a0.with(|__s| __s.major))),
                 )));
             if !(libcc2rs::is_eq(({ (*cmp.borrow()) }))) {
-                return (*cmp.borrow_mut());
+                return Ok((*cmp.borrow_mut()));
             }
         }
         {
@@ -40,10 +42,10 @@ impl p1_defaulted_three_way_Version {
                     std::cmp::Ord::cmp(&(this.with(|__s| __s.minor)), &(_a0.with(|__s| __s.minor))),
                 )));
             if !(libcc2rs::is_eq(({ (*cmp.borrow()) }))) {
-                return (*cmp.borrow_mut());
+                return Ok((*cmp.borrow_mut()));
             }
         }
-        return (*libcc2rs::strong_ordering_equal().upgrade().deref());
+        return Ok((*libcc2rs::strong_ordering_equal().upgrade().deref()));
     }
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
@@ -60,7 +62,7 @@ const _: () = assert!(
     true,
     "std::three_way_comparable<Version, std::strong_ordering>"
 );
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let old_version: Value<p1_defaulted_three_way_Version> =
         Rc::new(RefCell::new(p1_defaulted_three_way_Version {
             major: 1,
@@ -76,7 +78,7 @@ pub fn test_0() {
             p1_defaulted_three_way_Version::operator_cmp(
                 LvalueRef::bind(old_version.as_pointer()),
                 LvalueRef::bind(new_version.as_pointer()),
-            )
+            )?
         }),
     ));
     assert!((libcc2rs::is_lt(({ (*order.borrow()) }))));
@@ -86,7 +88,7 @@ pub fn test_0() {
                 p1_defaulted_three_way_Version::operator_cmp(
                     LvalueRef::bind(new_version.as_pointer()),
                     LvalueRef::bind(old_version.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -96,7 +98,7 @@ pub fn test_0() {
                 p1_defaulted_three_way_Version::operator_cmp(
                     LvalueRef::bind(old_version.as_pointer()),
                     LvalueRef::bind(old_version.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -114,7 +116,7 @@ pub fn test_0() {
                 p1_defaulted_three_way_Version::operator_cmp(
                     LvalueRef::bind(old_version.as_pointer()),
                     LvalueRef::bind(new_version.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -124,10 +126,11 @@ pub fn test_0() {
                 p1_defaulted_three_way_Version::operator_cmp(
                     LvalueRef::bind(new_version.as_pointer()),
                     LvalueRef::bind(old_version.as_pointer()),
-                )
+                )?
             })
         ))
     );
+    Ok(())
 }
 thread_local!(
     pub static three_way_calls_1: Value<i32> = Rc::new(RefCell::new(0));
@@ -146,26 +149,26 @@ impl p1_user_written_three_way_Money {
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_user_written_three_way_Money>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return ({ this.with(|__s| __s.cents) } == { other.with(|__s| __s.cents) });
+        return Ok(({ this.with(|__s| __s.cents) } == { other.with(|__s| __s.cents) }));
     }
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_user_written_three_way_Money>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
         (*three_way_calls_1.with(Value::clone).borrow_mut()).prefix_inc();
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &(this.with(|__s| __s.cents)),
             &(other.with(|__s| __s.cents)),
-        ));
+        )));
     }
 }
 const _: () = assert!(true, "std::three_way_comparable<Money>");
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let small: Value<p1_user_written_three_way_Money> =
         Rc::new(RefCell::new(p1_user_written_three_way_Money { cents: 150 }));
     let large: Value<p1_user_written_three_way_Money> =
@@ -176,7 +179,7 @@ pub fn test_2() {
                 p1_user_written_three_way_Money::operator_cmp(
                     LvalueRef::bind(small.as_pointer()),
                     LvalueRef::bind(large.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -186,7 +189,7 @@ pub fn test_2() {
                 p1_user_written_three_way_Money::operator_cmp(
                     LvalueRef::bind(small.as_pointer()),
                     LvalueRef::bind(large.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -196,7 +199,7 @@ pub fn test_2() {
                 p1_user_written_three_way_Money::operator_cmp(
                     LvalueRef::bind(large.as_pointer()),
                     LvalueRef::bind(small.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -206,7 +209,7 @@ pub fn test_2() {
                 p1_user_written_three_way_Money::operator_cmp(
                     LvalueRef::bind(small.as_pointer()),
                     LvalueRef::bind(small.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -216,7 +219,7 @@ pub fn test_2() {
                 p1_user_written_three_way_Money::operator_cmp(
                     LvalueRef::bind(large.as_pointer()),
                     LvalueRef::bind(small.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -226,10 +229,11 @@ pub fn test_2() {
             p1_user_written_three_way_Money::operator_eq(
                 LvalueRef::bind(small.as_pointer()),
                 LvalueRef::bind(small.as_pointer()),
-            )
+            )?
         })
     );
     assert!((three_way_calls_1.with(|rc| *rc.borrow()) == 5));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -245,20 +249,22 @@ impl p1_weaker_category_Temperature {
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_weaker_category_Temperature>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return ({ this.with(|__s| __s.degrees) } == { other.with(|__s| __s.degrees) });
+        return Ok(({ this.with(|__s| __s.degrees) } == { other.with(|__s| __s.degrees) }));
     }
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_weaker_category_Temperature>>,
-    ) -> libcc2rs::PartialOrdering {
+    ) -> Result<libcc2rs::PartialOrdering, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return libcc2rs::PartialOrdering::from(std::cmp::PartialOrd::partial_cmp(
-            &(this.with(|__s| __s.degrees)),
-            &(other.with(|__s| __s.degrees)),
+        return Ok(libcc2rs::PartialOrdering::from(
+            std::cmp::PartialOrd::partial_cmp(
+                &(this.with(|__s| __s.degrees)),
+                &(other.with(|__s| __s.degrees)),
+            ),
         ));
     }
 }
@@ -267,7 +273,7 @@ const _: () = assert!(
     !(false),
     "!std::three_way_comparable<Temperature, std::strong_ordering>"
 );
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     let cold: Value<p1_weaker_category_Temperature> =
         Rc::new(RefCell::new(p1_weaker_category_Temperature {
             degrees: -5_f64,
@@ -281,7 +287,7 @@ pub fn test_3() {
             p1_weaker_category_Temperature::operator_cmp(
                 LvalueRef::bind(cold.as_pointer()),
                 LvalueRef::bind(warm.as_pointer()),
-            )
+            )?
         }),
     ));
     assert!((libcc2rs::is_lt(({ (*order.borrow()) }))));
@@ -291,7 +297,7 @@ pub fn test_3() {
                 p1_weaker_category_Temperature::operator_cmp(
                     LvalueRef::bind(cold.as_pointer()),
                     LvalueRef::bind(warm.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -301,10 +307,11 @@ pub fn test_3() {
                 p1_weaker_category_Temperature::operator_cmp(
                     LvalueRef::bind(warm.as_pointer()),
                     LvalueRef::bind(cold.as_pointer()),
-                )
+                )?
             })
         ))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -319,17 +326,17 @@ impl p1_three_way_without_equality_Rank {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_three_way_without_equality_Rank>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &(this.with(|__s| __s.value)),
             &(other.with(|__s| __s.value)),
-        ));
+        )));
     }
 }
 const _: () = assert!(!(false), "!std::three_way_comparable<Rank>");
-pub fn test_4() {
+pub fn test_4() -> Result<(), Exc> {
     let low: Value<p1_three_way_without_equality_Rank> =
         Rc::new(RefCell::new(p1_three_way_without_equality_Rank {
             value: 1,
@@ -344,7 +351,7 @@ pub fn test_4() {
                 p1_three_way_without_equality_Rank::operator_cmp(
                     LvalueRef::bind(low.as_pointer()),
                     LvalueRef::bind(high.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -354,7 +361,7 @@ pub fn test_4() {
                 p1_three_way_without_equality_Rank::operator_cmp(
                     LvalueRef::bind(low.as_pointer()),
                     LvalueRef::bind(high.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -364,21 +371,22 @@ pub fn test_4() {
                 p1_three_way_without_equality_Rank::operator_cmp(
                     LvalueRef::bind(high.as_pointer()),
                     LvalueRef::bind(low.as_pointer()),
-                )
+                )?
             })
         ))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_2() });
-    ({ test_3() });
-    ({ test_4() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    ({ test_4()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = three_way_calls_1.with(|_| ());

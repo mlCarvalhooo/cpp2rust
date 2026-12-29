@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,24 +8,25 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn append_to_reference_0(s: LvalueRef<Vec<i8>>) {
+pub fn append_to_reference_0(s: LvalueRef<Vec<i8>>) -> Result<(), Exc> {
     let s = s.as_pointer();
-    s.with_mut(|__b0| {
+    _ = s.with_mut(|__b0| {
         (*__b0).pop();
         (*__b0).resize((*__b0).len() + (1_usize), ('r' as i8));
         (*__b0).push(0);
     });
+    Ok(())
 }
-pub fn append_and_get_1(s: LvalueRef<Vec<i8>>) -> i8 {
+pub fn append_and_get_1(s: LvalueRef<Vec<i8>>) -> Result<i8, Exc> {
     let s = s.as_pointer();
     s.with_mut(|__b0| {
         (*__b0).pop();
         (*__b0).push(('n' as i8));
         (*__b0).push(0)
     });
-    return ('q' as i8);
+    return Ok(('q' as i8));
 }
-pub fn modify_from_own_size_2() {
+pub fn modify_from_own_size_2() -> Result<(), Exc> {
     let s: Value<Vec<i8>> = Rc::new(RefCell::new(vec![0]));
     let _dtor_s = DestroyGuard::new(&s);
     {
@@ -98,7 +101,7 @@ pub fn modify_from_own_size_2() {
         })
     );
     {
-        let mut __tmp_6 = { ({ append_and_get_1(LvalueRef::bind(s.as_pointer())) }) };
+        let mut __tmp_6 = { ({ append_and_get_1(LvalueRef::bind(s.as_pointer()))? }) };
         s.with_mut(|__b0| {
             (*__b0).pop();
             (*__b0).push((__tmp_6));
@@ -111,12 +114,13 @@ pub fn modify_from_own_size_2() {
                 .with_c_str(|__s| (*s.borrow())[..(*s.borrow()).len().saturating_sub(1)] == *__s)
         })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let lengths: Value<Box<[usize]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         0_usize, 1_usize, 2_usize, 3_usize, 7_usize, 8_usize, 15_usize, 16_usize, 31_usize,
         64_usize,
@@ -210,7 +214,7 @@ fn main_0() -> i32 {
                                         if (shrink != 0) {
                                             (*s.borrow_mut()).shrink_to_fit();
                                         }
-                                        s.with_mut(|__b0| {
+                                        _ = s.with_mut(|__b0| {
                                             (*__b0).pop();
                                             (*__b0).resize((*__b0).len() + (count), (character));
                                             (*__b0).push(0);
@@ -269,7 +273,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_unboxed = DestroyGuard::new(&unboxed);
-    unboxed.with_mut(|__b0| {
+    _ = unboxed.with_mut(|__b0| {
         (*__b0).pop();
         (*__b0).resize((*__b0).len() + (2_usize), ('b' as i8));
         (*__b0).push(0);
@@ -287,7 +291,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_indirect = DestroyGuard::new(&indirect);
-    ({ append_to_reference_0(LvalueRef::bind(indirect.as_pointer())) });
+    ({ append_to_reference_0(LvalueRef::bind(indirect.as_pointer()))? });
     assert!(
         ({
             (Ptr::<i8>::from_string_literal(b"cr")).with_c_str(|__s| {
@@ -296,7 +300,7 @@ fn main_0() -> i32 {
         })
     );
     let mut pointer: Ptr<Vec<i8>> = (indirect.as_pointer());
-    pointer.with_mut(|__b0| {
+    _ = pointer.with_mut(|__b0| {
         (*__b0).pop();
         (*__b0).resize((*__b0).len() + (0_usize), ('\0' as i8));
         (*__b0).push(0);
@@ -314,7 +318,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_chained = DestroyGuard::new(&chained);
-    {
+    _ = {
         chained.with_mut(|__b0| {
             (*__b0).pop();
             (*__b0).resize((*__b0).len() + (3_usize), ('x' as i8));
@@ -339,7 +343,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_own = DestroyGuard::new(&own);
-    {
+    _ = {
         let mut __tmp_7 = { (own.decay()).offset((1) as isize) };
         let __s = (__tmp_7).with_slice((2_usize), |__s| __s.to_vec());
         (*own.borrow_mut()).append_chars(&__s);
@@ -351,7 +355,7 @@ fn main_0() -> i32 {
             })
         })
     );
-    {
+    _ = {
         let mut __tmp_8 = { (own.decay()).offset((2) as isize) };
         let __s = (__tmp_8).with_slice((2_usize), |__s| __s.to_vec());
         (*own.borrow_mut()).replace_chars((0_usize), (1_usize), &__s);
@@ -363,8 +367,8 @@ fn main_0() -> i32 {
             })
         })
     );
-    printf!(b"checked %zu appends\n", cases);
-    ({ modify_from_own_size_2() });
-    return 0;
+    _ = printf!(b"checked %zu appends\n", cases);
+    ({ modify_from_own_size_2()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

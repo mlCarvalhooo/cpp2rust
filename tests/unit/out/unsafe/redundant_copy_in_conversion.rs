@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,34 +8,36 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<(i32, i32)>>) -> i32 {
+pub unsafe fn sink_0(it: ParameterObject<BidirectionalIterator<(i32, i32)>>) -> Result<i32, Exc> {
     let it = (it.as_ptr() as *mut BidirectionalIterator<(i32, i32)>);
     object!(cit, (BidirectionalIterator<(i32, i32)>), |cit| {
         Constructor::construct((cit), ((it).bind_lvalue_const(),))
     });
-    return if {
-        temporary!(__tmp_0: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
-        Cpp17EqualityComparable::is_equal(
-            (&mut cit).bind_lvalue_const(),
-            (temporary!(
-                __tmp_0,
-                Constructor::construct((&raw mut __tmp_0), ((it).bind_lvalue_const(),))
-            ))
-            .bind_lvalue_const(),
-        )
-    } {
-        (*Indirection::indirection((it).bind_lvalue_const()).as_ptr()).1
-    } else {
-        0
-    };
+    return Ok(
+        if {
+            temporary!(__tmp_0: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
+            Cpp17EqualityComparable::is_equal(
+                (&mut cit).bind_lvalue_const(),
+                (temporary!(
+                    __tmp_0,
+                    Constructor::construct((&raw mut __tmp_0), ((it).bind_lvalue_const(),))
+                ))
+                .bind_lvalue_const(),
+            )
+        } {
+            (*Indirection::indirection((it).bind_lvalue_const()).as_ptr()).1
+        } else {
+            0
+        },
+    );
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut m: Map<i32, (i32, i32)> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     (*(m).subscript_move((&mut (0)), || 0_i32)) = 1;
@@ -61,11 +64,11 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_2: BidirectionalIterator<(i32, i32)> = ZeroInitialization::zero_init());
         r += ({
-            temporary!(
+            _ = temporary!(
                 __tmp_2,
                 Constructor::construct((&raw mut __tmp_2), ((&mut it0).bind_lvalue_const(),))
             );
-            sink_0(ParameterObject::bind(&mut __tmp_2))
+            sink_0(ParameterObject::bind(&mut __tmp_2))?
         })
     };
     r += if Cpp17EqualityComparable::is_equal(
@@ -105,6 +108,6 @@ unsafe fn main_0() -> i32 {
             (&mut middle).bind_lvalue_const()
         ))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

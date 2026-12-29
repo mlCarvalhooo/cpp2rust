@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -12,7 +13,7 @@ pub unsafe fn check_from_0(
     mut sender: i32,
     mut expected: *mut libc::sockaddr_storage,
     mut expected_len: libc::socklen_t,
-) {
+) -> Result<(), Exc> {
     let mut sent: libc::c_char = (('x' as i32) as libc::c_char);
     let mut received: libc::c_char = (0 as libc::c_char);
     assert!(
@@ -24,7 +25,7 @@ pub unsafe fn check_from_0(
         )) == (1_isize))
     );
     let mut from: libc::sockaddr_storage = std::mem::zeroed();
-    {
+    _ = {
         let mut __tmp_0 = { ((&mut from as *mut libc::sockaddr_storage) as *mut ::libc::c_void) };
         let byte_0 = (__tmp_0) as *mut u8;
         for offset in 0..(::std::mem::size_of::<libc::sockaddr_storage>()) {
@@ -80,14 +81,15 @@ pub unsafe fn check_from_0(
             i.prefix_inc();
         }
     }
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut receiver: i32 = libc::socket((1), (libc::SOCK_DGRAM), (0));
     let mut sender: i32 = libc::socket((1), (libc::SOCK_DGRAM), (0));
     assert!(((receiver) >= (0)));
@@ -104,7 +106,7 @@ unsafe fn main_0() -> i32 {
     );
     let mut un: *mut libc::sockaddr_un =
         ((&mut addr as *mut libc::sockaddr_storage) as *mut libc::sockaddr_un);
-    {
+    _ = {
         let mut __tmp_2 = { ((*un).sun_path.as_mut_ptr() as *mut ::libc::c_void) };
         if (::std::mem::size_of::<[libc::c_char; 18]>()) != 0 {
             ::std::ptr::copy_nonoverlapping(
@@ -196,7 +198,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!(((len) == (77 as libc::socklen_t)));
     assert!(((received as i32) == ('x' as i32)));
-    {
+    _ = {
         let mut __tmp_3 = { ((*un).sun_path.as_mut_ptr() as *mut ::libc::c_void) };
         if (::std::mem::size_of::<[libc::c_char; 16]>()) != 0 {
             ::std::ptr::copy_nonoverlapping(
@@ -230,7 +232,7 @@ unsafe fn main_0() -> i32 {
         sender,
         (&mut addr as *mut libc::sockaddr_storage),
         len,
-    );
+    )?;
     received = (0 as libc::c_char);
     assert!(
         ((libc::send(
@@ -277,6 +279,6 @@ unsafe fn main_0() -> i32 {
     assert!(((libc::close((receiver))) == (0)));
     assert!(((libc::unlink(((c"recvfrom-sender".as_ptr().cast_mut()).cast_const()))) == (0)));
     assert!(((libc::unlink(((c"recvfrom-receiver".as_ptr().cast_mut()).cast_const()))) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

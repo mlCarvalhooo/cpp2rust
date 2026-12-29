@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,15 +8,16 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn fill_row_0(mut row: Ptr<i8>, mut c: i8) {
+pub fn fill_row_0(mut row: Ptr<i8>, mut c: i8) -> Result<(), Exc> {
     elem!(row, 0).write(c);
     elem!(row, 1).write((('\0' as i32) as i8));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let grid: Value<Box<[Box<[i8]>]>> = Rc::new(RefCell::new(
         (0..3)
             .map(|_| (0..6).map(|_| 0_i8).collect::<Box<[i8]>>())
@@ -24,7 +27,7 @@ fn main_0() -> i32 {
         let mut i: i32 = 0;
         'loop_: while (i < 3) {
             'for_body: {
-                ({ fill_row_0(grid.decay().offset(i).decay(), ((('a' as i32) + i) as i8)) });
+                ({ fill_row_0(grid.decay().offset(i).decay(), ((('a' as i32) + i) as i8))? });
             }
             i.postfix_inc();
         }
@@ -35,6 +38,6 @@ fn main_0() -> i32 {
     assert!(({ (((*grid.borrow())[(1) as usize][(1) as usize] as i32) == ('\0' as i32)) }));
     (*grid.borrow_mut())[(2) as usize][(5) as usize] = (('z' as i32) as i8);
     assert!(({ (((*grid.borrow())[(2) as usize][(5) as usize] as i32) == ('z' as i32)) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -213,19 +215,20 @@ impl Default for Tracked {
         { Tracked { copied_from: 0 } }
     }
 }
-pub fn touch_1(mut t: Ptr<Tracked>) {
+pub fn touch_1(mut t: Ptr<Tracked>) -> Result<(), Exc> {
     field!(t, copied_from).with_mut(|__v| {
         __v.prefix_inc();
     });
+    Ok(())
 }
-pub fn by_value_2(c: ParameterObject<Counted>) -> i32 {
+pub fn by_value_2(c: ParameterObject<Counted>) -> Result<i32, Exc> {
     let c = c.as_pointer();
-    return c.with(|__s| __s.v);
+    return Ok(c.with(|__s| __s.v));
 }
-pub fn make_3(__return: Ptr<Counted>, mut v: i32) {
+pub fn make_3(__return: Ptr<Counted>, mut v: i32) -> Result<(), Exc> {
     object!(c, Counted::constructor_1(v));
     Counted::constructor_2(__return.clone(), LvalueRef::bind(c.as_pointer()));
-    return;
+    return Ok(());
 }
 #[derive(TypeTraits)]
 #[is_copy_constructible]
@@ -280,9 +283,9 @@ impl Derived {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, Counted::constructor_1(1));
     object!(b, Counted::constructor_2(LvalueRef::bind(a.as_pointer())));
     object!(c, Counted::constructor_2(LvalueRef::bind(a.as_pointer())));
@@ -295,16 +298,16 @@ fn main_0() -> i32 {
         temporary!(__tmp_2: Value<Counted > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_2,
                     Counted::constructor_2(__tmp_2.as_pointer(), LvalueRef::bind(a.as_pointer()))
                 );
-                by_value_2(ParameterObject::bind(__tmp_2.as_pointer()))
+                by_value_2(ParameterObject::bind(__tmp_2.as_pointer()))?
             }) == 1)
         )
     };
     assert!((copies_0.with(|rc| *rc.borrow()) == 4));
-    object!(e, (Counted), |e| ({ make_3(e.clone(), 5,) }));
+    object!(e, (Counted), |e| ({ make_3(e.clone(), 5,)? }));
     assert!(({ (*e.borrow()).v } == 5));
     assert!((copies_0.with(|rc| *rc.borrow()) == 5));
     object!(f, Counted::constructor_1(6));
@@ -369,7 +372,7 @@ fn main_0() -> i32 {
     assert!(({ (*t1.borrow()).copied_from } == 2));
     let ct: Value<Tracked> = Rc::new(RefCell::new(<Tracked>::default()));
     object!(t3, Tracked::constructor_2(LvalueRef::bind(ct.as_pointer())));
-    ({ touch_1((ct.as_pointer())) });
+    ({ touch_1((ct.as_pointer()))? });
     assert!(({ (*ct.borrow()).copied_from } == 2));
     let mut before: i32 = copies_0.with(|rc| *rc.borrow());
     object!(der, Derived::constructor_1());
@@ -427,7 +430,7 @@ fn main_0() -> i32 {
         (((temps).element((0_usize)).with(|__s| __s.v) == 30)
             && (copies_0.with(|rc| *rc.borrow()) == (before + 3)))
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Self>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Self>,)) {

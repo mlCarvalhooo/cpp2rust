@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,20 +8,20 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn switch_complex_cond_0(mut p: *mut i32, mut bias: i32) -> i32 {
+pub unsafe fn switch_complex_cond_0(mut p: *mut i32, mut bias: i32) -> Result<i32, Exc> {
     'switch: {
         match { ((*p) + (bias)) } {
             __v if __v == 0 => {
-                return 1;
+                return Ok(1);
             }
             __v if __v == 5 => {
-                return 2;
+                return Ok(2);
             }
             __v if __v == 10 => {
-                return 3;
+                return Ok(3);
             }
             _ => {
-                return 0;
+                return Ok(0);
             }
         }
     };
@@ -29,15 +30,15 @@ pub unsafe fn switch_complex_cond_0(mut p: *mut i32, mut bias: i32) -> i32 {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut p_val: i32 = 5;
-    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), 0,)) == (2)));
-    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), 5,)) == (3)));
-    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), -5_i32,)) == (1)));
-    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), 99,)) == (0)));
-    return 0;
+    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), 0,)?) == (2)));
+    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), 5,)?) == (3)));
+    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), -5_i32,)?) == (1)));
+    assert!(((switch_complex_cond_0((&mut p_val as *mut i32), 99,)?) == (0)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

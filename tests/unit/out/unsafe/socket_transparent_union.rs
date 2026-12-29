@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut fd: i32 = 0;
     let mut ssloc: libc::sockaddr_storage = std::mem::zeroed();
     let mut slen: libc::socklen_t =
@@ -35,6 +36,6 @@ unsafe fn main_0() -> i32 {
             (&mut inlen as *mut libc::socklen_t)
         )) == (-1_i32))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

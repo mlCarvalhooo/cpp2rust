@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -44,7 +46,7 @@ pub struct P {
     #[array_len(3)]
     pub arr: Box<[Ptr<i32>]>,
 }
-pub fn typed_0() {
+pub fn typed_0() -> Result<(), Exc> {
     let w: Value<W> = Rc::new(RefCell::new(<W>::default()));
     let mut p: Ptr<S> = (array_field_ptr!(w.as_pointer(), arr).offset((2) as isize));
     let mut q: Ptr<S> = ((w.as_pointer())
@@ -87,19 +89,20 @@ pub fn typed_0() {
             .reinterpret_cast::<Ptr<i32>>()
         } == { (b).clone() })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let i1: Value<i32> = Rc::new(RefCell::new(42));
     let mut ptr1: Ptr<i32> = (i1.as_pointer());
     let mut ptr2: Ptr<i8> = (i1.as_pointer()).reinterpret_cast::<i8>();
     let mut vptr1: AnyPtr = (ptr1).to_any();
     let mut vptr2: AnyPtr = (ptr2).to_any();
     assert!(({ (vptr1).clone() } == { (vptr2).clone() }));
-    ({ typed_0() });
-    return 0;
+    ({ typed_0()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

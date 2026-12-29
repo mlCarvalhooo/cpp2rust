@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -58,9 +60,9 @@ pub struct Container {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut p: Point = Point { x: 10, y: 20 };
     assert!((p.x == 10));
     assert!((p.y == 20));
@@ -96,6 +98,6 @@ fn main_0() -> i32 {
     let mut c2: Container = <Container>::default();
     c2.color = Color_BLUE;
     assert!(((c2.color as u32) == 2_u32));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

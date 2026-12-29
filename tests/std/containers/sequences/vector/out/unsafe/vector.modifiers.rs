@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -42,7 +43,7 @@ impl p2_push_back_nothrow_move_Element {
         (&raw mut (*this).copies).write((*other).copies);
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(v, (CxxVector<p2_push_back_nothrow_move_Element>), |v| {
         Constructor::construct((v), ())
     });
@@ -78,6 +79,7 @@ pub unsafe fn test_0() {
             && (((*(v).element((1_usize))).moves) == (1)))
             && (((*(v).element((1_usize))).copies) == (0)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -113,7 +115,7 @@ impl p2_push_back_throwing_move_copyable_Element {
         (&raw mut (*this).copies).write((*other).copies);
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(
         v,
         (CxxVector<p2_push_back_throwing_move_copyable_Element>),
@@ -151,6 +153,7 @@ pub unsafe fn test_1() {
             && (((*(v).element((1_usize))).moves) == (1)))
             && (((*(v).element((1_usize))).copies) == (0)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
@@ -172,7 +175,7 @@ impl p2_push_back_throwing_move_not_copyable_Element {
         (&raw mut (*this).moves).write((((*other).moves) + (1)));
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     object!(
         v,
         (CxxVector<p2_push_back_throwing_move_not_copyable_Element>),
@@ -206,6 +209,7 @@ pub unsafe fn test_2() {
     assert!(
         ((((*(v).element((1_usize))).value) == (2)) && (((*(v).element((1_usize))).moves) == (1)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -238,7 +242,7 @@ impl Default for p2_push_back_vector_of_vectors_Element {
         unsafe { p2_push_back_vector_of_vectors_Element { copies: 0 } }
     }
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     object!(
         inner,
         (CxxVector<p2_push_back_vector_of_vectors_Element>),
@@ -253,6 +257,7 @@ pub unsafe fn test_3() {
     CxxVector::push_back((&mut v).bind_lvalue(), (&mut inner).bind_lvalue_const());
     assert!((((*(*(v).element((0_usize))).element((0_usize))).copies) == (1)));
     assert!((((*(*(v).element((1_usize))).element((0_usize))).copies) == (1)));
+    Ok(())
 }
 pub static mut destructions_4: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut assignments_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
@@ -293,7 +298,7 @@ impl Destructible for p5_erase_range_counts_Element {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destructions_4)).prefix_inc();
     }
 }
-pub unsafe fn test_6() {
+pub unsafe fn test_6() -> Result<(), Exc> {
     object!(v, (CxxVector<p5_erase_range_counts_Element>), |v| {
         Constructor::construct((v), ())
     });
@@ -319,7 +324,7 @@ pub unsafe fn test_6() {
     }
     (*std::cell::LazyCell::force_mut(&mut *&raw mut destructions_4)) = 0;
     (*std::cell::LazyCell::force_mut(&mut *&raw mut assignments_5)) = 0;
-    {
+    _ = {
         temporary!(__tmp_8: RandomAccessIterator<p5_erase_range_counts_Element> = ZeroInitialization::zero_init());
         temporary!(__tmp_7: RandomAccessIterator<p5_erase_range_counts_Element> = ZeroInitialization::zero_init());
         temporary!(__tmp_10: RandomAccessIterator<p5_erase_range_counts_Element> = ZeroInitialization::zero_init());
@@ -367,20 +372,21 @@ pub unsafe fn test_6() {
             && (((*(v).element((1_usize))).value) == (3)))
             && (((*(v).element((2_usize))).value) == (4)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    test_3();
-    test_6();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    test_6()?;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_nothrow_move_Element {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

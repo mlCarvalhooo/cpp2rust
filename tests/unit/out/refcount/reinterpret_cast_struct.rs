@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,9 +21,9 @@ pub struct Point {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let p: Value<Point> = Rc::new(RefCell::new(<Point>::default()));
     (*p.borrow_mut()).x = 67305985;
     (*p.borrow_mut()).y = 134678021;
@@ -30,6 +32,6 @@ fn main_0() -> i32 {
     assert!((((elem!(bytes, 3).read()) as i32) == 4));
     assert!((((elem!(bytes, 4).read()) as i32) == 5));
     assert!((((elem!(bytes, 7).read()) as i32) == 8));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -22,13 +23,13 @@ impl p1_1_parameter_hides_member_in_constructor_HasMemberNamedLikeParameter {
         assert!(((amount) == (14)));
         assert!((((*this).amount) == (5)));
     }
-    pub unsafe fn add(this: LvalueRef<Const<Self>>, mut amount: i32) -> i32 {
+    pub unsafe fn add(this: LvalueRef<Const<Self>>, mut amount: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *const p1_1_parameter_hides_member_in_constructor_HasMemberNamedLikeParameter);
-        return (((*this).amount) + (amount));
+        return Ok((((*this).amount) + (amount)));
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(
         object,
         p1_1_parameter_hides_member_in_constructor_HasMemberNamedLikeParameter::constructor_1(4)
@@ -38,51 +39,54 @@ pub unsafe fn test_0() {
         ((p1_1_parameter_hides_member_in_constructor_HasMemberNamedLikeParameter::add(
             LvalueRef::bind(&raw const object),
             20,
-        )) == (25))
+        )?) == (25))
     );
     assert!(((object.amount) == (5)));
+    Ok(())
 }
 pub static mut rate_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 3 });
-pub unsafe fn scale_2(mut rate: i32) -> i32 {
+pub unsafe fn scale_2(mut rate: i32) -> Result<i32, Exc> {
     rate *= 2;
-    return rate;
+    return Ok(rate);
 }
-pub unsafe fn read_rate_3() -> i32 {
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut rate_1));
+pub unsafe fn read_rate_3() -> Result<i32, Exc> {
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut rate_1)));
 }
-pub unsafe fn test_4() {
-    assert!(((scale_2(5,)) == (10)));
+pub unsafe fn test_4() -> Result<(), Exc> {
+    assert!(((scale_2(5,)?) == (10)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rate_1)) == (3)));
-    assert!(((read_rate_3()) == (3)));
+    assert!(((read_rate_3()?) == (3)));
+    Ok(())
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     let mut amount: i32 = 6;
     let mut total: i32 = 0;
-    let mut add_doubled: FnPtr<fn(i32) -> i32> = lambda!(
+    let mut add_doubled: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let total: *mut i32 = &mut total;
         },
-        |mut amount: i32| -> i32 {
+        |mut amount: i32| -> Result<i32, Exc> {
             amount *= 2;
             (*total) += amount;
-            return amount;
+            return Ok(amount);
         }
     );
-    assert!(((add_doubled.call(4,)) == (8)));
+    assert!(((add_doubled.call(4,)?) == (8)));
     assert!(((total) == (8)));
     assert!(((amount) == (6)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_4();
-    test_5();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_4()?;
+    test_5()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const rate_1);

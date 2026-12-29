@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -22,17 +23,19 @@ pub static mut g_0: std::cell::LazyCell<CxxVector<u8>> = std::cell::LazyCell::ne
         __static
     }
 });
-pub unsafe fn get_1() -> LvalueRef<CxxVector<u8>> {
-    return LvalueRef::bind(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut g_0)));
+pub unsafe fn get_1() -> Result<LvalueRef<CxxVector<u8>>, Exc> {
+    return Ok(LvalueRef::bind(
+        &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut g_0)),
+    ));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    (*(*((get_1()).as_ptr() as *mut CxxVector<u8>)).element((1_usize))) = 4_u8;
+unsafe fn main_0() -> Result<i32, Exc> {
+    (*(*((get_1()?).as_ptr() as *mut CxxVector<u8>)).element((1_usize))) = 4_u8;
     let mut v: Option<Box<CxxVector<u8>>> = Some(Box::from_raw(
         ({
             let __p: *mut CxxVector<u8> = Box::leak(Box::new(<CxxVector<u8>>::zero_init()));
@@ -45,7 +48,7 @@ unsafe fn main_0() -> i32 {
         v as *const CxxVector<u8> as *mut CxxVector<u8>
     }))
     .element((2_usize))) = 5_u8;
-    assert!((((*(*((get_1()).as_ptr() as *mut CxxVector<u8>)).element((1_usize))) as i32) == (4)));
+    assert!((((*(*((get_1()?).as_ptr() as *mut CxxVector<u8>)).element((1_usize))) as i32) == (4)));
     assert!(
         (((*(*(v)
             .as_deref()
@@ -54,7 +57,7 @@ unsafe fn main_0() -> i32 {
         .element((2_usize))) as i32)
             == (5))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const g_0);

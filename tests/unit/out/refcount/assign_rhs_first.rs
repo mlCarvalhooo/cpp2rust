@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,11 +11,11 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static g_cursor_0: Value<Ptr<Ptr<i32>>> = Rc::new(RefCell::new(Ptr::<Ptr<i32>>::null()));
 );
-pub fn advance_1() -> i32 {
+pub fn advance_1() -> Result<i32, Exc> {
     (*g_cursor_0.with(Value::clone).borrow()).with_mut(|__v| {
         __v.prefix_inc();
     });
-    return 10;
+    return Ok(10);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -25,22 +27,23 @@ pub struct S {
     #[byte_size(8)]
     pub ptr: Ptr<i32>,
 }
-pub fn by_ref_2(r: LvalueRef<Ptr<i32>>) {
+pub fn by_ref_2(r: LvalueRef<Ptr<i32>>) -> Result<(), Exc> {
     let r = r.as_pointer();
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     {
         elem!((r.read()), 1).with_mut(|__v| *__v = *__v + __rhs)
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4, 5, 6, 7, 8])));
     let q: Value<Ptr<i32>> = Rc::new(RefCell::new(a.decay()));
     g_cursor_0.with(|rc| *rc.borrow_mut() = (q.as_pointer()));
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     elem!((*q.borrow()), 1).write(__rhs);
     assert!(
         ({
@@ -48,7 +51,7 @@ fn main_0() -> i32 {
                 && ((*a.borrow())[(2) as usize] == 10)
         })
     );
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     {
         elem!((*q.borrow()), 1).with_mut(|__v| *__v = *__v + __rhs)
     };
@@ -59,7 +62,7 @@ fn main_0() -> i32 {
         })
     );
     let mut pq: Ptr<Ptr<i32>> = (q.as_pointer());
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     {
         elem!((pq.read()), 1).with_mut(|__v| *__v = *__v + __rhs)
     };
@@ -69,7 +72,7 @@ fn main_0() -> i32 {
                 && ((*a.borrow())[(4) as usize] == 15)
         })
     );
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     elem!((pq.read()), 1).write(__rhs);
     assert!(
         ({
@@ -77,7 +80,7 @@ fn main_0() -> i32 {
                 && ((*a.borrow())[(5) as usize] == 10)
         })
     );
-    ({ by_ref_2(LvalueRef::bind(q.as_pointer())) });
+    ({ by_ref_2(LvalueRef::bind(q.as_pointer()))? });
     assert!(
         ({
             ({ (*q.borrow()).clone() } == { a.decay().offset((5) as isize) })
@@ -86,7 +89,7 @@ fn main_0() -> i32 {
     );
     let s: Value<S> = Rc::new(RefCell::new(S { ptr: a.decay() }));
     g_cursor_0.with(|rc| *rc.borrow_mut() = (field_ptr!(s.as_pointer(), ptr)));
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     {
         elem!({ (*s.borrow()).ptr.clone() }, 1).with_mut(|__v| *__v = *__v + __rhs)
     };
@@ -97,7 +100,7 @@ fn main_0() -> i32 {
         })
     );
     let mut sp: Ptr<S> = (s.as_pointer());
-    let __rhs = ({ advance_1() });
+    let __rhs = ({ advance_1()? });
     {
         elem!(sp.with(|__s| __s.ptr.clone()), 1).with_mut(|__v| *__v = *__v + __rhs)
     };
@@ -111,7 +114,7 @@ fn main_0() -> i32 {
     elem!(b, 0).write(7_u8);
     elem!(b, 4).write({ (((elem!(b, 4).read()) as i32) + 1) as u8 });
     assert!(({ ((*a.borrow())[(0) as usize] == 7) && ((*a.borrow())[(1) as usize] == 3) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = g_cursor_0.with(|_| ());

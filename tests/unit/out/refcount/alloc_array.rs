@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,11 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element: i32) {
+pub fn All_0(
+    arr: LvalueRef<Option<Value<Box<[i32]>>>>,
+    mut N: i32,
+    mut element: i32,
+) -> Result<(), Exc> {
     let arr = arr.as_pointer();
     let all: Value<Option<Value<Box<[i32]>>>> = Rc::new(RefCell::new(Some(Rc::new(RefCell::new(
         (0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
@@ -21,39 +27,40 @@ pub fn All_0(arr: LvalueRef<Option<Value<Box<[i32]>>>>, mut N: i32, mut element:
             i.prefix_inc();
         }
     }
-    {
+    _ = {
         arr.write({ (*all.borrow_mut()).take() });
     };
+    Ok(())
 }
-pub fn Consume_1(arr: ParameterObject<Option<Value<Box<[i32]>>>>, mut N: i32) -> i32 {
+pub fn Consume_1(arr: ParameterObject<Option<Value<Box<[i32]>>>>, mut N: i32) -> Result<i32, Exc> {
     let arr = arr.as_pointer();
     let mut sum: i32 = 0;
     let mut i: i32 = -1_i32;
     'loop_: while ((*i.prefix_inc()) < N) {
         sum += (({ (*arr.upgrade().deref()).decay().offset((i as usize)) }).read());
     }
-    return sum;
+    return Ok(sum);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut N: i32 = 10;
     let arr: Value<Option<Value<Box<[i32]>>>> = Rc::new(RefCell::new(Some(Rc::new(RefCell::new(
         (0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>(),
     )))));
     let _dtor_arr = DestroyGuard::new(&arr);
-    ({ All_0(LvalueRef::bind(arr.as_pointer()), N, 1) });
+    ({ All_0(LvalueRef::bind(arr.as_pointer()), N, 1)? });
     {
         temporary!(__tmp_0: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(__tmp_0 = Rc::new(RefCell::new((*arr.borrow_mut()).take())));
-                Consume_1(ParameterObject::bind(__tmp_0.as_pointer()), N)
+                _ = temporary!(__tmp_0 = Rc::new(RefCell::new((*arr.borrow_mut()).take())));
+                Consume_1(ParameterObject::bind(__tmp_0.as_pointer()), N)?
             }) == 10)
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

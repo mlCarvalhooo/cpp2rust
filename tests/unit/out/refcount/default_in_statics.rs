@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -47,7 +49,7 @@ pub struct Outer {
     pub x: i32,
     #[offset(80)]
     #[byte_size(8)]
-    pub fn_: FnPtr<fn(i32) -> i32>,
+    pub fn_: FnPtr<fn(i32) -> Result<i32, Exc>>,
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -63,16 +65,16 @@ pub struct Foo {
     pub s2: Ptr<i8>,
     #[offset(16)]
     #[byte_size(8)]
-    pub fn1: FnPtr<fn(i32) -> i32>,
+    pub fn1: FnPtr<fn(i32) -> Result<i32, Exc>>,
     #[offset(24)]
     #[byte_size(8)]
-    pub fn2: FnPtr<fn(i32) -> i32>,
+    pub fn2: FnPtr<fn(i32) -> Result<i32, Exc>>,
     #[offset(32)]
     pub n: i32,
 }
 thread_local!(
-    pub static static_fn_0: Value<FnPtr<fn(i32) -> i32>> =
-        Rc::new(RefCell::new(FnPtr::<fn(i32) -> i32>::null()));
+    pub static static_fn_0: Value<FnPtr<fn(i32) -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new(FnPtr::<fn(i32) -> Result<i32, Exc>>::null()));
 );
 thread_local!(
     pub static static_outer_1: Value<Outer> = Rc::new(RefCell::new(<Outer>::default()));
@@ -86,8 +88,8 @@ thread_local!(
     pub static static_foo_3: Value<Foo> = Rc::new(RefCell::new(Foo {
         s1: Ptr::<i8>::from_string_literal(b"hello"),
         s2: Ptr::<i8>::null(),
-        fn1: FnPtr::<fn(i32) -> i32>::null(),
-        fn2: FnPtr::<fn(i32) -> i32>::null(),
+        fn1: FnPtr::<fn(i32) -> Result<i32, Exc>>::null(),
+        fn2: FnPtr::<fn(i32) -> Result<i32, Exc>>::null(),
         n: 42,
     }));
 );
@@ -96,40 +98,41 @@ thread_local!(
         Foo {
             s1: Ptr::<i8>::from_string_literal(b"first"),
             s2: Ptr::<i8>::null(),
-            fn1: FnPtr::<fn(i32) -> i32>::null(),
-            fn2: FnPtr::<fn(i32) -> i32>::null(),
+            fn1: FnPtr::<fn(i32) -> Result<i32, Exc>>::null(),
+            fn2: FnPtr::<fn(i32) -> Result<i32, Exc>>::null(),
             n: 1,
         },
         Foo {
             s1: Ptr::<i8>::from_string_literal(b"second"),
             s2: Ptr::<i8>::null(),
-            fn1: FnPtr::<fn(i32) -> i32>::null(),
-            fn2: FnPtr::<fn(i32) -> i32>::null(),
+            fn1: FnPtr::<fn(i32) -> Result<i32, Exc>>::null(),
+            fn2: FnPtr::<fn(i32) -> Result<i32, Exc>>::null(),
             n: 2,
         },
     ])));
 );
-pub fn check_local_static_5() {
+pub fn check_local_static_5() -> Result<(), Exc> {
     assert!((({ (*local_outer_6.with(Value::clone).borrow()).p1.clone() }).is_null()));
     assert!((({ (*local_outer_6.with(Value::clone).borrow()).fn_.clone() }).is_null()));
     assert!(({ (*local_fn_7.with(Value::clone).borrow()).is_null() }));
     assert!(({ (*local_p_8.with(Value::clone).borrow()).is_null() }));
+    Ok(())
 }
 thread_local!(
     static local_outer_6: Value<Outer> = Rc::new(RefCell::new(<Outer>::default()));
 );
 thread_local!(
-    static local_fn_7: Value<FnPtr<fn(i32) -> i32>> =
-        Rc::new(RefCell::new(FnPtr::<fn(i32) -> i32>::null()));
+    static local_fn_7: Value<FnPtr<fn(i32) -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new(FnPtr::<fn(i32) -> Result<i32, Exc>>::null()));
 );
 thread_local!(
     static local_p_8: Value<Ptr<i32>> = Rc::new(RefCell::new(Ptr::<i32>::null()));
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(({ (*static_fn_0.with(Value::clone).borrow()).is_null() }));
     assert!((({ (*static_outer_1.with(Value::clone).borrow()).p1.clone() }).is_null()));
     assert!((({ (*static_outer_1.with(Value::clone).borrow()).p2.clone() }).is_null()));
@@ -209,8 +212,8 @@ fn main_0() -> i32 {
             i.prefix_inc();
         }
     }
-    ({ check_local_static_5() });
-    return 0;
+    ({ check_local_static_5()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = static_fn_0.with(|_| ());

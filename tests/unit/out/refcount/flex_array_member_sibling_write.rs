@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -38,13 +40,13 @@ pub struct T {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut s: Ptr<S> = libcc2rs::c_calloc((1_usize), ((8usize as usize).wrapping_add(8_usize)))
         .reinterpret_cast::<S>();
     assert!((!((s).is_null())));
-    {
+    _ = {
         let mut __tmp_0 = { (array_field_ptr!(s, name)).to_any() };
         (__tmp_0).memcpy(
             &((Ptr::<i8>::from_string_literal(b"abcdefg")).to_any()),
@@ -93,6 +95,6 @@ fn main_0() -> i32 {
     );
     assert!(((t.with(|__s| __s.n) == 3) && (t.with(|__s| __s.cap) == 4)));
     libcc2rs::c_free(((t).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -50,9 +52,9 @@ impl Default for HoldsEmpty {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut flag: Flag = Flag_FLAG_ON;
     assert!((flag));
     assert!((!(Flag_FLAG_OFF)));
@@ -83,6 +85,6 @@ fn main_0() -> i32 {
     assert!((!(he.e)));
     let mut ev: Empty = <Empty>::default();
     assert!(((ev as i32) == (he.e as i32)));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

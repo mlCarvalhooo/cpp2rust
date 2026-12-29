@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -35,7 +37,7 @@ pub struct Pair {
     pub ap: Box<[Ptr<i32>]>,
 }
 impl Pair {
-    pub fn method(this: LvalueRef<Self>) {
+    pub fn method(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = this.as_pointer();
         field!(this, x).with_mut(|__v| __v.postfix_inc());
         field!(this, y).with_mut(|__v| {
@@ -46,22 +48,23 @@ impl Pair {
         field!(this, p).write(Ptr::<i32>::null());
         field!(this, pair).write(Ptr::<Pair>::null());
         array_elem!(this, ap, 0).write(Ptr::<i32>::null());
+        Ok(())
     }
-    pub fn as_val(this: LvalueRef<Self>) -> i32 {
+    pub fn as_val(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return this.with(|__s| __s.x);
+        return Ok(this.with(|__s| __s.x));
     }
-    pub fn as_ref(this: LvalueRef<Self>) -> LvalueRef<i32> {
+    pub fn as_ref(this: LvalueRef<Self>) -> Result<LvalueRef<i32>, Exc> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, x));
+        return Ok(LvalueRef::bind(field_ptr!(this, x)));
     }
-    pub fn as_ptr(this: LvalueRef<Self>) -> Ptr<i32> {
+    pub fn as_ptr(this: LvalueRef<Self>) -> Result<Ptr<i32>, Exc> {
         let this = this.as_pointer();
-        return (field_ptr!(this, x));
+        return Ok((field_ptr!(this, x)));
     }
 }
-pub fn zero_0() -> i32 {
-    return 0;
+pub fn zero_0() -> Result<i32, Exc> {
+    return Ok(0);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -75,15 +78,16 @@ pub fn foo_1(
     mut x3: Ptr<i32>,
     p2: LvalueRef<Pair>,
     mut p3: Ptr<Pair>,
-) {
+) -> Result<(), Exc> {
     let x2 = x2.as_pointer();
     let p2 = p2.as_pointer();
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x1: Value<i32> = Rc::new(RefCell::new(1));
     let c1: Value<i32> = Rc::new(RefCell::new((*x1.borrow())));
     let rx1: Ptr<i32> = x1.as_pointer();
@@ -174,7 +178,7 @@ fn main_0() -> i32 {
             (x1.as_pointer()),
             LvalueRef::bind(y1.as_pointer()),
             (y1.as_pointer()),
-        )
+        )?
     });
     ({
         foo_1(
@@ -183,7 +187,7 @@ fn main_0() -> i32 {
             (rx1).clone(),
             LvalueRef::bind((ry1).clone()),
             (ry1).clone(),
-        )
+        )?
     });
     ({
         foo_1(
@@ -192,7 +196,7 @@ fn main_0() -> i32 {
             { (*px1.borrow()).clone() },
             LvalueRef::bind({ (*py1.borrow()).clone() }),
             { (*py1.borrow()).clone() },
-        )
+        )?
     });
     let cr1: Ptr<i32> = c1.as_pointer();
     let mut cp1: Ptr<i32> = (c1.as_pointer());
@@ -249,22 +253,22 @@ fn main_0() -> i32 {
         x
     )
     .write(10);
-    ({ Pair::method(LvalueRef::bind(y1.as_pointer())) });
+    ({ Pair::method(LvalueRef::bind(y1.as_pointer()))? });
     (*y1.borrow_mut()).pair = (y2.as_pointer());
     (*y2.borrow_mut()).pair = (y3.as_pointer());
     ({
         Pair::method(LvalueRef::bind(
             { (*y1.borrow()).pair.clone() }.with(|__s| __s.pair.clone()),
-        ))
+        ))?
     });
     let mut x: X1 = <X1>::default();
     let mut y: X1 = <X1>::default();
-    let __rhs = (({ zero_0() }) + { (*y1.borrow()).x });
+    let __rhs = (({ zero_0()? }) + { (*y1.borrow()).x });
     (*x1.borrow_mut()) = __rhs;
-    let __rhs = (({ zero_0() }) + 5);
+    let __rhs = (({ zero_0()? }) + 5);
     (*y1.borrow_mut()).x = __rhs;
     let mut ptr2ptr_1: Ptr<Ptr<i32>> = (px1.as_pointer());
     let mut ptr2ptr_2: Ptr<Ptr<Pair>> = (py1.as_pointer());
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

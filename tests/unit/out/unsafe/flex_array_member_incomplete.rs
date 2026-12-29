@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,16 +17,16 @@ pub struct F {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(((::std::mem::size_of::<F>()) == (::std::mem::size_of::<i32>())));
     let mut f: *mut F =
         (c_malloc(((::std::mem::size_of::<F>() as usize).wrapping_add(4_usize))) as *mut F);
     assert!((!((f).is_null())));
     (*f).n = 4;
-    {
+    _ = {
         let mut __tmp_0 = { ((*f).tail.as_mut_ptr() as *mut ::libc::c_void) };
         if (4_usize) != 0 {
             ::std::ptr::copy_nonoverlapping(
@@ -49,7 +50,7 @@ unsafe fn main_0() -> i32 {
         (c_malloc(((::std::mem::size_of::<F>() as usize).wrapping_add(8_usize))) as *mut F);
     assert!((!((g).is_null())));
     (*g).n = 8;
-    {
+    _ = {
         let mut __tmp_1 = { ((*g).tail.as_mut_ptr() as *mut ::libc::c_void) };
         if (8_usize) != 0 {
             ::std::ptr::copy_nonoverlapping(
@@ -63,6 +64,6 @@ unsafe fn main_0() -> i32 {
     assert!((((*(*g).tail.as_mut_ptr().add((6) as usize)) as i32) == ('g' as i32)));
     assert!((((*(*g).tail.as_mut_ptr().add((7) as usize)) as i32) == ('\0' as i32)));
     c_free((g as *mut ::libc::c_void));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

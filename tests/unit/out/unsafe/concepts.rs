@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,54 +22,54 @@ pub struct Sized {
     __empty: u8,
 }
 impl Sized {
-    pub unsafe fn size(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn size(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut Sized);
-        return 4;
+        return Ok(4);
     }
 }
-pub unsafe fn is_small_0() -> bool {
-    return true;
+pub unsafe fn is_small_0() -> Result<bool, Exc> {
+    return Ok(true);
 }
-pub unsafe fn is_small_1() -> bool {
-    return false;
+pub unsafe fn is_small_1() -> Result<bool, Exc> {
+    return Ok(false);
 }
-pub unsafe fn has_size_2() -> bool {
-    return true;
+pub unsafe fn has_size_2() -> Result<bool, Exc> {
+    return Ok(true);
 }
-pub unsafe fn has_size_3() -> bool {
-    return false;
+pub unsafe fn has_size_3() -> Result<bool, Exc> {
+    return Ok(false);
 }
-pub unsafe fn pick_4(mut x: i32) -> i32 {
+pub unsafe fn pick_4(mut x: i32) -> Result<i32, Exc> {
     {
-        return 1;
+        return Ok(1);
     }
-    return 2;
+    return Ok(2);
 }
-pub unsafe fn pick_5(mut x: i64) -> i32 {
+pub unsafe fn pick_5(mut x: i64) -> Result<i32, Exc> {
     {}
-    return 2;
+    return Ok(2);
 }
-pub unsafe fn pick_6(mut x: f32) -> i32 {
+pub unsafe fn pick_6(mut x: f32) -> Result<i32, Exc> {
     {}
-    return 2;
+    return Ok(2);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     const _: () = assert!(!(false), "!Small<long>");;
-    assert!((is_small_0()));
-    assert!((!(is_small_1())));
+    assert!((is_small_0()?));
+    assert!((!(is_small_1()?)));
     assert!((true));
     assert!((!(false)));
-    assert!((has_size_2()));
-    assert!((!(has_size_3())));
-    assert!(((pick_4(1,)) == (1)));
-    assert!(((pick_5(1_i64,)) == (2)));
-    assert!(((pick_6(1_f32,)) == (2)));
-    return 0;
+    assert!((has_size_2()?));
+    assert!((!(has_size_3()?)));
+    assert!(((pick_4(1,)?) == (1)));
+    assert!(((pick_5(1_i64,)?) == (2)));
+    assert!(((pick_6(1_f32,)?) == (2)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

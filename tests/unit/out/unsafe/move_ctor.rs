@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -104,22 +105,22 @@ impl NoexceptMove {
         (*o).v = 0;
     }
 }
-pub unsafe fn by_value_0(m: ParameterObject<MoveOnly>) -> i32 {
+pub unsafe fn by_value_0(m: ParameterObject<MoveOnly>) -> Result<i32, Exc> {
     let m = (m.as_ptr() as *mut MoveOnly);
-    return (*m).v;
+    return Ok((*m).v);
 }
-pub unsafe fn make_1(__return: *mut MoveOnly, mut v: i32) {
+pub unsafe fn make_1(__return: *mut MoveOnly, mut v: i32) -> Result<(), Exc> {
     object!(m, MoveOnly::constructor_1(v));
     MoveOnly::constructor_3(__return, RvalueRef::bind(&mut m));
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, MoveOnly::constructor_1(1));
     object!(b, MoveOnly::constructor_3(RvalueRef::bind(&mut a)));
     assert!(((b.v) == (1)));
@@ -130,14 +131,14 @@ unsafe fn main_0() -> i32 {
     object!(d, MoveOnly::constructor_3(RvalueRef::bind(&mut c)));
     assert!(((d.v) == (1)));
     assert!(((c.v) == (0)));
-    object!(e, (MoveOnly), |e| make_1(e, 5,));
+    object!(e, (MoveOnly), |e| make_1(e, 5,)?);
     assert!(((e.v) == (5)));
     {
         temporary!(__tmp_0: MoveOnly = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_0, MoveOnly::constructor_1(&raw mut __tmp_0, 6));
-                by_value_0(ParameterObject::bind(&mut __tmp_0))
+                _ = temporary!(__tmp_0, MoveOnly::constructor_1(&raw mut __tmp_0, 6));
+                by_value_0(ParameterObject::bind(&mut __tmp_0))?
             }) == (6))
         )
     };
@@ -145,11 +146,11 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_1: MoveOnly = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_1,
                     MoveOnly::constructor_3(&raw mut __tmp_1, RvalueRef::bind(&mut e))
                 );
-                by_value_0(ParameterObject::bind(&mut __tmp_1))
+                by_value_0(ParameterObject::bind(&mut __tmp_1))?
             }) == (5))
         )
     };
@@ -208,7 +209,7 @@ unsafe fn main_0() -> i32 {
         (((((*(nv).element((0_usize))).v) == (4)) && (((*(nv).element((0_usize))).moves) == (1)))
             && (((*(nv).element((0_usize))).copies) == (0)))
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

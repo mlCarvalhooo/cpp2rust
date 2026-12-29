@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,65 +17,74 @@ pub struct S {
     pub v: u32,
 }
 impl S {
-    pub unsafe fn operator_bitnot(this: LvalueRef<Const<Self>>) -> S {
+    pub unsafe fn operator_bitnot(this: LvalueRef<Const<Self>>) -> Result<S, Exc> {
         let this = (this.as_ptr() as *const S);
-        return S { v: !(*this).v };
+        return Ok(S { v: !(*this).v });
     }
-    pub unsafe fn operator_bitand(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
+    pub unsafe fn operator_bitand(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<S, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return S {
+        return Ok(S {
             v: (((*this).v) & ((*o).v)),
-        };
+        });
     }
-    pub unsafe fn operator_bitor(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
+    pub unsafe fn operator_bitor(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<S, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return S {
+        return Ok(S {
             v: (((*this).v) | ((*o).v)),
-        };
+        });
     }
-    pub unsafe fn operator_bitxor(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> S {
+    pub unsafe fn operator_bitxor(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<S, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return S {
+        return Ok(S {
             v: (((*this).v) ^ ((*o).v)),
-        };
+        });
     }
-    pub unsafe fn operator_shl(this: LvalueRef<Const<Self>>, mut n: i32) -> S {
+    pub unsafe fn operator_shl(this: LvalueRef<Const<Self>>, mut n: i32) -> Result<S, Exc> {
         let this = (this.as_ptr() as *const S);
-        return S {
+        return Ok(S {
             v: (((*this).v) << (n)),
-        };
+        });
     }
-    pub unsafe fn operator_shr(this: LvalueRef<Const<Self>>, mut n: i32) -> S {
+    pub unsafe fn operator_shr(this: LvalueRef<Const<Self>>, mut n: i32) -> Result<S, Exc> {
         let this = (this.as_ptr() as *const S);
-        return S {
+        return Ok(S {
             v: (((*this).v) >> (n)),
-        };
+        });
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: S = S { v: 12_u32 };
     let mut b: S = S { v: 10_u32 };
-    assert!((((S::operator_bitnot(LvalueRef::bind(&raw const a),)).v) == (!12_u32)));
+    assert!((((S::operator_bitnot(LvalueRef::bind(&raw const a),)?).v) == (!12_u32)));
     assert!(
-        (((S::operator_bitand(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)).v) == (8_u32))
+        (((S::operator_bitand(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?).v) == (8_u32))
     );
     assert!(
-        (((S::operator_bitor(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)).v) == (14_u32))
+        (((S::operator_bitor(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?).v) == (14_u32))
     );
     assert!(
-        (((S::operator_bitxor(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)).v) == (6_u32))
+        (((S::operator_bitxor(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?).v) == (6_u32))
     );
-    assert!((((S::operator_shl(LvalueRef::bind(&raw const a), 2,)).v) == (48_u32)));
-    assert!((((S::operator_shr(LvalueRef::bind(&raw const a), 2,)).v) == (3_u32)));
-    return 0;
+    assert!((((S::operator_shl(LvalueRef::bind(&raw const a), 2,)?).v) == (48_u32)));
+    assert!((((S::operator_shr(LvalueRef::bind(&raw const a), 2,)?).v) == (3_u32)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

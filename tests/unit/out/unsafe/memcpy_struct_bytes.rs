@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,13 +17,13 @@ pub struct point {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut src: point = point { x: 3, y: 7 };
     let mut buf: [u8; 8] = [0_u8; 8];
-    {
+    _ = {
         let mut __tmp_0 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_1 = { ((&mut src as *mut point) as *const ::libc::c_void) };
         if (::std::mem::size_of::<[u8; 8]>()) != 0 {
@@ -35,7 +36,7 @@ unsafe fn main_0() -> i32 {
         (__tmp_0)
     };
     let mut dst: point = <point>::default();
-    {
+    _ = {
         let mut __tmp_2 = { ((&mut dst as *mut point) as *mut ::libc::c_void) };
         let mut __tmp_3 = { (buf.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<point>()) != 0 {
@@ -45,6 +46,6 @@ unsafe fn main_0() -> i32 {
     };
     assert!(((dst.x) == (3)));
     assert!(((dst.y) == (7)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

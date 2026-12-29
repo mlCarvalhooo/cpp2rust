@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,13 +8,15 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn set_0(r: LvalueRef<i32>) {
+pub fn set_0(r: LvalueRef<i32>) -> Result<(), Exc> {
     let r = r.as_pointer();
     r.write(7);
+    Ok(())
 }
-pub fn set_through_1(v: LvalueRef<Const<i32>>) {
+pub fn set_through_1(v: LvalueRef<Const<i32>>) -> Result<(), Exc> {
     let v = v.const_cast();
-    ({ set_0(LvalueRef::bind((v).clone())) });
+    ({ set_0(LvalueRef::bind((v).clone()))? });
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -27,11 +31,12 @@ pub struct Object {
     #[array_len(2)]
     pub a: Box<[i32]>,
 }
-pub fn set_eleven_2(r: LvalueRef<Const<i32>>) {
+pub fn set_eleven_2(r: LvalueRef<Const<i32>>) -> Result<(), Exc> {
     let r = r.const_cast();
     r.write(11);
+    Ok(())
 }
-pub fn test_writes_through_const_3() {
+pub fn test_writes_through_const_3() -> Result<(), Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(1));
     let c: Ptr<i32> = x.as_pointer();
     let m: Ptr<i32> = (c).clone();
@@ -40,7 +45,7 @@ pub fn test_writes_through_const_3() {
     let u: Ptr<u32> = c.reinterpret_cast::<u32>();
     u.write(3_u32);
     assert!(({ ((*x.borrow()) == 3) }));
-    ({ set_eleven_2(LvalueRef::bind(x.as_pointer())) });
+    ({ set_eleven_2(LvalueRef::bind(x.as_pointer()))? });
     assert!(({ ((*x.borrow()) == 11) }));
     let s: Value<Object> = Rc::new(RefCell::new(Object {
         f: 1,
@@ -68,24 +73,25 @@ pub fn test_writes_through_const_3() {
         elem!(q, 0).with_mut(|__v| *__v = *__v + 1)
     };
     assert!(({ ((*x.borrow()) == 15) }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<i32> = Rc::new(RefCell::new(1));
     let mut p: Ptr<i32> = (a.as_pointer());
     let mut q: Ptr<i32> = (<AnyPtr>::from_int((p).to_any().to_int())).reinterpret_cast::<i32>();
     assert!(({ (p).clone() } == { (q).clone() }));
     let v: Value<i32> = Rc::new(RefCell::new(1));
     let cr: Ptr<i32> = v.as_pointer();
-    ({ set_0(LvalueRef::bind((cr).clone())) });
+    ({ set_0(LvalueRef::bind((cr).clone()))? });
     assert!(({ ((*v.borrow()) == 7) }));
     (*v.borrow_mut()) = 0;
-    ({ set_through_1(LvalueRef::bind(v.as_pointer())) });
+    ({ set_through_1(LvalueRef::bind(v.as_pointer()))? });
     assert!(({ ((*v.borrow()) == 7) }));
-    ({ test_writes_through_const_3() });
-    return 0;
+    ({ test_writes_through_const_3()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

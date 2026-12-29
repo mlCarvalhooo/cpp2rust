@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -38,9 +40,9 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(({ (*T1_0.with(Value::clone).borrow()).count } == 1_usize));
     assert!(
         ({
@@ -176,7 +178,7 @@ fn main_0() -> i32 {
     assert!((((elem!(p, 0).read()) as i32) == ('t' as i32)));
     assert!(({ (*local.borrow()).count } == 3_usize));
     let copy: Value<table> = <Value<table>>::default();
-    {
+    _ = {
         let mut __tmp_0 = { (array_field_ptr!(copy.as_pointer(), rows)).to_any() };
         (__tmp_0).memcpy(
             &((array_field_ptr!(local.as_pointer(), rows)).to_any()),
@@ -233,7 +235,7 @@ fn main_0() -> i32 {
             .map(|_| (0..3).map(|_| 0_i8).collect::<Box<[i8]>>())
             .collect::<Box<[Box<[i8]>]>>(),
     ));
-    {
+    _ = {
         let mut __tmp_1 = { (other.decay()).to_any() };
         (__tmp_1).memcpy(
             &((grid.decay()).to_any()),
@@ -247,7 +249,7 @@ fn main_0() -> i32 {
                 && (((*other.borrow())[(0) as usize][(1) as usize] as i32) == ('b' as i32)))
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = T1_0.with(|_| ());

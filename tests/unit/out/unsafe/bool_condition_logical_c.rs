@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -12,23 +13,23 @@ pub const Code_CODE_OK: Code = 0;
 pub const Code_CODE_ERR: Code = 1;
 pub const Code_CODE_FATAL: Code = 2;
 pub static mut side_effect_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn observe_1(mut v: i32) -> i32 {
+pub unsafe fn observe_1(mut v: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut side_effect_0)).prefix_inc();
-    return v;
+    return Ok(v);
 }
-pub unsafe fn returns_one_2() -> i32 {
-    return 1;
+pub unsafe fn returns_one_2() -> Result<i32, Exc> {
+    return Ok(1);
 }
-pub unsafe fn returns_zero_3() -> i32 {
-    return 0;
+pub unsafe fn returns_zero_3() -> Result<i32, Exc> {
+    return Ok(0);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut n: i32 = 3;
     let mut zero: i32 = 0;
     let mut storage: i32 = 7;
@@ -54,11 +55,11 @@ unsafe fn main_0() -> i32 {
         assert!((true));
     }
     (*std::cell::LazyCell::force_mut(&mut *&raw mut side_effect_0)) = 0;
-    if ((zero != 0) && (observe_1(1) != 0)) {
+    if ((zero != 0) && (observe_1(1)? != 0)) {
         assert!((false));
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut side_effect_0)) == (0)));
-    if ((n != 0) || (observe_1(1) != 0)) {
+    if ((n != 0) || (observe_1(1)? != 0)) {
         assert!((true));
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut side_effect_0)) == (0)));
@@ -115,22 +116,22 @@ unsafe fn main_0() -> i32 {
     if (((x) > (y)) && ((n != 0) && (!(cp).is_null()))) {
         assert!((true));
     }
-    if (((x) > (y)) && (returns_one_2() != 0)) {
+    if (((x) > (y)) && (returns_one_2()? != 0)) {
         assert!((true));
     }
-    if (((x) > (y)) && (!(returns_zero_3() != 0))) {
+    if (((x) > (y)) && (!(returns_zero_3()? != 0))) {
         assert!((true));
     }
-    if (((x) < (y)) || (returns_one_2() != 0)) {
+    if (((x) < (y)) || (returns_one_2()? != 0)) {
         assert!((true));
     }
-    if (((x) < (y)) || (!(returns_one_2() != 0))) {
+    if (((x) < (y)) || (!(returns_one_2()? != 0))) {
         assert!((false));
     }
-    if (((!((p).is_null())) && (returns_one_2() != 0)) && ((n) != (0))) {
+    if (((!((p).is_null())) && (returns_one_2()? != 0)) && ((n) != (0))) {
         assert!((true));
     }
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const side_effect_0);

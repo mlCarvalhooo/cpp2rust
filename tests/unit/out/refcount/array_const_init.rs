@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -46,14 +48,14 @@ thread_local!(
 thread_local!(
     pub static counter_3: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn next_counter_4() -> i32 {
-    return (*(*counter_3.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn next_counter_4() -> Result<i32, Exc> {
+    return Ok((*(*counter_3.with(Value::clone).borrow_mut()).prefix_inc()));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(({ (*s_0.with(Value::clone).borrow()).head } == 5));
     {
         let mut i: i32 = 0;
@@ -116,8 +118,8 @@ fn main_0() -> i32 {
     assert!(((p[(0) as usize].x == 1) && (p[(0) as usize].y == 2)));
     assert!(((p[(3) as usize].x == 0) && (p[(3) as usize].y == 0)));
     let mut c: [i32; 5] = [
-        ({ next_counter_4() }),
-        ({ next_counter_4() }),
+        ({ next_counter_4()? }),
+        ({ next_counter_4()? }),
         0_i32,
         0_i32,
         0_i32,
@@ -151,7 +153,7 @@ fn main_0() -> i32 {
                 k_2.with(|rc| rc.borrow()[__idx0])
             }) == 0))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = s_0.with(|_| ());

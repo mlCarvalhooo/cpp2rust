@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -12,20 +13,20 @@ pub unsafe fn extract_first_0(
     mut size: i32,
     mut fmt: *const libc::c_char,
     __args: Box<[VaArg]>,
-) -> i32 {
+) -> Result<i32, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     let mut n: i32 = ap.arg::<i32>();
     (*buf.offset((0) as isize)) = (n as libc::c_char);
-    return n;
+    return Ok(n);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut buf: [libc::c_char; 64] = [(0 as libc::c_char); 64];
     assert!(
         ((extract_first_0(
@@ -33,7 +34,7 @@ unsafe fn main_0() -> i32 {
             1,
             (c"%d".as_ptr().cast_mut()).cast_const(),
             Box::new([(42).into(),])
-        )) == (42))
+        )?) == (42))
     );
     assert!(((buf[(0) as usize] as i32) == (42)));
     assert!(
@@ -42,9 +43,9 @@ unsafe fn main_0() -> i32 {
             1,
             (c"%d".as_ptr().cast_mut()).cast_const(),
             Box::new([(65).into(),])
-        )) == (65))
+        )?) == (65))
     );
     assert!(((buf[(0) as usize] as i32) == ('A' as i32)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

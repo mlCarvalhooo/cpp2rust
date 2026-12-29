@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,15 +19,21 @@ pub struct Key {
     pub order: i32,
     pub identity: i32,
 }
-pub unsafe fn operator_lt_1(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
+pub unsafe fn operator_lt_1(
+    a: LvalueRef<Const<Key>>,
+    b: LvalueRef<Const<Key>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Key);
     let b = (b.as_ptr() as *const Key);
-    return (((*a).order) < ((*b).order));
+    return Ok((((*a).order) < ((*b).order)));
 }
-pub unsafe fn operator_eq_2(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
+pub unsafe fn operator_eq_2(
+    a: LvalueRef<Const<Key>>,
+    b: LvalueRef<Const<Key>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Key);
     let b = (b.as_ptr() as *const Key);
-    return (((*a).identity) == ((*b).identity));
+    return Ok((((*a).identity) == ((*b).identity)));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -45,10 +52,10 @@ impl Mapped {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut ok: bool = true;
     let distinct_a: Key = Key {
         order: 1,
@@ -61,7 +68,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & (({
             let _a: *const Key = &distinct_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&distinct_b))
+            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&distinct_b))?
         }) as i32))
         != 0;
     let mut distinct: Map<Key, (Key, Mapped)> = Map::new();
@@ -120,7 +127,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & (({
             let _a: *const Key = &distinct_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&distinct_b))
+            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&distinct_b))?
         }) as i32))
         != 0;
     let mut distinct_count: usize = 0_usize;
@@ -158,7 +165,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & (!({
             let _a: *const Key = &equivalent_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&equivalent_b))
+            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&equivalent_b))?
         }) as i32))
         != 0;
     let mut equivalent: Map<Key, (Key, Mapped)> = Map::new();
@@ -236,7 +243,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & (!({
             let _a: *const Key = &equivalent_a;
-            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&equivalent_b))
+            operator_eq_2(LvalueRef::bind(_a), LvalueRef::bind(&equivalent_b))?
         }) as i32))
         != 0;
     let later_key: Key = Key {
@@ -347,7 +354,7 @@ unsafe fn main_0() -> i32 {
             .value)
             == (51)) as i32))
         != 0;
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
@@ -358,6 +365,7 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             ({
                 let _a: *const Self = a;
                 operator_lt_1(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -22,7 +23,7 @@ pub struct Pair {
     pub ap: [*mut i32; 2],
 }
 impl Pair {
-    pub unsafe fn method(this: LvalueRef<Self>) {
+    pub unsafe fn method(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Pair);
         (*this).x.postfix_inc();
         (*this).y.prefix_inc();
@@ -31,22 +32,23 @@ impl Pair {
         (*this).p = std::ptr::null_mut();
         (*this).pair = std::ptr::null_mut();
         (*this).ap[(0) as usize] = std::ptr::null_mut();
+        Ok(())
     }
-    pub unsafe fn as_val(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn as_val(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut Pair);
-        return (*this).x;
+        return Ok((*this).x);
     }
-    pub unsafe fn as_ref(this: LvalueRef<Self>) -> LvalueRef<i32> {
+    pub unsafe fn as_ref(this: LvalueRef<Self>) -> Result<LvalueRef<i32>, Exc> {
         let this = (this.as_ptr() as *mut Pair);
-        return LvalueRef::bind(&mut (*this).x);
+        return Ok(LvalueRef::bind(&mut (*this).x));
     }
-    pub unsafe fn as_ptr(this: LvalueRef<Self>) -> *mut i32 {
+    pub unsafe fn as_ptr(this: LvalueRef<Self>) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr() as *mut Pair);
-        return (&mut (*this).x as *mut i32);
+        return Ok((&mut (*this).x as *mut i32));
     }
 }
-pub unsafe fn zero_0() -> i32 {
-    return 0;
+pub unsafe fn zero_0() -> Result<i32, Exc> {
+    return Ok(0);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -62,17 +64,18 @@ pub unsafe fn foo_1(
     mut x3: *mut i32,
     p2: LvalueRef<Pair>,
     mut p3: *mut Pair,
-) {
+) -> Result<(), Exc> {
     let x2 = (x2.as_ptr() as *mut i32);
     let p2 = (p2.as_ptr() as *mut Pair);
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x1: i32 = 1;
     let mut c1: i32 = x1;
     let rx1: *mut i32 = &mut x1;
@@ -153,7 +156,7 @@ unsafe fn main_0() -> i32 {
         let _x3: *mut i32 = (&mut x1 as *mut i32);
         let _p2: *mut Pair = &mut y1;
         let _p3: *mut Pair = (&mut y1 as *mut Pair);
-        foo_1(_x1, LvalueRef::bind(_x2), _x3, LvalueRef::bind(_p2), _p3)
+        foo_1(_x1, LvalueRef::bind(_x2), _x3, LvalueRef::bind(_p2), _p3)?
     });
     ({
         let _x1: i32 = (*rx1);
@@ -161,7 +164,7 @@ unsafe fn main_0() -> i32 {
         let _x3: *mut i32 = (rx1);
         let _p2: *mut Pair = ry1;
         let _p3: *mut Pair = (ry1);
-        foo_1(_x1, LvalueRef::bind(_x2), _x3, LvalueRef::bind(_p2), _p3)
+        foo_1(_x1, LvalueRef::bind(_x2), _x3, LvalueRef::bind(_p2), _p3)?
     });
     ({
         let _x1: i32 = (*px1);
@@ -169,7 +172,7 @@ unsafe fn main_0() -> i32 {
         let _x3: *mut i32 = px1;
         let _p2: *mut Pair = &mut (*py1);
         let _p3: *mut Pair = py1;
-        foo_1(_x1, LvalueRef::bind(_x2), _x3, LvalueRef::bind(_p2), _p3)
+        foo_1(_x1, LvalueRef::bind(_x2), _x3, LvalueRef::bind(_p2), _p3)?
     });
     let cr1: *mut i32 = &mut c1;
     let mut cp1: *mut i32 = (&mut c1 as *mut i32);
@@ -218,16 +221,16 @@ unsafe fn main_0() -> i32 {
     y1.x.postfix_inc();
     (*y1.pair).pair = (&mut y2 as *mut Pair);
     (*(*y1.pair).pair).x = 10;
-    Pair::method(LvalueRef::bind(&raw mut y1));
+    Pair::method(LvalueRef::bind(&raw mut y1))?;
     y1.pair = (&mut y2 as *mut Pair);
     y2.pair = (&mut y3 as *mut Pair);
-    Pair::method(LvalueRef::bind(&raw mut (*(*y1.pair).pair)));
+    Pair::method(LvalueRef::bind(&raw mut (*(*y1.pair).pair)))?;
     let mut x: X1 = <X1>::default();
     let mut y: X1 = <X1>::default();
-    x1 = ((zero_0()) + (y1.x));
-    y1.x = ((zero_0()) + (5));
+    x1 = ((zero_0()?) + (y1.x));
+    y1.x = ((zero_0()?) + (5));
     let mut ptr2ptr_1: *mut *mut i32 = (&mut px1 as *mut *mut i32);
     let mut ptr2ptr_2: *mut *mut Pair = (&mut py1 as *mut *mut Pair);
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

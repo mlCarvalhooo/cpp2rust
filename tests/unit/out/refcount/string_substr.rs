@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,15 +18,15 @@ pub struct Text {
     #[byte_size(8)]
     pub value: Ptr<Vec<i8>>,
 }
-pub fn receiver_0(s: LvalueRef<Vec<i8>>, calls: LvalueRef<i32>) -> LvalueRef<Vec<i8>> {
+pub fn receiver_0(s: LvalueRef<Vec<i8>>, calls: LvalueRef<i32>) -> Result<LvalueRef<Vec<i8>>, Exc> {
     let s = s.as_pointer();
     let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return LvalueRef::bind((s).clone());
+    return Ok(LvalueRef::bind((s).clone()));
 }
-pub fn temporary_1(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
+pub fn temporary_1(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) -> Result<(), Exc> {
     let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
@@ -34,13 +36,13 @@ pub fn temporary_1(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
         __bytes.push(0);
         __bytes
     });
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let s: Value<Vec<i8>> = Rc::new(RefCell::new({
         let mut __bytes = (Ptr::<i8>::from_string_literal(b"hello")).to_c_bytes();
         __bytes.push(0);
@@ -54,7 +56,7 @@ fn main_0() -> i32 {
                 receiver_0(
                     LvalueRef::bind(s.as_pointer()),
                     LvalueRef::bind(calls.as_pointer()),
-                )
+                )?
             })
             .as_pointer(),
             { ((*calls.borrow()) as usize) },
@@ -72,9 +74,9 @@ fn main_0() -> i32 {
         },
     ));
     let _dtor_out = DestroyGuard::new(&out);
-    printf!(b"receiver: %s %d\n", (out.decay()), (*calls.borrow()));
+    _ = printf!(b"receiver: %s %d\n", (out.decay()), (*calls.borrow()));
     (*calls.borrow_mut()) = 0;
-    {
+    _ = {
         temporary!(__tmp_4: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_2: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
@@ -83,7 +85,7 @@ fn main_0() -> i32 {
                     match (temporary!(
                         __tmp_4,
                         ({
-                            temporary_1(__tmp_4.as_pointer(), LvalueRef::bind(calls.as_pointer()))
+                            temporary_1(__tmp_4.as_pointer(), LvalueRef::bind(calls.as_pointer()))?
                         })
                     ),)
                     {
@@ -105,8 +107,8 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"temporary: %s %d\n", (out.decay()), (*calls.borrow()));
-    {
+    _ = printf!(b"temporary: %s %d\n", (out.decay()), (*calls.borrow()));
+    _ = {
         temporary!(__tmp_5: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*out.borrow_mut()) = (temporary!(
@@ -130,8 +132,8 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"position mutation: %s %s\n", (out.decay()), (s.decay()));
-    {
+    _ = printf!(b"position mutation: %s %s\n", (out.decay()), (s.decay()));
+    _ = {
         temporary!(__tmp_7: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*out.borrow_mut()) = (temporary!(
@@ -155,12 +157,12 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"count mutation: %s %s\n", (out.decay()), (s.decay()));
+    _ = printf!(b"count mutation: %s %s\n", (out.decay()), (s.decay()));
     (*out.borrow_mut())[0_usize] = ('X' as i8);
     (*s.borrow_mut())[1_usize] = ('b' as i8);
-    printf!(b"independent: %s %s\n", (out.decay()), (s.decay()));
+    _ = printf!(b"independent: %s %s\n", (out.decay()), (s.decay()));
     let mut p: Ptr<Vec<i8>> = (s.as_pointer());
-    {
+    _ = {
         temporary!(__tmp_9: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*out.borrow_mut()) = (temporary!(
@@ -178,8 +180,8 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"pointer: %s\n", (out.decay()));
-    {
+    _ = printf!(b"pointer: %s\n", (out.decay()));
+    _ = {
         temporary!(__tmp_14: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_12: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_10: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -233,8 +235,8 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"nested: %s\n", (out.decay()));
-    {
+    _ = printf!(b"nested: %s\n", (out.decay()));
+    _ = {
         temporary!(__tmp_15: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*out.borrow_mut()) = (temporary!(
@@ -253,7 +255,7 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"empty: %zu\n", ((*out.borrow()).len() - 1));
+    _ = printf!(b"empty: %zu\n", ((*out.borrow()).len() - 1));
     let field: Value<Vec<i8>> = Rc::new(RefCell::new({
         let mut __bytes = (Ptr::<i8>::from_string_literal(b"hello")).to_c_bytes();
         __bytes.push(0);
@@ -263,7 +265,7 @@ fn main_0() -> i32 {
     let text: Value<Text> = Rc::new(RefCell::new(Text {
         value: field.as_pointer(),
     }));
-    {
+    _ = {
         temporary!(__tmp_17: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*out.borrow_mut()) = (temporary!(
@@ -284,7 +286,7 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(
+    _ = printf!(
         b"field: %s %s\n",
         (out.decay()),
         ({ (*text.borrow()).value.clone() }.decay())
@@ -318,7 +320,7 @@ fn main_0() -> i32 {
         )
     });
     let mut index: usize = 0_usize;
-    {
+    _ = {
         temporary!(__tmp_19: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*out.borrow_mut()) = (temporary!(
@@ -342,7 +344,7 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"element: %s %zu\n", (out.decay()), index);
-    return 0;
+    _ = printf!(b"element: %s %zu\n", (out.decay()), index);
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

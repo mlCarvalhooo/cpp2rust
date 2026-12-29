@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,32 +8,33 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn out_param_0(mut out: Ptr<usize>) {
+pub fn out_param_0(mut out: Ptr<usize>) -> Result<(), Exc> {
     if !(out).is_null() {
         out.write(4_usize);
     }
+    Ok(())
 }
-pub fn parse_1(mut v: i32, mut idx: Ptr<usize>) -> i32 {
+pub fn parse_1(mut v: i32, mut idx: Ptr<usize>) -> Result<i32, Exc> {
     if !(idx).is_null() {
         idx.write(3_usize);
     }
-    return v;
+    return Ok(v);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let v2: Value<usize> = Rc::new(RefCell::new(0_usize));
-    ({ out_param_0((v2.as_pointer())) });
+    ({ out_param_0((v2.as_pointer()))? });
     assert!(({ ((*v2.borrow()) == 4_usize) }));
     let pidx: Value<usize> = Rc::new(RefCell::new(0_usize));
-    assert!((({ parse_1(1, (pidx.as_pointer()),) }) == 1));
+    assert!((({ parse_1(1, (pidx.as_pointer()),)? }) == 1));
     assert!(({ ((*pidx.borrow()) == 3_usize) }));
     let sv: Value<usize> = Rc::new(RefCell::new(7_usize));
     let sp: Value<Ptr<usize>> = Rc::new(RefCell::new((sv.as_pointer())));
     let mut spp: Ptr<Ptr<usize>> = (sp.as_pointer());
     assert!((((spp.read()).read()) == 7_usize));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

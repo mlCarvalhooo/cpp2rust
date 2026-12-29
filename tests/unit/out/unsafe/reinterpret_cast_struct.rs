@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -19,10 +20,10 @@ pub struct Point {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut p: Point = <Point>::default();
     p.x = 67305985;
     p.y = 134678021;
@@ -31,6 +32,6 @@ unsafe fn main_0() -> i32 {
     assert!((((*bytes.offset((3) as isize)) as i32) == (4)));
     assert!((((*bytes.offset((4) as isize)) as i32) == (5)));
     assert!((((*bytes.offset((7) as isize)) as i32) == (8)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

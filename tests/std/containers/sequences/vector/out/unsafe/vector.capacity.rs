@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -26,7 +27,7 @@ impl Default for Foo {
         unsafe { Foo { v: 0_i32, w: 7 } }
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(v, (CxxVector<Foo>), |v| Constructor::construct(
         (v),
         ((1_usize),)
@@ -37,6 +38,7 @@ pub unsafe fn test_0() {
     CxxVector::resize((&mut v).bind_lvalue(), (2_usize));
     assert!(((((*(v).element((0_usize))).v) == (0)) && (((*(v).element((0_usize))).w) == (7))));
     assert!(((((*(v).element((1_usize))).v) == (0)) && (((*(v).element((1_usize))).w) == (7))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -58,10 +60,11 @@ impl p18_copy_insertable_only_Fixed {
     pub unsafe fn copy_assign(
         this: LvalueRef<Self>,
         _a0: LvalueRef<Const<p18_copy_insertable_only_Fixed>>,
-    ) {
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut p18_copy_insertable_only_Fixed);
         let _a0 = (_a0.as_ptr() as *const p18_copy_insertable_only_Fixed);
         assert!((false));
+        Ok(())
     }
 }
 impl CopyAssignable for p18_copy_insertable_only_Fixed {
@@ -69,7 +72,8 @@ impl CopyAssignable for p18_copy_insertable_only_Fixed {
         p18_copy_insertable_only_Fixed::copy_assign(
             this,
             LvalueRef::bind((src.as_ptr() as *const p18_copy_insertable_only_Fixed)),
-        );
+        )
+        .expect("unsupported exception");
         this
     }
 }
@@ -78,11 +82,12 @@ impl MoveAssignable for p18_copy_insertable_only_Fixed {
         p18_copy_insertable_only_Fixed::copy_assign(
             this,
             LvalueRef::bind((src.as_ptr() as *mut p18_copy_insertable_only_Fixed)),
-        );
+        )
+        .expect("unsupported exception");
         this
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(v, (CxxVector<p18_copy_insertable_only_Fixed>), |v| {
         Constructor::construct(
             (v),
@@ -119,17 +124,18 @@ pub unsafe fn test_1() {
         (&mut (p18_copy_insertable_only_Fixed { v: 9 })).bind_lvalue_const(),
     );
     assert!(((((v).size()) == (2_usize)) && (((*(v).element((1_usize))).v) == (1))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    return Ok(0);
 }
 impl Constructor<()> for Foo {
     unsafe fn construct(__return: *mut Self, __args: ()) {

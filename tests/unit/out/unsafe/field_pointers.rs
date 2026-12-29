@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -40,17 +41,18 @@ pub struct Outer {
     pub buf: [i32; 4],
 }
 impl Outer {
-    pub unsafe fn next(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn next(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut Outer);
-        return (*this).buf[((*this).x.postfix_inc()) as usize];
+        return Ok((*this).buf[((*this).x.postfix_inc()) as usize]);
     }
-    pub unsafe fn sum(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn sum(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const Outer);
-        return (((*this).x) + ((*this).inner.a));
+        return Ok((((*this).x) + ((*this).inner.a)));
     }
-    pub unsafe fn push(this: LvalueRef<Self>, mut k: i32) {
+    pub unsafe fn push(this: LvalueRef<Self>, mut k: i32) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Outer);
         CxxVector::push_back((&mut (*this).v).bind_lvalue(), ((k) + ((*this).x)));
+        Ok(())
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Outer>) {
         let _a0 = (_a0.as_ptr() as *mut Outer);
@@ -74,20 +76,21 @@ impl Outer {
         (&raw mut (*this).buf).write([0_i32; 4]);
     }
 }
-pub unsafe fn set_0(mut p: *mut i32, mut value: i32) {
+pub unsafe fn set_0(mut p: *mut i32, mut value: i32) -> Result<(), Exc> {
     (*p) = value;
+    Ok(())
 }
-pub unsafe fn bump_1(mut o: *mut Outer) -> i32 {
+pub unsafe fn bump_1(mut o: *mut Outer) -> Result<i32, Exc> {
     (*o).x.postfix_inc();
-    return 1;
+    return Ok(1);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(o, (Outer), |o| {
         (&raw mut (*o).x).write(0_i32);
         (&raw mut (*o).inner).write(<Inner>::default());
@@ -101,7 +104,7 @@ unsafe fn main_0() -> i32 {
     (*px) = 2;
     assert!(((o.x) == (2)));
     let mut pa: *mut i32 = (&mut o.inner.a as *mut i32);
-    set_0(pa, 3);
+    set_0(pa, 3)?;
     assert!(((o.inner.a) == (3)));
     let mut pi: *mut i32 = (&mut o.items[(1) as usize].a as *mut i32);
     (*pi) = 4;
@@ -129,18 +132,18 @@ unsafe fn main_0() -> i32 {
         (((o.buf[(1) as usize]) == (6)) && ((o.cursor) == (&mut o.buf[(2) as usize] as *mut i32)))
     );
     o.x = 0;
-    let mut first: i32 = Outer::next(LvalueRef::bind(&raw mut o));
+    let mut first: i32 = Outer::next(LvalueRef::bind(&raw mut o))?;
     assert!((((first) == (0)) && ((o.x) == (1))));
-    o.x = ((o.inner.a) + (bump_1((&mut o as *mut Outer))));
+    o.x = ((o.inner.a) + (bump_1((&mut o as *mut Outer))?));
     assert!(((o.x) == (4)));
     ({
         let _k: i32 = o.inner.a;
-        Outer::push(LvalueRef::bind(&raw mut o), _k)
+        Outer::push(LvalueRef::bind(&raw mut o), _k)?
     });
     assert!(((((o.v).size()) == (1_usize)) && ((*(o.v).element((0_usize))) == (7))));
-    assert!(((Outer::sum(LvalueRef::bind(&raw const o),)) == (7)));
+    assert!(((Outer::sum(LvalueRef::bind(&raw const o),)?) == (7)));
     let mut y: i32 = 0;
-    {
+    _ = {
         let mut __tmp_0 = { ((&mut o.items[(2) as usize].a as *mut i32) as *mut ::libc::c_void) };
         let mut __tmp_1 = { ((&mut o.items[(1) as usize].a as *mut i32) as *const ::libc::c_void) };
         if (::std::mem::size_of::<i32>()) != 0 {
@@ -148,7 +151,7 @@ unsafe fn main_0() -> i32 {
         }
         (__tmp_0)
     };
-    {
+    _ = {
         let mut __tmp_2 = { ((&mut y as *mut i32) as *mut ::libc::c_void) };
         let mut __tmp_3 = { ((&mut o.items[(2) as usize].a as *mut i32) as *const ::libc::c_void) };
         if (::std::mem::size_of::<i32>()) != 0 {
@@ -161,10 +164,10 @@ unsafe fn main_0() -> i32 {
     let mut view: *mut Header = (bytes.as_mut_ptr() as *mut Header);
     (*view).tag = 16909060;
     assert!((((bytes[(0) as usize] as i32) == (4)) || ((bytes[(3) as usize] as i32) == (4))));
-    set_0((&mut (*view).tag as *mut i32), 0);
+    set_0((&mut (*view).tag as *mut i32), 0)?;
     assert!((((bytes[(0) as usize] as i32) == (0)) && ((bytes[(3) as usize] as i32) == (0))));
     (*view).size = 1_i16;
     assert!((((bytes[(4) as usize] as i32) + (bytes[(5) as usize] as i32)) == (1)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

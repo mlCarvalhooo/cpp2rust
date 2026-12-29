@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut a: [u32; 3] = [10_u32, 20_u32, 30_u32];
     let mut i: i32 = 0;
     {
@@ -16,7 +18,7 @@ pub fn test_0() {
             }
         }
     };
-    printf!(
+    _ = printf!(
         b"void %d %d %d\n",
         i,
         (a[(0) as usize] as i32),
@@ -31,7 +33,7 @@ pub fn test_0() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"compound %d %d %d %d\n",
         i,
         (sum as i32),
@@ -47,7 +49,7 @@ pub fn test_0() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"simple %d %d %d %d\n",
         i,
         (assigned as i32),
@@ -60,7 +62,7 @@ pub fn test_0() {
         plain = { (plain).wrapping_add(2_u32) };
         plain
     });
-    printf!(b"plain %d %d\n", (plain_result as i32), (plain as i32));
+    _ = printf!(b"plain %d %d\n", (plain_result as i32), (plain as i32));
     i = 0;
     {
         let __tmp_6 = {
@@ -69,7 +71,7 @@ pub fn test_0() {
         };
         a[(i) as usize] = { a[(i) as usize].wrapping_add(__tmp_6) }
     };
-    printf!(
+    _ = printf!(
         b"rhs target %d %d %d\n",
         i,
         (a[(0) as usize] as i32),
@@ -84,7 +86,7 @@ pub fn test_0() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"self compound %d %d %d\n",
         (selected as i32),
         (a[(0) as usize] as i32),
@@ -99,14 +101,15 @@ pub fn test_0() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"self simple %d %d %d\n",
         (selected as i32),
         (a[(0) as usize] as i32),
         (a[(1) as usize] as i32)
     );
+    Ok(())
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut a: [i16; 3] = [10_i16, 20_i16, 30_i16];
     let mut i: i32 = 0;
     {
@@ -116,7 +119,7 @@ pub fn test_1() {
             }
         }
     };
-    printf!(
+    _ = printf!(
         b"void %d %d %d\n",
         i,
         (a[(0) as usize] as i32),
@@ -131,7 +134,7 @@ pub fn test_1() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"compound %d %d %d %d\n",
         i,
         (sum as i32),
@@ -147,7 +150,7 @@ pub fn test_1() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"simple %d %d %d %d\n",
         i,
         (assigned as i32),
@@ -160,7 +163,7 @@ pub fn test_1() {
         plain = { ((plain as i32) + 2) as i16 };
         plain
     });
-    printf!(b"plain %d %d\n", (plain_result as i32), (plain as i32));
+    _ = printf!(b"plain %d %d\n", (plain_result as i32), (plain as i32));
     i = 0;
     {
         let __tmp_17 = ({
@@ -169,7 +172,7 @@ pub fn test_1() {
         } as i32);
         a[(i) as usize] = { ((a[(i) as usize] as i32) + __tmp_17) as i16 }
     };
-    printf!(
+    _ = printf!(
         b"rhs target %d %d %d\n",
         i,
         (a[(0) as usize] as i32),
@@ -184,7 +187,7 @@ pub fn test_1() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"self compound %d %d %d\n",
         (selected as i32),
         (a[(0) as usize] as i32),
@@ -199,18 +202,19 @@ pub fn test_1() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"self simple %d %d %d\n",
         (selected as i32),
         (a[(0) as usize] as i32),
         (a[(1) as usize] as i32)
     );
+    Ok(())
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let mut a: [i32; 3] = [10, 20, 30];
     let mut i: i32 = 0;
     a[(i.postfix_inc()) as usize] += 5;
-    printf!(b"void %d %d %d\n", i, a[(0) as usize], a[(1) as usize]);
+    _ = printf!(b"void %d %d %d\n", i, a[(0) as usize], a[(1) as usize]);
     i = 0;
     let mut sum: i32 = ({
         match ({ 2 }, &mut (a[(i.postfix_inc()) as usize])) {
@@ -220,7 +224,7 @@ pub fn test_2() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"compound %d %d %d %d\n",
         i,
         sum,
@@ -236,7 +240,7 @@ pub fn test_2() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"simple %d %d %d %d\n",
         i,
         assigned,
@@ -249,14 +253,14 @@ pub fn test_2() {
         plain += 2;
         plain
     });
-    printf!(b"plain %d %d\n", plain_result, plain);
+    _ = printf!(b"plain %d %d\n", plain_result, plain);
     i = 0;
     let __rhs = {
         i = 1;
         5
     };
     a[(i) as usize] += __rhs;
-    printf!(
+    _ = printf!(
         b"rhs target %d %d %d\n",
         i,
         a[(0) as usize],
@@ -271,7 +275,7 @@ pub fn test_2() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"self compound %d %d %d\n",
         selected,
         a[(0) as usize],
@@ -286,14 +290,15 @@ pub fn test_2() {
             }
         }
     });
-    printf!(
+    _ = printf!(
         b"self simple %d %d %d\n",
         selected,
         a[(0) as usize],
         a[(1) as usize]
     );
+    Ok(())
 }
-pub fn test_comma_3() {
+pub fn test_comma_3() -> Result<(), Exc> {
     let x: Value<u32> = Rc::new(RefCell::new(10_u32));
     let mut i: i32 = 0;
     {
@@ -308,7 +313,7 @@ pub fn test_comma_3() {
             }),
         }
     };
-    printf!(b"direct void %d %d\n", i, ((*x.borrow()) as i32));
+    _ = printf!(b"direct void %d %d\n", i, ((*x.borrow()) as i32));
     let mut result: u32 = ({
         match ({ 2_u32 }, {
             {
@@ -322,7 +327,7 @@ pub fn test_comma_3() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"direct compound %d %d %d\n",
         i,
         (result as i32),
@@ -341,7 +346,7 @@ pub fn test_comma_3() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"direct simple %d %d %d\n",
         i,
         (result as i32),
@@ -360,7 +365,7 @@ pub fn test_comma_3() {
             }),
         }
     };
-    printf!(b"indirect void %d %d\n", i, ((p.read()) as i32));
+    _ = printf!(b"indirect void %d %d\n", i, ((p.read()) as i32));
     result = ({
         match ({ 2_u32 }, {
             {
@@ -374,7 +379,7 @@ pub fn test_comma_3() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"indirect compound %d %d %d\n",
         i,
         (result as i32),
@@ -393,14 +398,15 @@ pub fn test_comma_3() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"indirect simple %d %d %d\n",
         i,
         (result as i32),
         ((p.read()) as i32)
     );
+    Ok(())
 }
-pub fn test_comma_4() {
+pub fn test_comma_4() -> Result<(), Exc> {
     let x: Value<i16> = Rc::new(RefCell::new(10_i16));
     let mut i: i32 = 0;
     {
@@ -415,7 +421,7 @@ pub fn test_comma_4() {
             }),
         }
     };
-    printf!(b"direct void %d %d\n", i, ((*x.borrow()) as i32));
+    _ = printf!(b"direct void %d %d\n", i, ((*x.borrow()) as i32));
     let mut result: i16 = ({
         match ({ 2 }, {
             {
@@ -429,7 +435,7 @@ pub fn test_comma_4() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"direct compound %d %d %d\n",
         i,
         (result as i32),
@@ -448,7 +454,7 @@ pub fn test_comma_4() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"direct simple %d %d %d\n",
         i,
         (result as i32),
@@ -467,7 +473,7 @@ pub fn test_comma_4() {
             }),
         }
     };
-    printf!(b"indirect void %d %d\n", i, ((p.read()) as i32));
+    _ = printf!(b"indirect void %d %d\n", i, ((p.read()) as i32));
     result = ({
         match ({ 2 }, {
             {
@@ -481,7 +487,7 @@ pub fn test_comma_4() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"indirect compound %d %d %d\n",
         i,
         (result as i32),
@@ -500,14 +506,15 @@ pub fn test_comma_4() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"indirect simple %d %d %d\n",
         i,
         (result as i32),
         ((p.read()) as i32)
     );
+    Ok(())
 }
-pub fn test_reference_members_5() {
+pub fn test_reference_members_5() -> Result<(), Exc> {
     let index: Value<u32> = Rc::new(RefCell::new(0_u32));
     let other: Value<u32> = Rc::new(RefCell::new(77_u32));
     let mut a: [Slot_6; 2] = [
@@ -522,7 +529,7 @@ pub fn test_reference_members_5() {
         let __place = &a[(*index.borrow()) as usize].value;
         __place.write({ (a[(*index.borrow()) as usize].value.read()).wrapping_add(1_u32) })
     };
-    printf!(
+    _ = printf!(
         b"reference void %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32)
@@ -536,7 +543,7 @@ pub fn test_reference_members_5() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference compound %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -551,7 +558,7 @@ pub fn test_reference_members_5() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference simple %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -568,7 +575,7 @@ pub fn test_reference_members_5() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference effect %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -591,7 +598,7 @@ pub fn test_reference_members_5() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference rhs %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -602,13 +609,14 @@ pub fn test_reference_members_5() {
         let __place = &a[(*index.borrow()) as usize].value;
         __place.write(1_u32)
     };
-    printf!(
+    _ = printf!(
         b"reference void simple %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32)
     );
+    Ok(())
 }
-pub fn test_reference_members_7() {
+pub fn test_reference_members_7() -> Result<(), Exc> {
     let index: Value<i16> = Rc::new(RefCell::new(0_i16));
     let other: Value<i16> = Rc::new(RefCell::new(77_i16));
     let mut a: [Slot_8; 2] = [
@@ -623,7 +631,7 @@ pub fn test_reference_members_7() {
         let __place = &a[(*index.borrow()) as usize].value;
         __place.write({ (((a[(*index.borrow()) as usize].value.read()) as i32) + 1) as i16 })
     };
-    printf!(
+    _ = printf!(
         b"reference void %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32)
@@ -637,7 +645,7 @@ pub fn test_reference_members_7() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference compound %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -652,7 +660,7 @@ pub fn test_reference_members_7() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference simple %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -669,7 +677,7 @@ pub fn test_reference_members_7() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference effect %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -692,7 +700,7 @@ pub fn test_reference_members_7() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference rhs %d %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32),
@@ -703,13 +711,14 @@ pub fn test_reference_members_7() {
         let __place = &a[(*index.borrow()) as usize].value;
         __place.write(1_i16)
     };
-    printf!(
+    _ = printf!(
         b"reference void simple %d %d\n",
         ((*index.borrow()) as i32),
         ((*other.borrow()) as i32)
     );
+    Ok(())
 }
-pub fn test_reference_members_9() {
+pub fn test_reference_members_9() -> Result<(), Exc> {
     let index: Value<i32> = Rc::new(RefCell::new(0));
     let other: Value<i32> = Rc::new(RefCell::new(77));
     let mut a: [Slot_10; 2] = [
@@ -724,7 +733,7 @@ pub fn test_reference_members_9() {
         let __place = &a[(*index.borrow()) as usize].value;
         __place.with_mut(|__v| *__v = *__v + 1)
     };
-    printf!(
+    _ = printf!(
         b"reference void %d %d\n",
         (*index.borrow()),
         (*other.borrow())
@@ -738,7 +747,7 @@ pub fn test_reference_members_9() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference compound %d %d %d\n",
         (*index.borrow()),
         (*other.borrow()),
@@ -753,7 +762,7 @@ pub fn test_reference_members_9() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference simple %d %d %d\n",
         (*index.borrow()),
         (*other.borrow()),
@@ -770,7 +779,7 @@ pub fn test_reference_members_9() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference effect %d %d %d\n",
         (*index.borrow()),
         (*other.borrow()),
@@ -793,7 +802,7 @@ pub fn test_reference_members_9() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference rhs %d %d %d\n",
         (*index.borrow()),
         (*other.borrow()),
@@ -804,11 +813,12 @@ pub fn test_reference_members_9() {
         let __place = &a[(*index.borrow()) as usize].value;
         __place.write(1)
     };
-    printf!(
+    _ = printf!(
         b"reference void simple %d %d\n",
         (*index.borrow()),
         (*other.borrow())
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -840,7 +850,7 @@ pub struct Slot_10 {
     #[byte_size(8)]
     pub value: Ptr<i32>,
 }
-pub fn test_pointer_elements_11() {
+pub fn test_pointer_elements_11() -> Result<(), Exc> {
     let index: Value<i32> = Rc::new(RefCell::new(0));
     let mut ptrs: [Ptr<i32>; 2] = [(index.as_pointer()), (index.as_pointer())];
     {
@@ -859,7 +869,7 @@ pub fn test_pointer_elements_11() {
             }),
         }
     });
-    printf!(b"pointer elements %d %d\n", (*index.borrow()), result);
+    _ = printf!(b"pointer elements %d %d\n", (*index.borrow()), result);
     let mut self_: Ptr<i32> = (index.as_pointer());
     {
         let __place = elem!(self_, ((*index.borrow()) - 1));
@@ -877,7 +887,7 @@ pub fn test_pointer_elements_11() {
         let __place = elem!(h.with(|__s| __s.p.clone()), ((*index.borrow()) - 2));
         __place.write(3)
     };
-    printf!(b"pointer offsets %d\n", (*index.borrow()));
+    _ = printf!(b"pointer offsets %d\n", (*index.borrow()));
     {
         let __place = &ptrs[((*index.borrow()) - 3) as usize];
         __place.with_mut(|__v| {
@@ -896,7 +906,8 @@ pub fn test_pointer_elements_11() {
         let __place = elem!(self_, ((*index.borrow()) - 4));
         __place.with_mut(|__v| __v.prefix_inc().clone())
     };
-    printf!(b"pointer increments %d %d\n", (*index.borrow()), value);
+    _ = printf!(b"pointer increments %d %d\n", (*index.borrow()), value);
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -908,7 +919,7 @@ pub struct Holder_12 {
     #[byte_size(8)]
     pub p: Ptr<i32>,
 }
-pub fn test_reference_pointer_13() {
+pub fn test_reference_pointer_13() -> Result<(), Exc> {
     let p: Value<Ptr<Node_14>> = Rc::new(RefCell::new(Ptr::<Node_14>::null()));
     let q: Value<Ptr<Node_14>> = Rc::new(RefCell::new(Ptr::<Node_14>::null()));
     let first: Value<Node_14> = Rc::new(RefCell::new(Node_14 {
@@ -929,11 +940,12 @@ pub fn test_reference_pointer_13() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference pointer %d %d\n",
         (({ (*p.borrow()).clone() } == { (second.as_pointer()) }) as i32),
         (({ (result).clone() } == { (second.as_pointer()) }) as i32)
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -945,7 +957,7 @@ pub struct Node_14 {
     #[byte_size(8)]
     pub link: Ptr<Ptr<Node_14>>,
 }
-pub fn test_reference_subfields_15() {
+pub fn test_reference_subfields_15() -> Result<(), Exc> {
     let index: Value<Index_16> = Rc::new(RefCell::new(Index_16 { value: 0_u32 }));
     let other: Value<Index_16> = Rc::new(RefCell::new(Index_16 { value: 77_u32 }));
     let mut a: [Slot_17; 2] = [
@@ -966,7 +978,7 @@ pub fn test_reference_subfields_15() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference subfield compound %d %d %d\n",
         (result as i32),
         ({ (*index.borrow()).value } as i32),
@@ -983,14 +995,15 @@ pub fn test_reference_subfields_15() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference subfield simple %d %d %d\n",
         (result as i32),
         ({ (*index.borrow()).value } as i32),
         ({ (*other.borrow()).value } as i32)
     );
+    Ok(())
 }
-pub fn test_reference_subfields_18() {
+pub fn test_reference_subfields_18() -> Result<(), Exc> {
     let index: Value<Index_19> = Rc::new(RefCell::new(Index_19 { value: 0_i16 }));
     let other: Value<Index_19> = Rc::new(RefCell::new(Index_19 { value: 77_i16 }));
     let mut a: [Slot_20; 2] = [
@@ -1011,7 +1024,7 @@ pub fn test_reference_subfields_18() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference subfield compound %d %d %d\n",
         (result as i32),
         ({ (*index.borrow()).value } as i32),
@@ -1028,12 +1041,13 @@ pub fn test_reference_subfields_18() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"reference subfield simple %d %d %d\n",
         (result as i32),
         ({ (*index.borrow()).value } as i32),
         ({ (*other.borrow()).value } as i32)
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -1073,40 +1087,41 @@ pub struct Slot_20 {
     #[byte_size(8)]
     pub ref_: Ptr<Index_19>,
 }
-pub fn test_captured_alias_21() {
+pub fn test_captured_alias_21() -> Result<(), Exc> {
     let x: Value<i16> = Rc::new(RefCell::new(10_i16));
     let p: Value<Ptr<i16>> = Rc::new(RefCell::new((x.as_pointer())));
-    let f: Value<FnPtr<fn() -> i16>> = Rc::new(RefCell::new(lambda!(
+    let f: Value<FnPtr<fn() -> Result<i16, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let x: Ptr<i16> = x.as_pointer();
             let p: Ptr<Ptr<i16>> = p.as_pointer();
         },
-        || -> i16 {
-            return ({
+        || -> Result<i16, Exc> {
+            return Ok(({
                 let __tmp_90 = {
                     (p.read()).write((-1_i32 as i16));
                     0.5_f64
                 };
                 x.write({ (((x.read()) as f64) + __tmp_90) as i16 });
                 (x.read())
-            });
+            }));
         }
     )));
-    let mut result: i32 = (({ (*f.borrow()).call() }) as i32);
-    printf!(
+    let mut result: i32 = (({ (*f.borrow()).call()? }) as i32);
+    _ = printf!(
         b"captured outer alias %d %d\n",
         result,
         ((*x.borrow()) as i32)
     );
+    Ok(())
 }
 thread_local!(
     pub static global_22: Value<i32> = Rc::new(RefCell::new(10));
 );
-pub fn observe_global_23(mut assigned: i32) -> i32 {
-    return (assigned + global_22.with(|rc| *rc.borrow()));
+pub fn observe_global_23(mut assigned: i32) -> Result<i32, Exc> {
+    return Ok((assigned + global_22.with(|rc| *rc.borrow())));
 }
-pub fn observe_24(mut assigned: i32, mut stored: Ptr<i32>) -> i32 {
-    return ({ assigned } + { (stored.read()) });
+pub fn observe_24(mut assigned: i32, mut stored: Ptr<i32>) -> Result<i32, Exc> {
+    return Ok(({ assigned } + { (stored.read()) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -1132,8 +1147,8 @@ thread_local!(
         inner: GlobalRecord_Inner { value: 10 },
     }));
 );
-pub fn observe_record_26(mut assigned: i32) -> i32 {
-    return (assigned + { global_record_25.with(|rc| *rc.borrow()).inner.value });
+pub fn observe_record_26(mut assigned: i32) -> Result<i32, Exc> {
+    return Ok((assigned + { global_record_25.with(|rc| *rc.borrow()).inner.value }));
 }
 thread_local!(
     pub static targets_27: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([10, 20])));
@@ -1141,33 +1156,33 @@ thread_local!(
 thread_local!(
     pub static cursor_28: Value<Ptr<i32>> = Rc::new(RefCell::new(targets_27.with(|v| v.decay())));
 );
-pub fn test_borrows_29() {
-    printf!(
+pub fn test_borrows_29() -> Result<(), Exc> {
+    _ = printf!(
         b"%d\n",
         ({
             observe_global_23({
                 global_22.with(|rc| *rc.borrow_mut() = 99);
                 global_22.with(|rc| *rc.borrow())
-            })
+            })?
         })
     );
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_global_23({
                 global_22.with(|rc| *rc.borrow_mut() += 5);
                 global_22.with(|rc| *rc.borrow())
-            })
+            })?
         })
     );
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_global_23({
-                let __rhs = ({ observe_24(0, (global_22.with(|v| v.as_pointer()))) });
+                let __rhs = ({ observe_24(0, (global_22.with(|v| v.as_pointer())))? });
                 global_22.with(|rc| *rc.borrow_mut() = __rhs);
                 global_22.with(|rc| *rc.borrow())
-            })
+            })?
         })
     );
     let mut assigned: i32 = (({
@@ -1180,7 +1195,7 @@ pub fn test_borrows_29() {
         });
         promoted_30.with(|rc| *rc.borrow())
     }) as i32);
-    printf!(
+    _ = printf!(
         b"%d %d\n",
         assigned,
         (promoted_30.with(|rc| *rc.borrow()) as i32)
@@ -1195,10 +1210,10 @@ pub fn test_borrows_29() {
         (*aliased.borrow_mut()) = { (((*aliased.borrow()) as f64) + __tmp_92) as i16 };
         (*aliased.borrow())
     }) as i32);
-    printf!(b"%d %d\n", assigned, ((*aliased.borrow()) as i32));
+    _ = printf!(b"%d %d\n", assigned, ((*aliased.borrow()) as i32));
     let mut enabled: bool = ({
         let __tmp_93 = {
-            ({ observe_24(0, (global_22.with(|v| v.as_pointer()))) });
+            ({ observe_24(0, (global_22.with(|v| v.as_pointer())))? });
             0.5_f64
         };
         flag_31.with(|rc| {
@@ -1207,12 +1222,12 @@ pub fn test_borrows_29() {
         });
         flag_31.with(|rc| *rc.borrow())
     });
-    printf!(
+    _ = printf!(
         b"%d %d\n",
         (enabled as i32),
         (flag_31.with(|rc| *rc.borrow()) as i32)
     );
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_record_26({
@@ -1222,7 +1237,7 @@ pub fn test_borrows_29() {
                         .value = 99;
                     { global_record_25.with(|rc| *rc.borrow()).inner.value }
                 }
-            })
+            })?
         })
     );
     let mut shifted: Ptr<i32> = ({
@@ -1237,7 +1252,7 @@ pub fn test_borrows_29() {
         });
         (*cursor_28.with(Value::clone).borrow()).clone()
     });
-    printf!(
+    _ = printf!(
         b"%d %d\n",
         (({ (*cursor_28.with(Value::clone).borrow()).clone() } == {
             targets_27.with(|v| v.decay())
@@ -1245,7 +1260,7 @@ pub fn test_borrows_29() {
         (({ (shifted).clone() } == { (*cursor_28.with(Value::clone).borrow()).clone() }) as i32)
     );
     let local: Value<i32> = Rc::new(RefCell::new(10));
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_24(
@@ -1256,10 +1271,10 @@ pub fn test_borrows_29() {
                     }
                 },
                 (local.as_pointer()),
-            )
+            )?
         })
     );
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_24(
@@ -1270,11 +1285,11 @@ pub fn test_borrows_29() {
                     }
                 },
                 (local.as_pointer()),
-            )
+            )?
         })
     );
     let record: Value<Record_32> = Rc::new(RefCell::new(Record_32 { value: 10 }));
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_24(
@@ -1285,10 +1300,10 @@ pub fn test_borrows_29() {
                     }
                 },
                 (field_ptr!(record.as_pointer(), value)),
-            )
+            )?
         })
     );
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_24(
@@ -1299,7 +1314,7 @@ pub fn test_borrows_29() {
                     }
                 },
                 (field_ptr!(record.as_pointer(), value)),
-            )
+            )?
         })
     );
     let first: Value<Link_33> = <Value<Link_33>>::default();
@@ -1320,7 +1335,7 @@ pub fn test_borrows_29() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"%d %d\n",
         (({ (selected).clone() } == { (second.as_pointer()) }) as i32),
         (({ { (*first.borrow()).next.clone() } } == { (second.as_pointer()) }) as i32)
@@ -1329,7 +1344,7 @@ pub fn test_borrows_29() {
         (values),
         ((1_usize), (10))
     ));
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_24(
@@ -1342,10 +1357,10 @@ pub fn test_borrows_29() {
                     }
                 },
                 ((values).element((0_usize))),
-            )
+            )?
         })
     );
-    printf!(
+    _ = printf!(
         b"%d\n",
         ({
             observe_24(
@@ -1358,9 +1373,10 @@ pub fn test_borrows_29() {
                     }
                 },
                 ((values).element((0_usize))),
-            )
+            )?
         })
     );
+    Ok(())
 }
 thread_local!(
     static promoted_30: Value<i16> = Rc::new(RefCell::new(10_i16));
@@ -1398,24 +1414,26 @@ thread_local!(
 #[byte_size(1)]
 pub struct IndexedBinding {}
 impl IndexedBinding {
-    pub fn get_1_0(this: LvalueRef<Self>) -> LvalueRef<u32> {
+    pub fn get_1_0(this: LvalueRef<Self>) -> Result<LvalueRef<u32>, Exc> {
         let this = this.as_pointer();
-        return LvalueRef::bind(selected_values_34.with(|v| v.decay()).offset(
-            ({
-                let __idx0 = (0) as usize;
-                selected_values_34.with(|rc| rc.borrow()[__idx0])
-            }),
+        return Ok(LvalueRef::bind(
+            selected_values_34.with(|v| v.decay()).offset(
+                ({
+                    let __idx0 = (0) as usize;
+                    selected_values_34.with(|rc| rc.borrow()[__idx0])
+                }),
+            ),
         ));
     }
 }
-pub fn test_binding_35() {
+pub fn test_binding_35() -> Result<(), Exc> {
     let owner: Value<IndexedBinding> = Rc::new(RefCell::new(<IndexedBinding>::default()));
     let __decomp_36: Ptr<IndexedBinding> = owner.as_pointer();
     let value: Ptr<u32> =
-        ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36).clone())) }).as_pointer();
+        ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36).clone()))? }).as_pointer();
     let mut result: u32 = ({
         match ({ 1_u32 }, {
-            ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36).clone())) }).as_pointer()
+            ({ IndexedBinding::get_1_0(LvalueRef::bind((__decomp_36).clone()))? }).as_pointer()
         }) {
             (__tmp_101, __tmp_102) => __tmp_102.with_mut(|__tmp_102| {
                 (*__tmp_102) = (*__tmp_102).wrapping_add(__tmp_101);
@@ -1423,7 +1441,7 @@ pub fn test_binding_35() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"binding compound %u %u\n",
         result,
         ({
@@ -1431,18 +1449,19 @@ pub fn test_binding_35() {
             selected_values_34.with(|rc| rc.borrow()[__idx0])
         })
     );
+    Ok(())
 }
 thread_local!(
     pub static initializer_target_37: Value<u32> = Rc::new(RefCell::new(10_u32));
 );
-pub fn mutate_initializer_38() -> u32 {
+pub fn mutate_initializer_38() -> Result<u32, Exc> {
     initializer_target_37.with(|rc| *rc.borrow_mut() = 20_u32);
-    return 1_u32;
+    return Ok(1_u32);
 }
 thread_local!(
     pub static initializer_result_39: Value<u32> = Rc::new(RefCell::new(
         ({
-            let __tmp_103 = ({ mutate_initializer_38() });
+            let __tmp_103 = ({ mutate_initializer_38().unwrap() });
             {
                 let __rhs = {
                     initializer_target_37
@@ -1455,7 +1474,7 @@ thread_local!(
         }),
     ));
 );
-pub fn test_alias_scopes_40(parameter: i16) {
+pub fn test_alias_scopes_40(parameter: i16) -> Result<(), Exc> {
     let parameter: Value<i16> = Rc::new(RefCell::new(parameter));
     let mut p: Ptr<i16> = (parameter.as_pointer());
     let mut result: i16 = ({
@@ -1466,38 +1485,39 @@ pub fn test_alias_scopes_40(parameter: i16) {
         (*parameter.borrow_mut()) = { (((*parameter.borrow()) as f64) + __tmp_104) as i16 };
         (*parameter.borrow())
     });
-    printf!(
+    _ = printf!(
         b"parameter %d %d\n",
         (result as i32),
         ((*parameter.borrow()) as i32)
     );
     let local: Value<i16> = Rc::new(RefCell::new(10_i16));
-    let mutate: Value<FnPtr<fn() -> f64>> = Rc::new(RefCell::new(lambda!(
+    let mutate: Value<FnPtr<fn() -> Result<f64, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let local: Ptr<i16> = local.as_pointer();
         },
-        || -> f64 {
+        || -> Result<f64, Exc> {
             local.write((-1_i32 as i16));
-            return 0.5_f64;
+            return Ok(0.5_f64);
         }
     )));
     result = ({
-        let __tmp_105 = ({ (*mutate.borrow()).call() }).clone();
+        let __tmp_105 = ({ (*mutate.borrow()).call()? }).clone();
         (*local.borrow_mut()) = { (((*local.borrow()) as f64) + __tmp_105) as i16 };
         (*local.borrow())
     });
-    printf!(
+    _ = printf!(
         b"capture %d %d\n",
         (result as i32),
         ((*local.borrow()) as i32)
     );
-    printf!(
+    _ = printf!(
         b"initializer %u %u\n",
         initializer_result_39.with(|rc| *rc.borrow()),
         initializer_target_37.with(|rc| *rc.borrow())
     );
+    Ok(())
 }
-pub fn test_boxed_array_41() {
+pub fn test_boxed_array_41() -> Result<(), Exc> {
     let a: Value<Box<[u32]>> = Rc::new(RefCell::new(Box::<[_]>::from([0_u32, 20_u32, 30_u32])));
     let mut p: Ptr<u32> = a.decay();
     let mut i: i32 = 0;
@@ -1511,7 +1531,7 @@ pub fn test_boxed_array_41() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"boxed compound %d %d %d %d\n",
         i,
         (result as i32),
@@ -1530,7 +1550,7 @@ pub fn test_boxed_array_41() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"boxed simple %d %d %d %d\n",
         i,
         (result as i32),
@@ -1552,7 +1572,7 @@ pub fn test_boxed_array_41() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"static array %d %d\n",
         (result as i32),
         (({
@@ -1560,8 +1580,9 @@ pub fn test_boxed_array_41() {
             saved_42.with(|rc| rc.borrow()[__idx0])
         }) as i32)
     );
+    Ok(())
 }
-pub fn test_boxed_array_43() {
+pub fn test_boxed_array_43() -> Result<(), Exc> {
     let a: Value<Box<[i16]>> = Rc::new(RefCell::new(Box::<[_]>::from([0_i16, 20_i16, 30_i16])));
     let mut p: Ptr<i16> = a.decay();
     let mut i: i32 = 0;
@@ -1575,7 +1596,7 @@ pub fn test_boxed_array_43() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"boxed compound %d %d %d %d\n",
         i,
         (result as i32),
@@ -1594,7 +1615,7 @@ pub fn test_boxed_array_43() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"boxed simple %d %d %d %d\n",
         i,
         (result as i32),
@@ -1616,7 +1637,7 @@ pub fn test_boxed_array_43() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"static array %d %d\n",
         (result as i32),
         (({
@@ -1624,6 +1645,7 @@ pub fn test_boxed_array_43() {
             saved_44.with(|rc| rc.borrow()[__idx0])
         }) as i32)
     );
+    Ok(())
 }
 thread_local!(
     static saved_42: Value<Box<[u32]>> =
@@ -1672,7 +1694,7 @@ thread_local!(
             },
         ])));
 );
-pub fn test_local_members_48() {
+pub fn test_local_members_48() -> Result<(), Exc> {
     let a: Value<Box<[IndexedMember]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         IndexedMember {
             key: 0,
@@ -1701,7 +1723,7 @@ pub fn test_local_members_48() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"member unsigned %d %u %u %u\n",
         i,
         result,
@@ -1722,7 +1744,7 @@ pub fn test_local_members_48() {
             }),
         }
     };
-    printf!(
+    _ = printf!(
         b"member promoted %d %d %d\n",
         i,
         ({ (*a.borrow())[(0) as usize].promoted } as i32),
@@ -1743,16 +1765,17 @@ pub fn test_local_members_48() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"member simple %d %u %u %u\n",
         i,
         result,
         { (*a.borrow())[(0) as usize].value },
         { (*a.borrow())[(1) as usize].value }
     );
-    printf!(b"member alias %u\n", p.with(|__s| __s.value));
+    _ = printf!(b"member alias %u\n", p.with(|__s| __s.value));
+    Ok(())
 }
-pub fn test_global_members_49() {
+pub fn test_global_members_49() -> Result<(), Exc> {
     let mut i: i32 = 0;
     let mut result: u32 = ({
         match ({ 1_u32 }, {
@@ -1773,7 +1796,7 @@ pub fn test_global_members_49() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"member unsigned %d %u %u %u\n",
         i,
         result,
@@ -1811,7 +1834,7 @@ pub fn test_global_members_49() {
             }),
         }
     };
-    printf!(
+    _ = printf!(
         b"member promoted %d %d %d\n",
         i,
         ({
@@ -1849,7 +1872,7 @@ pub fn test_global_members_49() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"member simple %d %u %u %u\n",
         i,
         result,
@@ -1868,8 +1891,9 @@ pub fn test_global_members_49() {
             .value
         }
     );
+    Ok(())
 }
-pub fn test_static_members_50() {
+pub fn test_static_members_50() -> Result<(), Exc> {
     let mut i: i32 = 0;
     let mut result: u32 = ({
         match ({ 1_u32 }, {
@@ -1890,7 +1914,7 @@ pub fn test_static_members_50() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"member unsigned %d %u %u %u\n",
         i,
         result,
@@ -1928,7 +1952,7 @@ pub fn test_static_members_50() {
             }),
         }
     };
-    printf!(
+    _ = printf!(
         b"member promoted %d %d %d\n",
         i,
         ({
@@ -1966,7 +1990,7 @@ pub fn test_static_members_50() {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"member simple %d %u %u %u\n",
         i,
         result,
@@ -1985,6 +2009,7 @@ pub fn test_static_members_50() {
             .value
         }
     );
+    Ok(())
 }
 thread_local!(
     static a_51: Value<Box<[IndexedMember]>> = Rc::new(RefCell::new(Box::<[_]>::from([
@@ -2025,7 +2050,7 @@ thread_local!(
         ptr: scoped_values_52.with(|v| v.decay()),
     }));
 );
-pub fn test_scoped_pointer_selectors_55() {
+pub fn test_scoped_pointer_selectors_55() -> Result<(), Exc> {
     let mut i: i32 = 0;
     let mut j: i32 = 1;
     let mut a: u32 = ({
@@ -2088,7 +2113,7 @@ pub fn test_scoped_pointer_selectors_55() {
         )
         .read())
     });
-    printf!(
+    _ = printf!(
         b"scoped pointers %u %u %u %u %u\n",
         a,
         b,
@@ -2099,6 +2124,7 @@ pub fn test_scoped_pointer_selectors_55() {
             scoped_values_52.with(|rc| rc.borrow()[__idx0])
         })
     );
+    Ok(())
 }
 thread_local!(
     static saved_56: Value<Box<[Ptr<u32>]>> = Rc::new(RefCell::new(Box::<[_]>::from([
@@ -2110,7 +2136,7 @@ thread_local!(
         ptr: scoped_values_52.with(|v| v.decay()),
     }));
 );
-pub fn test_stable_containers_58() {
+pub fn test_stable_containers_58() -> Result<(), Exc> {
     let mut k: i32 = 1;
     let mut key: u8 = 3_u8;
     object!(mut buf, (CxxVector<u8>), |buf| CxxVector::construct(
@@ -2240,7 +2266,7 @@ pub fn test_stable_containers_58() {
         elem!((elem!(rows, i).read()), j).write(3_u32);
         (elem!((elem!(rows, i).read()), j).read())
     });
-    printf!(
+    _ = printf!(
         b"containers %u %u %d %u %u %u %d %d %d %d %u\n",
         (((buf).element((k as usize)).read()) as u32),
         { (*a.borrow())[(k as usize)] },
@@ -2278,7 +2304,8 @@ pub fn test_stable_containers_58() {
             }),
         }
     });
-    printf!(b"nonflat values %u %u\n", iterator_value, mapped_value);
+    _ = printf!(b"nonflat values %u %u\n", iterator_value, mapped_value);
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -2314,7 +2341,7 @@ pub struct Pair_60 {
     #[offset(4)]
     pub f: i32,
 }
-pub fn test_library_call_61() {
+pub fn test_library_call_61() -> Result<(), Exc> {
     let n: Value<i32> = Rc::new(RefCell::new(0));
     let mut p: Ptr<i32> = (n.as_pointer());
     (*n.borrow_mut()) = ((({
@@ -2326,22 +2353,23 @@ pub fn test_library_call_61() {
         }
     } >= 0) as i32)
         + 1);
-    printf!(b"library call %d\n", (p.read()));
+    _ = printf!(b"library call %d\n", (p.read()));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_stable_containers_58() });
-    ({ test_scoped_pointer_selectors_55() });
+fn main_0() -> Result<i32, Exc> {
+    ({ test_stable_containers_58()? });
+    ({ test_scoped_pointer_selectors_55()? });
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([10, 20])));
     let mut index: i32 = 1;
     let mut value: i32 = ({
         (*a.borrow_mut())[(index) as usize] = 99;
         (*a.borrow())[(index) as usize]
     });
-    printf!(
+    _ = printf!(
         b"stable index %d %d %d %d\n",
         index,
         value,
@@ -2352,7 +2380,7 @@ fn main_0() -> i32 {
         (*a.borrow_mut())[(index - 1) as usize] = 42;
         (*a.borrow())[(index - 1) as usize]
     });
-    printf!(
+    _ = printf!(
         b"stable arithmetic %d %d %d\n",
         value,
         (*a.borrow())[(0) as usize],
@@ -2371,7 +2399,7 @@ fn main_0() -> i32 {
         (*rows.borrow_mut())[(index) as usize][(index) as usize] = 55;
         (*rows.borrow())[(index) as usize][(index) as usize]
     });
-    printf!(
+    _ = printf!(
         b"stable composite %d %d %d\n",
         value,
         (*a.borrow())[(1) as usize],
@@ -2387,7 +2415,7 @@ fn main_0() -> i32 {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"aliased index %d %d %d\n",
         value,
         (*a.borrow())[(0) as usize],
@@ -2407,7 +2435,7 @@ fn main_0() -> i32 {
         pointer.write(55);
         (pointer.read())
     });
-    printf!(
+    _ = printf!(
         b"stable indirect %d %d %d %d %d\n",
         value,
         reference_value,
@@ -2428,7 +2456,7 @@ fn main_0() -> i32 {
         (pointer.offset((selector.value) as isize)).write(33);
         ((pointer.offset((selector.value) as isize)).read())
     });
-    printf!(
+    _ = printf!(
         b"aggregate selectors %d %d %d %d\n",
         value,
         reference_value,
@@ -2454,7 +2482,7 @@ fn main_0() -> i32 {
         owner.values[(owner.index) as usize] = 11;
         owner.values[(owner.index) as usize]
     });
-    printf!(
+    _ = printf!(
         b"owner selectors %d %d %d %d\n",
         value,
         reference_value,
@@ -2473,7 +2501,7 @@ fn main_0() -> i32 {
             }),
         }
     });
-    printf!(b"member alias %d %d\n", value, {
+    _ = printf!(b"member alias %d %d\n", value, {
         (*alias_selector.borrow()).value
     });
     let self_index: Value<i32> = Rc::new(RefCell::new(0));
@@ -2486,16 +2514,16 @@ fn main_0() -> i32 {
             }),
         }
     });
-    printf!(b"aliased indirect %d %d\n", value, (*self_index.borrow()));
+    _ = printf!(b"aliased indirect %d %d\n", value, (*self_index.borrow()));
     let captured_index: Value<i32> = Rc::new(RefCell::new(0));
     let captured_pointer: Value<Ptr<i32>> = Rc::new(RefCell::new((captured_index.as_pointer())));
-    let assign_captured: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let assign_captured: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let captured_pointer: Ptr<Ptr<i32>> = captured_pointer.as_pointer();
             let captured_index: Ptr<i32> = captured_index.as_pointer();
         },
-        || -> i32 {
-            return ({
+        || -> Result<i32, Exc> {
+            return Ok(({
                 match ({ 10000 }, {
                     (captured_pointer.read()).offset((captured_index.read()) as isize)
                 }) {
@@ -2504,31 +2532,31 @@ fn main_0() -> i32 {
                         (*__tmp_166)
                     }),
                 }
-            });
+            }));
         }
     )));
-    value = ({ (*assign_captured.borrow()).call() }).clone();
-    printf!(
+    value = ({ (*assign_captured.borrow()).call()? }).clone();
+    _ = printf!(
         b"captured indirect %d %d\n",
         value,
         (*captured_index.borrow())
     );
-    ({ test_local_members_48() });
-    ({ test_global_members_49() });
-    ({ test_static_members_50() });
-    ({ test_reference_members_5() });
-    ({ test_reference_members_7() });
-    ({ test_reference_members_9() });
-    ({ test_pointer_elements_11() });
-    ({ test_reference_pointer_13() });
-    ({ test_reference_subfields_15() });
-    ({ test_reference_subfields_18() });
-    ({ test_captured_alias_21() });
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_comma_3() });
-    ({ test_comma_4() });
+    ({ test_local_members_48()? });
+    ({ test_global_members_49()? });
+    ({ test_static_members_50()? });
+    ({ test_reference_members_5()? });
+    ({ test_reference_members_7()? });
+    ({ test_reference_members_9()? });
+    ({ test_pointer_elements_11()? });
+    ({ test_reference_pointer_13()? });
+    ({ test_reference_subfields_15()? });
+    ({ test_reference_subfields_18()? });
+    ({ test_captured_alias_21()? });
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_comma_3()? });
+    ({ test_comma_4()? });
     let values: Value<Box<[u32]>> = Rc::new(RefCell::new(Box::<[_]>::from([10_u32, 20_u32])));
     let ref_: Ptr<u32> = values.decay();
     let mut i: i32 = 0;
@@ -2546,18 +2574,18 @@ fn main_0() -> i32 {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"array reference %d %u %u\n",
         i,
         result,
         (*values.borrow())[(0) as usize]
     );
-    ({ test_borrows_29() });
-    ({ test_binding_35() });
-    ({ test_library_call_61() });
-    ({ test_alias_scopes_40(10_i16) });
-    ({ test_boxed_array_41() });
-    ({ test_boxed_array_43() });
+    ({ test_borrows_29()? });
+    ({ test_binding_35()? });
+    ({ test_library_call_61()? });
+    ({ test_alias_scopes_40(10_i16)? });
+    ({ test_boxed_array_41()? });
+    ({ test_boxed_array_43()? });
     let mut global_result: u32 = ({
         match ({ 1_u32 }, {
             global_array_45.with(|v| v.decay()).offset(
@@ -2573,7 +2601,7 @@ fn main_0() -> i32 {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"global array %u %u\n",
         global_result,
         ({
@@ -2602,7 +2630,7 @@ fn main_0() -> i32 {
             }),
         }
     });
-    printf!(
+    _ = printf!(
         b"nested array %d %u %u %u\n",
         i,
         result,
@@ -2617,7 +2645,7 @@ fn main_0() -> i32 {
             global_rows_46.with(|rc| rc.borrow()[__idx0][__idx1])
         })
     );
-    return 0;
+    return Ok(0);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,24 +8,25 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn push_0(v: LvalueRef<CxxVector<Vec<i8>>>, s: LvalueRef<Const<Vec<i8>>>) {
+pub fn push_0(v: LvalueRef<CxxVector<Vec<i8>>>, s: LvalueRef<Const<Vec<i8>>>) -> Result<(), Exc> {
     let v = v.as_pointer();
     let s = s.const_cast();
     CxxVector::push_back(
         ((v).clone()).bind_lvalue(),
         ((s).clone()).bind_lvalue_const(),
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<Vec<CxxVector<Vec<i8>>>>), |v| {
         CxxVector::construct((v.clone()), ())
     });
-    CxxVector::emplace_back((v.as_pointer()).bind_lvalue(), ());
-    CxxVector::emplace_back((v.as_pointer()).bind_lvalue(), ());
+    _ = CxxVector::emplace_back((v.as_pointer()).bind_lvalue(), ());
+    _ = CxxVector::emplace_back((v.as_pointer()).bind_lvalue(), ());
     object!(row, (CxxVector<Vec<i8>>), |row| CxxVector::construct(
         (row.clone()),
         ()
@@ -74,7 +77,7 @@ fn main_0() -> i32 {
     };
     ({ (*v.borrow()).element((1_usize)) })
         .with_mut(|__v: &mut Vec<CxxVector<Vec<i8>>>| __v.push(({ (*row.borrow()).clone() })));
-    deque_emplace_back::<CxxVector<Vec<i8>>, CxxAllocator<CxxVector<Vec<i8>>>, _, _>(
+    _ = deque_emplace_back::<CxxVector<Vec<i8>>, CxxAllocator<CxxVector<Vec<i8>>>, _, _>(
         ({ (*v.borrow()).element((1_usize)) }).bind_lvalue(),
         (),
     );
@@ -177,7 +180,7 @@ fn main_0() -> i32 {
     object!(mut copy, (CxxVector<Vec<CxxVector<Vec<i8>>>>), |copy| {
         CxxVector::construct((copy), ((v.as_pointer()).bind_lvalue_const(),))
     });
-    {
+    _ = {
         temporary!(__tmp_15: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (
             ({
@@ -284,7 +287,7 @@ fn main_0() -> i32 {
             })
         })
     );
-    ({ (*v.borrow()).element((1_usize)) })
+    _ = ({ (*v.borrow()).element((1_usize)) })
         .with_mut(|__v: &mut Vec<CxxVector<Vec<i8>>>| __v.remove(0));
     assert!(
         ({
@@ -357,20 +360,20 @@ fn main_0() -> i32 {
         push_0(
             LvalueRef::bind(row.as_pointer()),
             LvalueRef::bind(text.as_pointer()),
-        )
+        )?
     });
     (*text.borrow_mut())[0_usize] = ('n' as i8);
     ({
         push_0(
             LvalueRef::bind(row.as_pointer()),
             LvalueRef::bind(text.as_pointer()),
-        )
+        )?
     });
     ({
         push_0(
             LvalueRef::bind(row.as_pointer()),
             LvalueRef::bind(({ (*row.borrow()).element((3_usize)) })),
-        )
+        )?
     });
     assert!(
         ({
@@ -403,7 +406,7 @@ fn main_0() -> i32 {
                 == 4_usize)
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl Cpp17EmplaceConstructible<CxxAllocator<Vec<CxxVector<Vec<i8>>>>, (), OrphanRuleMarker>
@@ -416,7 +419,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Vec<CxxVector<Vec<i8>>>>, (), Orphan
     ) {
         let () = __args;
         let a = a.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Vec<CxxVector<Vec<i8>>>>();
             (__p.clone()).write(Vec::new());
             __p
@@ -433,7 +436,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<CxxVector<Vec<i8>>>, (), OrphanRuleM
     ) {
         let () = __args;
         let a = a.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxVector<Vec<i8>>>();
             CxxVector::construct((__p.clone()), ());
             __p

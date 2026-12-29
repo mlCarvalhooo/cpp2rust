@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,20 +8,20 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn runtime_only_0(mut x: i32) -> i32 {
-    return (x * 2);
+pub fn runtime_only_0(mut x: i32) -> Result<i32, Exc> {
+    return Ok((x * 2));
 }
-pub fn first_1(mut p: Ptr<i32>) -> i32 {
-    return (p.read());
+pub fn first_1(mut p: Ptr<i32>) -> Result<i32, Exc> {
+    return Ok((p.read()));
 }
-pub fn scaled_2(mut x: i32) -> i32 {
+pub fn scaled_2(mut x: i32) -> Result<i32, Exc> {
     if (x < 0) {
-        return ({ runtime_only_0(-x) });
+        return Ok(({ runtime_only_0(-x)? }));
     }
-    return x;
+    return Ok(x);
 }
-pub fn half_3(mut x: f64) -> f64 {
-    return (x / 2_f64);
+pub fn half_3(mut x: f64) -> Result<f64, Exc> {
+    return Ok((x / 2_f64));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -31,27 +33,27 @@ pub struct Flag {
     pub v: i32,
 }
 impl Flag {
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.v) != 0);
+        return Ok((this.with(|__s| __s.v) != 0));
     }
 }
-pub fn use_4(f: Flag) -> i32 {
+pub fn use_4(f: Flag) -> Result<i32, Exc> {
     let f: Value<Flag> = Rc::new(RefCell::new(f));
-    assert!(({ Flag::to_bool(LvalueRef::bind(f.as_pointer()),) }));
-    return { (*f.borrow()).v };
+    assert!(({ Flag::to_bool(LvalueRef::bind(f.as_pointer()),)? }));
+    return Ok({ (*f.borrow()).v });
 }
-pub fn checked_5(mut x: i32) -> i32 {
+pub fn checked_5(mut x: i32) -> Result<i32, Exc> {
     assert!((x > 0));
-    return (x + 1);
+    return Ok((x + 1));
 }
-pub fn in_constant_context_6() -> bool {
+pub fn in_constant_context_6() -> Result<bool, Exc> {
     {}
-    return (({ runtime_only_0(1) }) == 0);
+    return Ok((({ runtime_only_0(1)? }) == 0));
 }
 const _: () = assert!(true, "in_constant_context()");
-pub fn imm_7(mut b: bool) -> bool {
-    return b;
+pub fn imm_7(mut b: bool) -> Result<bool, Exc> {
+    return Ok(b);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -63,35 +65,35 @@ pub struct P {
     pub v: i32,
 }
 impl P {
-    pub fn get(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn get(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return this.with(|__s| __s.v);
+        return Ok(this.with(|__s| __s.v));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    let mut runtime_context: bool = ({ in_constant_context_6() });
+fn main_0() -> Result<i32, Exc> {
+    let mut runtime_context: bool = ({ in_constant_context_6()? });
     assert!((!(runtime_context)));
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([7, 8])));
-    assert!((({ first_1(arr.decay(),) }) == 7));
-    assert!((({ first_1(arr.decay().offset((1) as isize),) }) == 8));
-    assert!((({ scaled_2(3,) }) == 3));
-    assert!((({ scaled_2(-3_i32,) }) == 6));
-    assert!((({ half_3(5_f64,) }) == 2.5_f64));
-    assert!((({ checked_5(1,) }) == 2));
-    let mut c: i32 = ({ checked_5(4) });
+    assert!((({ first_1(arr.decay(),)? }) == 7));
+    assert!((({ first_1(arr.decay().offset((1) as isize),)? }) == 8));
+    assert!((({ scaled_2(3,)? }) == 3));
+    assert!((({ scaled_2(-3_i32,)? }) == 6));
+    assert!((({ half_3(5_f64,)? }) == 2.5_f64));
+    assert!((({ checked_5(1,)? }) == 2));
+    let mut c: i32 = ({ checked_5(4)? });
     assert!((c == 5));
-    assert!((({ use_4(Flag { v: 2 },) }) == 2));
-    let mut u: i32 = ({ use_4(Flag { v: 3 }) });
+    assert!((({ use_4(Flag { v: 2 },)? }) == 2));
+    let mut u: i32 = ({ use_4(Flag { v: 3 })? });
     assert!((u == 3));
     let mut ptr: Ptr<i32> = arr.decay();
     assert!((!(ptr).is_null()));
     let p: Value<P> = Rc::new(RefCell::new(P { v: 9 }));
-    assert!((({ P::get(LvalueRef::bind(p.as_pointer()),) }) == 9));
-    let mut k: i32 = ({ scaled_2(4) });
+    assert!((({ P::get(LvalueRef::bind(p.as_pointer()),)? }) == 9));
+    let mut k: i32 = ({ scaled_2(4)? });
     assert!((k == 4));
     let mut ce: bool = true;
     assert!((ce));
@@ -100,9 +102,9 @@ fn main_0() -> i32 {
     assert!((s_8.with(|rc| *rc.borrow())));
     let mut rt: bool = false;
     assert!((!(rt)));
-    let mut b: bool = ({ imm_7(true) });
+    let mut b: bool = ({ imm_7(true)? });
     assert!((b));
-    return 0;
+    return Ok(0);
 }
 thread_local!(
     static s_8: Value<bool> = Rc::new(RefCell::new(true));

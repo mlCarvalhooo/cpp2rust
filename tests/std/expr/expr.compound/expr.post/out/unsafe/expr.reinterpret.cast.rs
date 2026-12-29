@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut value: i32 = 5;
     let mut ptr: *mut i32 = (&mut value as *mut i32);
     let mut ptr_ptr: *mut *mut i32 = (&mut ptr as *mut *mut i32);
@@ -16,6 +17,7 @@ pub unsafe fn test_0() {
     assert!(((*converted) == ((ptr).cast_const())));
     value = 7;
     assert!(((*(*converted)) == (7)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -34,10 +36,11 @@ pub struct p10_null_converts_to_null_HasTwoInts {
 pub struct p10_null_converts_to_null_HasChar {
     pub character: libc::c_char,
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::null();
     let mut converted: DataMemberPointer = pm;
     assert!(((converted).is_null()));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -56,7 +59,7 @@ pub struct p10_2_data_member_round_trip_HasTwoInts {
 pub struct p10_2_data_member_round_trip_HasChar {
     pub character: libc::c_char,
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut converted: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p10_2_data_member_round_trip_HasTwoInts,
         second
@@ -80,17 +83,18 @@ pub unsafe fn test_2() {
             .cast::<i32>())
             == (4))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

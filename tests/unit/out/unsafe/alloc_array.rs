@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,11 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn All_0(arr: LvalueRef<Option<Box<[i32]>>>, mut N: i32, mut element: i32) {
+pub unsafe fn All_0(
+    arr: LvalueRef<Option<Box<[i32]>>>,
+    mut N: i32,
+    mut element: i32,
+) -> Result<(), Exc> {
     let arr = (arr.as_ptr() as *mut Option<Box<[i32]>>);
     let mut all: Option<Box<[i32]>> = Some((0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>());
     let _dtor_all = DestroyGuard::new(&raw mut all);
@@ -23,11 +28,12 @@ pub unsafe fn All_0(arr: LvalueRef<Option<Box<[i32]>>>, mut N: i32, mut element:
             i.prefix_inc();
         }
     }
-    {
+    _ = {
         (*arr) = (all).take();
     };
+    Ok(())
 }
-pub unsafe fn Consume_1(arr: ParameterObject<Option<Box<[i32]>>>, mut N: i32) -> i32 {
+pub unsafe fn Consume_1(arr: ParameterObject<Option<Box<[i32]>>>, mut N: i32) -> Result<i32, Exc> {
     let arr = (arr.as_ptr() as *mut Option<Box<[i32]>>);
     let mut sum: i32 = 0;
     let mut i: i32 = -1_i32;
@@ -37,28 +43,28 @@ pub unsafe fn Consume_1(arr: ParameterObject<Option<Box<[i32]>>>, mut N: i32) ->
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
             .add((i as usize)));
     }
-    return sum;
+    return Ok(sum);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let N: i32 = 10;
     let mut arr: Option<Box<[i32]>> = Some((0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>());
     let _dtor_arr = DestroyGuard::new(&raw mut arr);
-    All_0(LvalueRef::bind(&mut arr), N, 1);
+    All_0(LvalueRef::bind(&mut arr), N, 1)?;
     {
         temporary!(__tmp_0: Option<Box<[i32]>> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_0 = (arr).take());
-                Consume_1(ParameterObject::bind(&mut __tmp_0), N)
+                _ = temporary!(__tmp_0 = (arr).take());
+                Consume_1(ParameterObject::bind(&mut __tmp_0), N)?
             }) == (10))
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

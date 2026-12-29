@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -26,23 +27,24 @@ impl Default for Foo {
         unsafe { Foo { v: 0_i32, w: 7 } }
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(v, (CxxVector<Foo>), |v| Constructor::construct(
         (v),
         ((2_usize),)
     ));
     assert!(((((*(v).element((0_usize))).v) == (0)) && (((*(v).element((0_usize))).w) == (7))));
     assert!(((((*(v).element((1_usize))).v) == (0)) && (((*(v).element((1_usize))).w) == (7))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    return Ok(0);
 }
 impl Constructor<()> for Foo {
     unsafe fn construct(__return: *mut Self, __args: ()) {

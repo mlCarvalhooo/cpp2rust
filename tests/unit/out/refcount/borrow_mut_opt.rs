@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn convert_without_rhs_0() {
+pub fn convert_without_rhs_0() -> Result<(), Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(0));
     let mut y: i32 = 1;
     (*x.borrow_mut()) = 0;
@@ -30,8 +32,9 @@ pub fn convert_without_rhs_0() {
     p2.write(1);
     let r: Ptr<i32> = x.as_pointer();
     r.write(1);
+    Ok(())
 }
-pub fn convert_with_rhs_1() {
+pub fn convert_with_rhs_1() -> Result<(), Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(0));
     (*x.borrow_mut()) = { ((*x.borrow()) + 1) };
     let mut y: i32 = 0;
@@ -71,14 +74,15 @@ pub fn convert_with_rhs_1() {
         let __rhs = ({ y } + { (z.read()) });
         p.with_mut(|__v| *__v = *__v + __rhs)
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ convert_without_rhs_0() });
-    ({ convert_with_rhs_1() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ convert_without_rhs_0()? });
+    ({ convert_with_rhs_1()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

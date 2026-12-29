@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut x1: i32 = -1_i32;
     assert!((x1 == -1_i32));
     let mut x2: i8 = -1_i8;
@@ -20,6 +22,6 @@ fn main_0() -> i32 {
     assert!((u2 == 4294967291_u32));
     let mut c1: i8 = -1_i8;
     assert!((((c1 as u8) as i32) == 255));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

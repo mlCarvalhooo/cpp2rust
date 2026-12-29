@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,11 +8,11 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn foo_0(mut a: i32, mut b: i32) -> i32 {
-    return ((a) + (b));
+pub unsafe fn foo_0(mut a: i32, mut b: i32) -> Result<i32, Exc> {
+    return Ok(((a) + (b)));
 }
-pub unsafe fn baz_1(mut a: *mut i32, mut b: *mut i32) -> bool {
-    return ((a) == (b));
+pub unsafe fn baz_1(mut a: *mut i32, mut b: *mut i32) -> Result<bool, Exc> {
+    return Ok(((a) == (b)));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -27,15 +28,15 @@ impl Bar {
     }
 }
 pub static mut counter_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn next_3() -> i32 {
-    return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)).prefix_inc());
+pub unsafe fn next_3() -> Result<i32, Exc> {
+    return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)).prefix_inc()));
 }
-pub unsafe fn lazy_4(mut x: i32) -> i32 {
-    return x;
+pub unsafe fn lazy_4(mut x: i32) -> Result<i32, Exc> {
+    return Ok(x);
 }
-pub unsafe fn by_ref_5(b: LvalueRef<Const<Bar>>) -> i32 {
+pub unsafe fn by_ref_5(b: LvalueRef<Const<Bar>>) -> Result<i32, Exc> {
     let b = (b.as_ptr() as *const Bar);
-    return (*b).v;
+    return Ok((*b).v);
 }
 pub static mut global_bar_6: std::cell::LazyCell<Bar> = std::cell::LazyCell::new(|| unsafe {
     {
@@ -44,15 +45,15 @@ pub static mut global_bar_6: std::cell::LazyCell<Bar> = std::cell::LazyCell::new
         __v
     }
 });
-pub unsafe fn by_global_ref_7(b: LvalueRef<Const<Bar>>) -> i32 {
+pub unsafe fn by_global_ref_7(b: LvalueRef<Const<Bar>>) -> Result<i32, Exc> {
     let b = (b.as_ptr() as *const Bar);
-    return (*b).v;
+    return Ok((*b).v);
 }
-pub unsafe fn shifted_8(mut x: i32, mut y: i32) -> i32 {
-    return ((x) + (y));
+pub unsafe fn shifted_8(mut x: i32, mut y: i32) -> Result<i32, Exc> {
+    return Ok(((x) + (y)));
 }
-pub unsafe fn first_9(r: *mut [i32; 3]) -> i32 {
-    return (*r)[(0) as usize];
+pub unsafe fn first_9(r: *mut [i32; 3]) -> Result<i32, Exc> {
+    return Ok((*r)[(0) as usize]);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -70,19 +71,19 @@ impl Holder_int_ {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((foo_0(1, 10,)) == (11)));
-    assert!(((foo_0(1, 2,)) == (3)));
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((foo_0(1, 10,)?) == (11)));
+    assert!(((foo_0(1, 2,)?) == (3)));
     let mut a: i32 = 0;
-    assert!(((baz_1((&mut a as *mut i32), std::ptr::null_mut(),) as i32) == (false as i32)));
+    assert!(((baz_1((&mut a as *mut i32), std::ptr::null_mut(),)? as i32) == (false as i32)));
     assert!(
         ((({
             let _a: *mut i32 = (&mut a as *mut i32);
             let _b: *mut i32 = (&mut a as *mut i32);
-            baz_1(_a, _b)
+            baz_1(_a, _b)?
         }) as i32)
             == (true as i32))
     );
@@ -100,16 +101,16 @@ unsafe fn main_0() -> i32 {
     };
     assert!(((arr[(0) as usize].v) == (1)));
     assert!(((arr[(2) as usize].v) == (1)));
-    assert!(((lazy_4(5,)) == (5)));
+    assert!(((lazy_4(5,)?) == (5)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)) == (0)));
-    assert!(((lazy_4(next_3(),)) == (1)));
+    assert!(((lazy_4(next_3()?,)?) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)) == (1)));
     {
         temporary!(__tmp_2: Bar = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_2, Bar::constructor_1(&raw mut __tmp_2, 7));
-                by_ref_5(LvalueRef::bind(&mut __tmp_2))
+                _ = temporary!(__tmp_2, Bar::constructor_1(&raw mut __tmp_2, 7));
+                by_ref_5(LvalueRef::bind(&mut __tmp_2))?
             }) == (7))
         )
     };
@@ -117,39 +118,40 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_3: Bar = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_3, Bar::constructor_1(&raw mut __tmp_3, 3));
-                by_ref_5(LvalueRef::bind(&mut __tmp_3))
+                _ = temporary!(__tmp_3, Bar::constructor_1(&raw mut __tmp_3, 3));
+                by_ref_5(LvalueRef::bind(&mut __tmp_3))?
             }) == (3))
         )
     };
     assert!(
         ((by_global_ref_7(LvalueRef::bind(
             &(*std::cell::LazyCell::force_mut(&mut *&raw mut global_bar_6))
-        ),)) == (9))
+        ),)?)
+            == (9))
     );
     {
         temporary!(__tmp_4: Bar = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_4, Bar::constructor_1(&raw mut __tmp_4, 4));
-                by_global_ref_7(LvalueRef::bind(&mut __tmp_4))
+                _ = temporary!(__tmp_4, Bar::constructor_1(&raw mut __tmp_4, 4));
+                by_global_ref_7(LvalueRef::bind(&mut __tmp_4))?
             }) == (4))
         )
     };
     object!(h, Holder_int_::constructor_1(4));
     assert!(((h.v) == (4)));
-    assert!(((shifted_8(3, -1_i32,)) == (2)));
-    assert!(((shifted_8(3, 4,)) == (7)));
+    assert!(((shifted_8(3, -1_i32,)?) == (2)));
+    assert!(((shifted_8(3, 4,)?) == (7)));
     {
         temporary!(__tmp_5: [ i32 ; 3] = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_5 = [4, 5, 6,]);
-                first_9(&mut __tmp_5)
+                _ = temporary!(__tmp_5 = [4, 5, 6,]);
+                first_9(&mut __tmp_5)?
             }) == (4))
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const counter_2);

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,22 +17,24 @@ pub struct Counter {
     pub n: i32,
 }
 impl Counter {
-    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const Counter);
-        return (*this).n;
+        return Ok((*this).n);
     }
-    pub unsafe fn add(this: LvalueRef<Self>, mut k: i32) {
+    pub unsafe fn add(this: LvalueRef<Self>, mut k: i32) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Counter);
         (*this).n += k;
+        Ok(())
     }
-    pub unsafe fn self_(this: LvalueRef<Self>) -> *mut Counter {
+    pub unsafe fn self_(this: LvalueRef<Self>) -> Result<*mut Counter, Exc> {
         let this = (this.as_ptr() as *mut Counter);
-        return this;
+        return Ok(this);
     }
-    pub unsafe fn take(this: LvalueRef<Self>, mut other: *mut Counter) {
+    pub unsafe fn take(this: LvalueRef<Self>, mut other: *mut Counter) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Counter);
         (*this).n += (*other).n;
         (*other).n = 0;
+        Ok(())
     }
 }
 #[repr(C)]
@@ -47,12 +50,13 @@ pub struct S {
     pub v: CxxVector<i32>,
 }
 impl S {
-    pub unsafe fn bump(this: LvalueRef<Self>) {
+    pub unsafe fn bump(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         ({
             let _k: i32 = (*this).tag;
-            Counter::add(LvalueRef::bind(&raw mut (*this).c), _k)
+            Counter::add(LvalueRef::bind(&raw mut (*this).c), _k)?
         });
+        Ok(())
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<S>) {
         let _a0 = (_a0.as_ptr() as *mut S);
@@ -70,46 +74,49 @@ impl S {
         Constructor::construct((&raw mut (*this).v), ());
     }
 }
-pub unsafe fn run_0(mut o: *mut S) {
-    Counter::add(LvalueRef::bind(&raw mut (*o).c), 2);
-    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)) == (2)));
-    Counter::add(LvalueRef::bind(&raw mut (*o).arr[(1) as usize]), 5);
-    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).arr[(1) as usize]),)) == (5)));
+pub unsafe fn run_0(mut o: *mut S) -> Result<(), Exc> {
+    Counter::add(LvalueRef::bind(&raw mut (*o).c), 2)?;
+    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)?) == (2)));
+    Counter::add(LvalueRef::bind(&raw mut (*o).arr[(1) as usize]), 5)?;
+    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).arr[(1) as usize]),)?) == (5)));
     Counter::add(
-        LvalueRef::bind(&raw mut (*Counter::self_(LvalueRef::bind(&raw mut (*o).c)))),
+        LvalueRef::bind(&raw mut (*Counter::self_(LvalueRef::bind(&raw mut (*o).c))?)),
         1,
+    )?;
+    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)?) == (3)));
+    assert!(
+        ((Counter::self_(LvalueRef::bind(&raw mut (*o).c),)?) == (&mut (*o).c as *mut Counter))
     );
-    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)) == (3)));
-    assert!(((Counter::self_(LvalueRef::bind(&raw mut (*o).c),)) == (&mut (*o).c as *mut Counter)));
     ({
         let _other: *mut Counter = (&mut (*o).arr[(1) as usize] as *mut Counter);
-        Counter::take(LvalueRef::bind(&raw mut (*o).arr[(0) as usize]), _other)
+        Counter::take(LvalueRef::bind(&raw mut (*o).arr[(0) as usize]), _other)?
     });
     assert!(
-        (((Counter::get(LvalueRef::bind(&raw const (*o).arr[(0) as usize]),)) == (5))
-            && ((Counter::get(LvalueRef::bind(&raw const (*o).arr[(1) as usize]),)) == (0)))
+        (((Counter::get(LvalueRef::bind(&raw const (*o).arr[(0) as usize]),)?) == (5))
+            && ((Counter::get(LvalueRef::bind(&raw const (*o).arr[(1) as usize]),)?) == (0)))
     );
     ({
         let _other: *mut Counter = (&mut (*o).c as *mut Counter);
-        Counter::take(LvalueRef::bind(&raw mut (*o).c), _other)
+        Counter::take(LvalueRef::bind(&raw mut (*o).c), _other)?
     });
-    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)) == (0)));
-    S::bump(LvalueRef::bind(&raw mut (*o)));
-    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)) == (1)));
+    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)?) == (0)));
+    S::bump(LvalueRef::bind(&raw mut (*o)))?;
+    assert!(((Counter::get(LvalueRef::bind(&raw const (*o).c),)?) == (1)));
     CxxVector::push_back(
         (&mut (*o).v).bind_lvalue(),
-        (Counter::get(LvalueRef::bind(&raw const (*o).c))),
+        (Counter::get(LvalueRef::bind(&raw const (*o).c))?),
     );
     assert!((((((*o).v).size()) == (1_usize)) && ((*((*o).v).element((0_usize))) == (1))));
     assert!((((*o).tag) == (1)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(local, (S), |local| {
         (&raw mut (*local).tag).write(0_i32);
         (&raw mut (*local).c).write(<Counter>::default());
@@ -117,7 +124,7 @@ unsafe fn main_0() -> i32 {
         Constructor::construct((&raw mut (*local).v), ());
     });
     local.tag = 1;
-    run_0((&mut local as *mut S));
+    run_0((&mut local as *mut S))?;
     let mut heap: *mut S = {
         let __p: *mut S = Box::leak(Box::new(<S>::zero_init()));
         {
@@ -129,7 +136,7 @@ unsafe fn main_0() -> i32 {
         __p
     };
     (*heap).tag = 1;
-    run_0(heap);
+    run_0(heap)?;
     {
         let __p = heap;
         if !__p.is_null() {
@@ -137,6 +144,6 @@ unsafe fn main_0() -> i32 {
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -90,9 +92,9 @@ impl Default for FromStatic {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut d: Ptr<Declared> = Ptr::<Declared>::null();
     assert!(((d).is_null()));
     let mut s: S = <S>::default();
@@ -112,7 +114,7 @@ fn main_0() -> i32 {
     );
     assert!((elem!(fs, 1).with(|__s| __s.v) == 3));
     fs.delete();
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = kInit_0.with(|_| ());

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -13,8 +15,8 @@ pub fn check_buf_0(
     mut cap: libc::socklen_t,
     mut full: AnyPtr,
     mut actual: libc::socklen_t,
-) {
-    {
+) -> Result<(), Exc> {
+    _ = {
         let mut __tmp_0 = { (buf).to_any() };
         (__tmp_0).memset((165) as u8, (size as usize));
         ((__tmp_0).clone())
@@ -47,8 +49,9 @@ pub fn check_buf_0(
             j.prefix_inc();
         }
     }
+    Ok(())
 }
-pub fn check_name_1(mut family: i32) {
+pub fn check_name_1(mut family: i32) -> Result<(), Exc> {
     let mut fd: i32 = {
         let __family = match (family) {
             ::libc::AF_INET => nix::sys::socket::AddressFamily::Inet,
@@ -78,7 +81,7 @@ pub fn check_name_1(mut family: i32) {
     };
     assert!((fd >= 0));
     let full: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
-    {
+    _ = {
         let mut __tmp_3 = { (full.as_pointer()).to_any() };
         (__tmp_3).memset((165) as u8, (128usize));
         ((__tmp_3).clone())
@@ -131,7 +134,7 @@ pub fn check_name_1(mut family: i32) {
                         capacities[(i) as usize],
                         (full.as_pointer()).to_any(),
                         actual,
-                    )
+                    )?
                 });
                 let mut size: u32 = (if (capacities[(i) as usize] != 0) {
                     capacities[(i) as usize]
@@ -149,7 +152,7 @@ pub fn check_name_1(mut family: i32) {
                         capacities[(i) as usize],
                         (full.as_pointer()).to_any(),
                         actual,
-                    )
+                    )?
                 });
                 libcc2rs::c_free(((small).to_any()));
             }
@@ -157,14 +160,15 @@ pub fn check_name_1(mut family: i32) {
         }
     }
     assert!((FdRegistry::close((fd)) == 0));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ check_name_1(libc::AF_INET) });
-    ({ check_name_1(libc::AF_INET6) });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ check_name_1(libc::AF_INET)? });
+    ({ check_name_1(libc::AF_INET6)? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

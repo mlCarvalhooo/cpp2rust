@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -46,13 +47,14 @@ pub static mut global_0: std::cell::LazyCell<Tracker> = std::cell::LazyCell::new
         __static
     }
 });
-pub unsafe fn exit_from_nested_call_1() {
+pub unsafe fn exit_from_nested_call_1() -> Result<(), Exc> {
     libc::printf(
         c"local static %d\n".as_ptr() as *const libc::c_char,
         ((*std::cell::LazyCell::force_mut(&mut *&raw mut local_static_2)).tag),
     );
     object!(automatic, Tracker::constructor_1(3));
     libcc2rs::cpp2rust_exit((0));
+    Ok(())
 }
 static mut local_static_2: std::cell::LazyCell<Tracker> = std::cell::LazyCell::new(|| unsafe {
     {
@@ -72,13 +74,13 @@ static mut local_static_2: std::cell::LazyCell<Tracker> = std::cell::LazyCell::n
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    exit_from_nested_call_1();
+unsafe fn main_0() -> Result<i32, Exc> {
+    exit_from_nested_call_1()?;
     libc::printf(c"not reached\n".as_ptr() as *const libc::c_char);
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const global_0);

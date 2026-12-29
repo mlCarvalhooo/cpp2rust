@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,9 +19,9 @@ pub struct XX {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let obj: Value<XX> = Rc::new(RefCell::new(<XX>::default()));
     let mut ptr: Ptr<XX> = (obj.as_pointer());
     field!(ptr, x).write(2);
@@ -31,6 +33,6 @@ fn main_0() -> i32 {
     };
     let mut p: Ptr<i32> = (field_ptr!(obj.as_pointer(), x));
     assert!((({ (p.read()) } + { r }) == 4));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

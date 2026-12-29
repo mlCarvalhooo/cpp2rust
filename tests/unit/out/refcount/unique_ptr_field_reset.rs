@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,9 +30,10 @@ pub struct Holder {
     pub n: i32,
 }
 impl Holder {
-    pub fn set(this: LvalueRef<Self>, mut p: Ptr<Data>) {
+    pub fn set(this: LvalueRef<Self>, mut p: Ptr<Data>) -> Result<(), Exc> {
         let this = this.as_pointer();
         field!(this, data).write((p).to_owned_opt());
+        Ok(())
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         let _a0 = _a0.as_pointer();
@@ -46,25 +49,25 @@ impl Holder {
 thread_local!(
     pub static trace_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn pick_holder_1(mut h: Ptr<Holder>) -> Ptr<Holder> {
+pub fn pick_holder_1(mut h: Ptr<Holder>) -> Result<Ptr<Holder>, Exc> {
     trace_0.with(|rc| *rc.borrow_mut() = ((trace_0.with(|rc| *rc.borrow()) * 10) + 1));
-    return h;
+    return Ok(h);
 }
-pub fn make_data_2(mut v: i32) -> Ptr<Data> {
+pub fn make_data_2(mut v: i32) -> Result<Ptr<Data>, Exc> {
     trace_0.with(|rc| *rc.borrow_mut() = ((trace_0.with(|rc| *rc.borrow()) * 10) + 2));
-    return Ptr::alloc(Data { v: v });
+    return Ok(Ptr::alloc(Data { v: v }));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(h, Holder::constructor_1());
     (*h.borrow_mut()).n = 1;
     let mut hp: Ptr<Holder> = (h.as_pointer());
     field!(hp, data).write((Ptr::alloc(Data { v: 3 })).to_owned_opt());
     assert!((({ ((*h.borrow()).data).as_pointer() }).with(|__s| __s.v) == 3));
-    ({ Holder::set(LvalueRef::bind(h.as_pointer()), Ptr::alloc(Data { v: 4 })) });
+    ({ Holder::set(LvalueRef::bind(h.as_pointer()), Ptr::alloc(Data { v: 4 }))? });
     assert!((({ ((*hp.upgrade().deref()).data).as_pointer() }).with(|__s| __s.v) == 4));
     {
         let __rhs = hp.with(|__s| __s.n);
@@ -72,12 +75,12 @@ fn main_0() -> i32 {
             .with_mut(|__v| *__v = *__v + __rhs)
     };
     assert!((({ ((*h.borrow()).data).as_pointer() }).with(|__s| __s.v) == 5));
-    field!(({ pick_holder_1((hp).clone(),) }), data).write(({ make_data_2(6) }).to_owned_opt());
+    field!(({ pick_holder_1((hp).clone(),)? }), data).write(({ make_data_2(6)? }).to_owned_opt());
     assert!(
         ((trace_0.with(|rc| *rc.borrow()) == 12)
             && (({ ((*h.borrow()).data).as_pointer() }).with(|__s| __s.v) == 6))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = trace_0.with(|_| ());

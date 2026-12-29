@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,13 +17,13 @@ pub struct p2_pointer_to_data_member_bytes_round_trip_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p2_pointer_to_data_member_bytes_round_trip_HasTwoInts,
         second
     ) as isize);
     let mut bytes: [u8; 8] = [0_u8; 8];
-    {
+    _ = {
         let mut __tmp_0 = { (bytes.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_1 = { ((&mut pm as *mut DataMemberPointer) as *const ::libc::c_void) };
         if (::std::mem::size_of::<DataMemberPointer>()) != 0 {
@@ -38,7 +39,7 @@ pub unsafe fn test_0() {
         p2_pointer_to_data_member_bytes_round_trip_HasTwoInts,
         first
     ) as isize);
-    {
+    _ = {
         let mut __tmp_2 = { ((&mut pm as *mut DataMemberPointer) as *mut ::libc::c_void) };
         let mut __tmp_3 = { (bytes.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<DataMemberPointer>()) != 0 {
@@ -69,7 +70,7 @@ pub unsafe fn test_0() {
             == (4))
     );
     let mut null_pm: DataMemberPointer = DataMemberPointer::null();
-    {
+    _ = {
         let mut __tmp_4 = { (bytes.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_5 = { ((&mut null_pm as *mut DataMemberPointer) as *const ::libc::c_void) };
         if (::std::mem::size_of::<DataMemberPointer>()) != 0 {
@@ -85,7 +86,7 @@ pub unsafe fn test_0() {
         p2_pointer_to_data_member_bytes_round_trip_HasTwoInts,
         first
     ) as isize);
-    {
+    _ = {
         let mut __tmp_6 = { ((&mut null_pm as *mut DataMemberPointer) as *mut ::libc::c_void) };
         let mut __tmp_7 = { (bytes.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<DataMemberPointer>()) != 0 {
@@ -98,6 +99,7 @@ pub unsafe fn test_0() {
         (__tmp_6)
     };
     assert!(((null_pm).is_null()));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -108,7 +110,7 @@ pub struct p3_pointer_to_data_member_bytes_copied_to_other_object_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut source: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p3_pointer_to_data_member_bytes_copied_to_other_object_HasTwoInts,
         second
@@ -118,7 +120,7 @@ pub unsafe fn test_1() {
             p3_pointer_to_data_member_bytes_copied_to_other_object_HasTwoInts,
             first
         ) as isize);
-    {
+    _ = {
         let mut __tmp_8 = { ((&mut destination as *mut DataMemberPointer) as *mut ::libc::c_void) };
         let mut __tmp_9 = { ((&mut source as *mut DataMemberPointer) as *const ::libc::c_void) };
         if (::std::mem::size_of::<DataMemberPointer>()) != 0 {
@@ -143,7 +145,7 @@ pub unsafe fn test_1() {
             == (4))
     );
     let mut null_source: DataMemberPointer = DataMemberPointer::null();
-    {
+    _ = {
         let mut __tmp_10 =
             { ((&mut destination as *mut DataMemberPointer) as *mut ::libc::c_void) };
         let mut __tmp_11 =
@@ -158,16 +160,17 @@ pub unsafe fn test_1() {
         (__tmp_10)
     };
     assert!(((destination).is_null()));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

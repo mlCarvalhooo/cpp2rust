@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -14,16 +15,16 @@ pub const Color_BLUE: Color = 2;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut n: i32 = 3;
     let mut c: Color = ((n) as Color);
-    return if ((c as i32) == (Color_BLUE as i32)) {
+    return Ok(if ((c as i32) == (Color_BLUE as i32)) {
         0
     } else {
         1
-    };
+    });
 }
 pub unsafe fn __cpp2rust_init_globals() {}

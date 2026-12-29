@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -48,7 +50,7 @@ impl Holder {
         CxxVector::construct((field_ptr!(this, items)), ());
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     destroyed_0.with(|rc| *rc.borrow_mut() = 0);
     {
         object!(mut v, (CxxVector<Counted>), |v| CxxVector::construct(
@@ -58,8 +60,9 @@ pub fn test_1() {
         assert!((destroyed_0.with(|rc| *rc.borrow()) == 0));
     }
     assert!((destroyed_0.with(|rc| *rc.borrow()) == 3));
+    Ok(())
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     {
         object!(h, (Holder), |h| {
             CxxVector::construct((field_ptr!(h.clone(), items)), ((2_usize),));
@@ -67,8 +70,9 @@ pub fn test_2() {
         destroyed_0.with(|rc| *rc.borrow_mut() = 0);
     }
     assert!((destroyed_0.with(|rc| *rc.borrow()) == 2));
+    Ok(())
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     destroyed_0.with(|rc| *rc.borrow_mut() = 0);
     let mut p: Ptr<CxxVector<Counted>> = {
         let __p = Ptr::alloc(<CxxVector<Counted>>::zero_init());
@@ -79,16 +83,17 @@ pub fn test_3() {
     Destructible::destroy(((p).clone()).bind_lvalue());
     assert!((destroyed_0.with(|rc| *rc.borrow()) == 4));
     libcc2rs::c_free(((p).to_any()));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

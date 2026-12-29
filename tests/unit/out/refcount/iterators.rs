@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x: Value<Vec<i8>> = Rc::new(RefCell::new({
         let mut __bytes = (Ptr::<i8>::from_string_literal(b"hello")).to_c_bytes();
         __bytes.push(0);
@@ -48,7 +50,7 @@ fn main_0() -> i32 {
             let c: Ptr<i8> =
                 (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
                     .as_pointer();
-            printf!(b"%c\n", ((c.read()) as i32));
+            _ = printf!(b"%c\n", ((c.read()) as i32));
         }
     }
     {
@@ -65,7 +67,7 @@ fn main_0() -> i32 {
                 ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
                     .as_pointer()
                     .read());
-            printf!(b"%c\n", (c as i32));
+            _ = printf!(b"%c\n", (c as i32));
         }
     }
     object!(mut v, (CxxVector<Ptr<i32>>), |v| CxxVector::construct(
@@ -85,9 +87,9 @@ fn main_0() -> i32 {
                 ((Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
                     .as_pointer()
                     .read());
-            printf!(b"%d\n", (p.read()));
+            _ = printf!(b"%d\n", (p.read()));
         }
     }
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

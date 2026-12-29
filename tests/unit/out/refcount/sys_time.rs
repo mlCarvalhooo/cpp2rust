@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_time_0() {
+pub fn test_time_0() -> Result<(), Exc> {
     let mut t1: ::libc::time_t = match nix::time::clock_gettime(nix::time::ClockId::CLOCK_REALTIME)
     {
         Ok(__ts) => {
@@ -41,8 +43,9 @@ pub fn test_time_0() {
     assert!((t1 > (1500000000 as ::libc::time_t)));
     assert!(({ ((*t2.borrow()) == t3) }));
     assert!((t3 >= t1));
+    Ok(())
 }
-pub fn print_tm_1(t: ::libc::time_t) {
+pub fn print_tm_1(t: ::libc::time_t) -> Result<(), Exc> {
     let t: Value<::libc::time_t> = Rc::new(RefCell::new(t));
     let tm: Value<libcc2rs::Tm> = Rc::new(RefCell::new(Default::default()));
     assert!(
@@ -62,7 +65,7 @@ pub fn print_tm_1(t: ::libc::time_t) {
         })
         .is_null()))
     );
-    printf!(
+    _ = printf!(
         b"%d-%d-%d %d:%d:%d wday=%d yday=%d %s gmtoff=%ld isdst=%d\n",
         { (*tm.borrow()).tm_year },
         { (*tm.borrow()).tm_mon },
@@ -76,20 +79,22 @@ pub fn print_tm_1(t: ::libc::time_t) {
         { (*tm.borrow()).tm_gmtoff },
         { (*tm.borrow()).tm_isdst }
     );
+    Ok(())
 }
-pub fn test_gmtime_r_2() {
-    ({ print_tm_1((0 as ::libc::time_t)) });
-    ({ print_tm_1((1 as ::libc::time_t)) });
-    ({ print_tm_1((86399 as ::libc::time_t)) });
-    ({ print_tm_1((86400 as ::libc::time_t)) });
-    ({ print_tm_1((951782400 as ::libc::time_t)) });
-    ({ print_tm_1((951868799 as ::libc::time_t)) });
-    ({ print_tm_1((1704067199 as ::libc::time_t)) });
-    ({ print_tm_1((1704067200 as ::libc::time_t)) });
-    ({ print_tm_1((1721126096 as ::libc::time_t)) });
-    ({ print_tm_1((4102444800_i64 as ::libc::time_t)) });
+pub fn test_gmtime_r_2() -> Result<(), Exc> {
+    ({ print_tm_1((0 as ::libc::time_t))? });
+    ({ print_tm_1((1 as ::libc::time_t))? });
+    ({ print_tm_1((86399 as ::libc::time_t))? });
+    ({ print_tm_1((86400 as ::libc::time_t))? });
+    ({ print_tm_1((951782400 as ::libc::time_t))? });
+    ({ print_tm_1((951868799 as ::libc::time_t))? });
+    ({ print_tm_1((1704067199 as ::libc::time_t))? });
+    ({ print_tm_1((1704067200 as ::libc::time_t))? });
+    ({ print_tm_1((1721126096 as ::libc::time_t))? });
+    ({ print_tm_1((4102444800_i64 as ::libc::time_t))? });
+    Ok(())
 }
-pub fn print_local_tm_3(t: ::libc::time_t) {
+pub fn print_local_tm_3(t: ::libc::time_t) -> Result<(), Exc> {
     let t: Value<::libc::time_t> = Rc::new(RefCell::new(t));
     let tm: Value<libcc2rs::Tm> = Rc::new(RefCell::new(Default::default()));
     assert!(
@@ -115,7 +120,7 @@ pub fn print_local_tm_3(t: ::libc::time_t) {
         })
         .is_null()))
     );
-    printf!(
+    _ = printf!(
         b"%d-%d-%d %d:%d:%d wday=%d yday=%d %s gmtoff=%ld isdst=%d\n",
         { (*tm.borrow()).tm_year },
         { (*tm.borrow()).tm_mon },
@@ -129,15 +134,17 @@ pub fn print_local_tm_3(t: ::libc::time_t) {
         { (*tm.borrow()).tm_gmtoff },
         { (*tm.borrow()).tm_isdst }
     );
+    Ok(())
 }
-pub fn test_localtime_r_4() {
-    ({ print_local_tm_3((0 as ::libc::time_t)) });
-    ({ print_local_tm_3((951782400 as ::libc::time_t)) });
-    ({ print_local_tm_3((1704067199 as ::libc::time_t)) });
-    ({ print_local_tm_3((1721126096 as ::libc::time_t)) });
-    ({ print_local_tm_3((1735689600 as ::libc::time_t)) });
+pub fn test_localtime_r_4() -> Result<(), Exc> {
+    ({ print_local_tm_3((0 as ::libc::time_t))? });
+    ({ print_local_tm_3((951782400 as ::libc::time_t))? });
+    ({ print_local_tm_3((1704067199 as ::libc::time_t))? });
+    ({ print_local_tm_3((1721126096 as ::libc::time_t))? });
+    ({ print_local_tm_3((1735689600 as ::libc::time_t))? });
+    Ok(())
 }
-pub fn test_strftime_5() {
+pub fn test_strftime_5() -> Result<(), Exc> {
     let t: Value<::libc::time_t> = Rc::new(RefCell::new((1721126096 as ::libc::time_t)));
     let tm: Value<libcc2rs::Tm> = Rc::new(RefCell::new(Default::default()));
     assert!(
@@ -186,7 +193,7 @@ pub fn test_strftime_5() {
             }
         } > 0_usize)
     );
-    printf!(b"%s\n", buf.decay());
+    _ = printf!(b"%s\n", buf.decay());
     assert!(
         ({
             let mut __tmp_5 = { buf.decay() };
@@ -215,7 +222,7 @@ pub fn test_strftime_5() {
             }
         } > 0_usize)
     );
-    printf!(b"%s\n", buf.decay());
+    _ = printf!(b"%s\n", buf.decay());
     assert!(
         ({
             let mut __tmp_6 = { buf.decay() };
@@ -244,7 +251,7 @@ pub fn test_strftime_5() {
             }
         } > 0_usize)
     );
-    printf!(b"%s\n", buf.decay());
+    _ = printf!(b"%s\n", buf.decay());
     assert!(
         ({
             let mut __tmp_7 = { buf.decay() };
@@ -271,7 +278,7 @@ pub fn test_strftime_5() {
             }
         } > 0_usize)
     );
-    printf!(b"%s\n", buf.decay());
+    _ = printf!(b"%s\n", buf.decay());
     assert!(
         ({
             let mut __tmp_8 = { buf.decay() };
@@ -345,16 +352,17 @@ pub fn test_strftime_5() {
             }
         } == 0_usize)
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_time_0() });
-    ({ test_gmtime_r_2() });
-    ({ test_localtime_r_4() });
-    ({ test_strftime_5() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_time_0()? });
+    ({ test_gmtime_r_2()? });
+    ({ test_localtime_r_4()? });
+    ({ test_strftime_5()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

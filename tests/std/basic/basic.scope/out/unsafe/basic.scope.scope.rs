@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -8,7 +9,7 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut level_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 11 });
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut level: i32 = 22;
     assert!(((level) == (22)));
     {
@@ -17,20 +18,22 @@ pub unsafe fn test_1() {
     }
     assert!(((level) == (22)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut level_0)) == (33)));
+    Ok(())
 }
 pub static mut function_calls_2: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut measure: i32 = 5;
     {
-        assert!(((measure_4()) == (7)));
+        assert!(((measure_4()?) == (7)));
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut function_calls_2)) == (1)));
     }
     assert!(((measure) == (5)));
+    Ok(())
 }
-pub unsafe fn measure_4() -> i32 {
+pub unsafe fn measure_4() -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut function_calls_2)).prefix_inc();
-    return 7;
+    return Ok(7);
 }
 pub type p2_11_unscoped_enumerator_in_both_scopes_Direction = u32;
 pub const p2_11_unscoped_enumerator_in_both_scopes_Direction_north:
@@ -51,14 +54,14 @@ pub struct p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum {
     __empty: u8,
 }
 impl p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum {
-    pub unsafe fn scale(this: LvalueRef<Const<Self>>, mut count: i32) -> i32 {
+    pub unsafe fn scale(this: LvalueRef<Const<Self>>, mut count: i32) -> Result<i32, Exc> {
         let this =
             (this.as_ptr() as *const p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum);
-        return ((count)
-            * (p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum_Size_large as i32));
+        return Ok(((count)
+            * (p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum_Size_large as i32)));
     }
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     assert!(((p2_11_unscoped_enumerator_in_both_scopes_Direction_north as i32) == (4)));
     assert!(((p2_11_unscoped_enumerator_in_both_scopes_Direction_north as i32) == (4)));
     assert!(((p2_11_unscoped_enumerator_in_both_scopes_Direction_south as i32) == (9)));
@@ -73,9 +76,10 @@ pub unsafe fn test_5() {
         ((p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum::scale(
             LvalueRef::bind(&raw const object),
             2,
-        )) == (16))
+        )?) == (16))
     );
     assert!(((p2_11_unscoped_enumerator_in_both_scopes_HasUnscopedEnum_Size_small as i32) == (3)));
+    Ok(())
 }
 pub static mut count_6: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
@@ -87,17 +91,19 @@ pub struct p2_12_class_name_in_own_scope_HasStaticCounter {
     __empty: u8,
 }
 impl p2_12_class_name_in_own_scope_HasStaticCounter {
-    pub unsafe fn bump() {
+    pub unsafe fn bump() -> Result<(), Exc> {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut count_6)).prefix_inc();
+        Ok(())
     }
 }
-pub unsafe fn test_7() {
-    p2_12_class_name_in_own_scope_HasStaticCounter::bump();
+pub unsafe fn test_7() -> Result<(), Exc> {
+    p2_12_class_name_in_own_scope_HasStaticCounter::bump()?;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut count_6)) == (1)));
-    p2_12_class_name_in_own_scope_HasStaticCounter::bump();
+    p2_12_class_name_in_own_scope_HasStaticCounter::bump()?;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut count_6)) == (2)));
     (*std::cell::LazyCell::force_mut(&mut *&raw mut count_6)) = 6;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut count_6)) == (6)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -129,13 +135,13 @@ pub struct p2_13_anonymous_union_members_in_parent_scope_HasAnonymousUnion {
     pub anon_9: anon_9,
 }
 impl p2_13_anonymous_union_members_in_parent_scope_HasAnonymousUnion {
-    pub unsafe fn read_count(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn read_count(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *const p2_13_anonymous_union_members_in_parent_scope_HasAnonymousUnion);
-        return (*this).anon_9.member_count;
+        return Ok((*this).anon_9.member_count);
     }
 }
-pub unsafe fn test_10() {
+pub unsafe fn test_10() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut anon_8)).namespace_count = 4;
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut anon_8)).namespace_count) == (4)));
     (*std::cell::LazyCell::force_mut(&mut *&raw mut anon_8)).namespace_ratio = 0.25_f64;
@@ -150,7 +156,7 @@ pub unsafe fn test_10() {
     assert!(
         ((p2_13_anonymous_union_members_in_parent_scope_HasAnonymousUnion::read_count(
             LvalueRef::bind(&raw const object),
-        )) == (6))
+        )?) == (6))
     );
     object.anon_9.member_ratio = 0.5_f64;
     assert!(((object.anon_9.member_ratio) == (0.5_f64)));
@@ -160,6 +166,7 @@ pub unsafe fn test_10() {
     assert!(((anon_11.block_count) == (9)));
     anon_11.block_ratio = 0.75_f64;
     assert!(((anon_11.block_ratio) == (0.75_f64)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -180,16 +187,16 @@ pub struct p3_2_const_qualified_member_is_distinct_HasConstOverload {
     pub const_calls: i32,
 }
 impl p3_2_const_qualified_member_is_distinct_HasConstOverload {
-    pub unsafe fn get_1(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn get_1(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut p3_2_const_qualified_member_is_distinct_HasConstOverload);
         (*this).plain_calls.prefix_inc();
-        return 1;
+        return Ok(1);
     }
-    pub unsafe fn get_2(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn get_2(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this =
             (this.as_ptr() as *const p3_2_const_qualified_member_is_distinct_HasConstOverload);
         (*(&raw const (*this).const_calls).cast_mut()).prefix_inc();
-        return 2;
+        return Ok(2);
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -205,24 +212,27 @@ impl Default for p3_2_const_qualified_member_is_distinct_HasConstOverload {
         }
     }
 }
-pub unsafe fn test_12() {
+pub unsafe fn test_12() -> Result<(), Exc> {
     let mut object: p3_2_const_qualified_member_is_distinct_HasConstOverload =
         <p3_2_const_qualified_member_is_distinct_HasConstOverload>::default();
     let view: *const p3_2_const_qualified_member_is_distinct_HasConstOverload = &object;
     assert!(
         ((p3_2_const_qualified_member_is_distinct_HasConstOverload::get_1(LvalueRef::bind(
             &raw mut object
-        ),)) == (1))
+        ),)?)
+            == (1))
     );
     assert!(((object.plain_calls) == (1)));
     assert!(((object.const_calls) == (0)));
     assert!(
         ((p3_2_const_qualified_member_is_distinct_HasConstOverload::get_2(LvalueRef::bind(
             &raw const (*view)
-        ),)) == (2))
+        ),)?)
+            == (2))
     );
     assert!(((object.plain_calls) == (1)));
     assert!(((object.const_calls) == (1)));
+    Ok(())
 }
 pub static mut explicit_calls_13: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -242,17 +252,17 @@ impl p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverl
             p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload,
         >,
         mut amount: i32,
-    ) -> i32 {
+    ) -> Result<i32, Exc> {
         let self_ = (self_.as_ptr()
             as *mut p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut explicit_calls_13)).prefix_inc();
-        return (((*self_).base) + (amount));
+        return Ok((((*self_).base) + (amount)));
     }
-    pub unsafe fn pick_2(this: RvalueRef<Self>, mut amount: i32) -> i32 {
+    pub unsafe fn pick_2(this: RvalueRef<Self>, mut amount: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *mut p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_14)).prefix_inc();
-        return ((((*this).base) + (amount)) + (100));
+        return Ok(((((*this).base) + (amount)) + (100)));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -267,23 +277,24 @@ impl Default for p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplici
         }
     }
 }
-pub unsafe fn test_15() {
+pub unsafe fn test_15() -> Result<(), Exc> {
     let mut object: p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload =
         <p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload>::default();
     assert!(
         ((p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload::pick_1(
             LvalueRef::bind(&mut object),
             1,
-        )) == (11))
+        )?) == (11))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut explicit_calls_13)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_14)) == (0)));
     {
         temporary!(__tmp_0: p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload = ZeroInitialization::zero_init());
-        assert!((( ( p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload :: pick_2 ( RvalueRef::bind(&mut ( * (temporary!(__tmp_0 = <p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload >::default() ) ) ) ) , 2 , ) ) == ( 112 ) ) ))
+        assert!((( ( p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload :: pick_2 ( RvalueRef::bind(&mut ( * (temporary!(__tmp_0 = <p3_2_explicit_object_and_rvalue_members_are_distinct_HasExplicitObjectOverload >::default() ) ) ) ) , 2 , ) ? ) == ( 112 ) ) ))
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut explicit_calls_13)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_14)) == (1)));
+    Ok(())
 }
 pub static mut lvalue_calls_16: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -298,42 +309,43 @@ pub struct p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads {
     __empty: u8,
 }
 impl p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads {
-    pub unsafe fn get_1(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn get_1(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *mut p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_16)).prefix_inc();
-        return 3;
+        return Ok(3);
     }
-    pub unsafe fn get_2(this: RvalueRef<Self>) -> i32 {
+    pub unsafe fn get_2(this: RvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *mut p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_17)).prefix_inc();
-        return 4;
+        return Ok(4);
     }
 }
-pub unsafe fn test_18() {
+pub unsafe fn test_18() -> Result<(), Exc> {
     let mut object: p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads =
         <p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads>::default();
     assert!(
         ((p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads::get_1(
             LvalueRef::bind(&raw mut object),
-        )) == (3))
+        )?) == (3))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_16)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_17)) == (0)));
     {
         temporary!(__tmp_1: p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads = ZeroInitialization::zero_init());
-        assert!((( ( p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads :: get_2 ( RvalueRef::bind(&mut ( * (temporary!(__tmp_1 = <p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads >::default() ) ) ) ) , ) ) == ( 4 ) ) ))
+        assert!((( ( p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads :: get_2 ( RvalueRef::bind(&mut ( * (temporary!(__tmp_1 = <p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads >::default() ) ) ) ) , ) ? ) == ( 4 ) ) ))
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_16)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_17)) == (1)));
     assert!(
         ((p3_2_ref_qualified_members_are_distinct_HasRefQualifiedOverloads::get_2(
             RvalueRef::bind(&raw mut object),
-        )) == (4))
+        )?) == (4))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_16)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_17)) == (2)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -348,17 +360,17 @@ impl p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
     }
-    pub unsafe fn get_1_int(this: LvalueRef<Self>, mut value: i32) -> i32 {
+    pub unsafe fn get_1_int(this: LvalueRef<Self>, mut value: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *mut p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload);
         (*this).plain_calls.prefix_inc();
-        return ((value) + (1));
+        return Ok(((value) + (1)));
     }
-    pub unsafe fn get_2_int(this: LvalueRef<Const<Self>>, mut value: i32) -> i32 {
+    pub unsafe fn get_2_int(this: LvalueRef<Const<Self>>, mut value: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr()
             as *const p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload);
         (*(&raw const (*this).const_calls).cast_mut()).prefix_inc();
-        return ((value) + (2));
+        return Ok(((value) + (2)));
     }
 }
 impl Default for p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload {
@@ -371,7 +383,7 @@ impl Default for p3_4_const_qualified_member_templates_are_distinct_HasConstTemp
         }
     }
 }
-pub unsafe fn test_19() {
+pub unsafe fn test_19() -> Result<(), Exc> {
     let mut object: p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload =
         <p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload>::default();
     let view: *const p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload =
@@ -380,7 +392,7 @@ pub unsafe fn test_19() {
         ((p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload::get_1_int(
             LvalueRef::bind(&raw mut object),
             10,
-        )) == (11))
+        )?) == (11))
     );
     assert!(((object.plain_calls) == (1)));
     assert!(((object.const_calls) == (0)));
@@ -388,10 +400,11 @@ pub unsafe fn test_19() {
         ((p3_4_const_qualified_member_templates_are_distinct_HasConstTemplateOverload::get_2_int(
             LvalueRef::bind(&raw const (*view)),
             10,
-        )) == (12))
+        )?) == (12))
     );
     assert!(((object.plain_calls) == (1)));
     assert!(((object.const_calls) == (1)));
+    Ok(())
 }
 pub static mut lvalue_calls_20: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -406,31 +419,32 @@ pub struct p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTempl
     __empty: u8,
 }
 impl p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads {
-    pub unsafe fn get_1_int(this: LvalueRef<Self>, mut value: i32) -> i32 {
+    pub unsafe fn get_1_int(this: LvalueRef<Self>, mut value: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads );
         (*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_20)).prefix_inc();
-        return ((value) + (3));
+        return Ok(((value) + (3)));
     }
-    pub unsafe fn get_2_int(this: RvalueRef<Self>, mut value: i32) -> i32 {
+    pub unsafe fn get_2_int(this: RvalueRef<Self>, mut value: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads );
         (*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_21)).prefix_inc();
-        return ((value) + (4));
+        return Ok(((value) + (4)));
     }
 }
-pub unsafe fn test_22() {
+pub unsafe fn test_22() -> Result<(), Exc> {
     let mut object : p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads = <p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads >::default() ;
-    assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_1_int ( LvalueRef::bind(&raw mut object ) , 10 , ) ) == ( 13 ) ) ));
+    assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_1_int ( LvalueRef::bind(&raw mut object ) , 10 , ) ? ) == ( 13 ) ) ));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_20)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_21)) == (0)));
     {
         temporary!(__tmp_2: p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads = ZeroInitialization::zero_init());
-        assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(&mut ( * (temporary!(__tmp_2 = <p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads >::default() ) ) ) ) , 10 , ) ) == ( 14 ) ) ))
+        assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(&mut ( * (temporary!(__tmp_2 = <p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads >::default() ) ) ) ) , 10 , ) ? ) == ( 14 ) ) ))
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_20)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_21)) == (1)));
-    assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(&raw mut object ) , 10 , ) ) == ( 14 ) ) ));
+    assert!((( ( p3_4_ref_qualified_member_templates_are_distinct_HasRefQualifiedTemplateOverloads :: get_2_int ( RvalueRef::bind(&raw mut object ) , 10 , ) ? ) == ( 14 ) ) ));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut lvalue_calls_20)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut rvalue_calls_21)) == (2)));
+    Ok(())
 }
 pub static mut friend_calls_23: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
@@ -442,9 +456,9 @@ pub static mut friend_calls_23: std::cell::LazyCell<i32> =
 pub struct p4_friend_definition_defines_earlier_friend_declaration_DeclaresFriend {
     __empty: u8,
 }
-pub unsafe fn shared_friend_24() -> i32 {
+pub unsafe fn shared_friend_24() -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut friend_calls_23)).prefix_inc();
-    return 7;
+    return Ok(7);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -454,29 +468,31 @@ pub unsafe fn shared_friend_24() -> i32 {
 pub struct p4_friend_definition_defines_earlier_friend_declaration_DefinesFriend {
     __empty: u8,
 }
-pub unsafe fn test_25() {
-    assert!(((shared_friend_24()) == (7)));
+pub unsafe fn test_25() -> Result<(), Exc> {
+    assert!(((shared_friend_24()?) == (7)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut friend_calls_23)) == (1)));
+    Ok(())
 }
 pub static mut library_calls_26: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
 pub static mut local_calls_27: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn describe_28(mut amount: i32) -> i32 {
+pub unsafe fn describe_28(mut amount: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut library_calls_26)).prefix_inc();
-    return ((amount) + (10));
+    return Ok(((amount) + (10)));
 }
-pub unsafe fn describe_29(mut amount: f64) -> i32 {
+pub unsafe fn describe_29(mut amount: f64) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut local_calls_27)).prefix_inc();
-    return ((amount as i32) + (20));
+    return Ok(((amount as i32) + (20)));
 }
-pub unsafe fn test_30() {
-    assert!(((describe_28(1,)) == (11)));
+pub unsafe fn test_30() -> Result<(), Exc> {
+    assert!(((describe_28(1,)?) == (11)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut library_calls_26)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut local_calls_27)) == (0)));
-    assert!(((describe_29(2_f64,)) == (22)));
+    assert!(((describe_29(2_f64,)?) == (22)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut library_calls_26)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut local_calls_27)) == (1)));
+    Ok(())
 }
 pub static mut function_calls_31: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
@@ -488,17 +504,18 @@ pub static mut function_calls_31: std::cell::LazyCell<i32> =
 pub struct p4_2_class_and_function_share_name_Reading {
     pub value: i32,
 }
-pub unsafe fn Reading_32(mut raw_: i32) -> i32 {
+pub unsafe fn Reading_32(mut raw_: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut function_calls_31)).prefix_inc();
-    return ((raw_) + (1));
+    return Ok(((raw_) + (1)));
 }
-pub unsafe fn test_33() {
+pub unsafe fn test_33() -> Result<(), Exc> {
     let mut reading: p4_2_class_and_function_share_name_Reading =
         p4_2_class_and_function_share_name_Reading { value: 4 };
     assert!(((reading.value) == (4)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut function_calls_31)) == (0)));
-    assert!(((Reading_32(reading.value,)) == (5)));
+    assert!(((Reading_32(reading.value,)?) == (5)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut function_calls_31)) == (1)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -509,7 +526,7 @@ pub struct p4_2_class_and_variable_share_name_Limit {
     pub value: i32,
 }
 pub static mut Limit_34: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 12 });
-pub unsafe fn test_35() {
+pub unsafe fn test_35() -> Result<(), Exc> {
     let mut limit: p4_2_class_and_variable_share_name_Limit =
         p4_2_class_and_variable_share_name_Limit { value: 3 };
     assert!(((limit.value) == (3)));
@@ -517,6 +534,7 @@ pub unsafe fn test_35() {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut Limit_34)) += limit.value;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut Limit_34)) == (15)));
     assert!(((limit.value) == (3)));
+    Ok(())
 }
 pub static mut int_calls_36: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
@@ -525,95 +543,101 @@ pub static mut unit_calls_37: std::cell::LazyCell<i32> =
 pub type p4_3_1_typedef_parameter_redeclares_function_Unit = i32;
 pub const p4_3_1_typedef_parameter_redeclares_function_Unit_single:
     p4_3_1_typedef_parameter_redeclares_function_Unit = 1;
-pub unsafe fn describe_38(mut unit: p4_3_1_typedef_parameter_redeclares_function_Unit) -> i32 {
+pub unsafe fn describe_38(
+    mut unit: p4_3_1_typedef_parameter_redeclares_function_Unit,
+) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut unit_calls_37)).prefix_inc();
-    return ((unit as i32) + (20));
+    return Ok(((unit as i32) + (20)));
 }
-pub unsafe fn test_39() {
-    assert!(((describe_40(3,)) == (13)));
+pub unsafe fn test_39() -> Result<(), Exc> {
+    assert!(((describe_40(3,)?) == (13)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut int_calls_36)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut unit_calls_37)) == (0)));
-    assert!(((describe_38(p4_3_1_typedef_parameter_redeclares_function_Unit_single,)) == (21)));
+    assert!(((describe_38(p4_3_1_typedef_parameter_redeclares_function_Unit_single,)?) == (21)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut int_calls_36)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut unit_calls_37)) == (1)));
+    Ok(())
 }
-pub unsafe fn describe_40(mut amount: i32) -> i32 {
+pub unsafe fn describe_40(mut amount: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut int_calls_36)).prefix_inc();
-    return ((amount) + (10));
+    return Ok(((amount) + (10)));
 }
 pub static mut value_calls_41: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
 pub static mut pointer_calls_42: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn describe_43(mut renamed: i32) -> i32 {
+pub unsafe fn describe_43(mut renamed: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut value_calls_41)).prefix_inc();
-    return ((renamed) + (10));
+    return Ok(((renamed) + (10)));
 }
-pub unsafe fn describe_44(mut pointer: *mut i32) -> i32 {
+pub unsafe fn describe_44(mut pointer: *mut i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut pointer_calls_42)).prefix_inc();
-    return ((*pointer) + (20));
+    return Ok(((*pointer) + (20)));
 }
-pub unsafe fn test_45() {
+pub unsafe fn test_45() -> Result<(), Exc> {
     let mut amount: i32 = 3;
-    assert!(((describe_43(amount,)) == (13)));
+    assert!(((describe_43(amount,)?) == (13)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut value_calls_41)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut pointer_calls_42)) == (0)));
-    assert!(((describe_44((&mut amount as *mut i32),)) == (23)));
+    assert!(((describe_44((&mut amount as *mut i32),)?) == (23)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut value_calls_41)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut pointer_calls_42)) == (1)));
+    Ok(())
 }
 pub static mut value_calls_46: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
 pub static mut pointer_calls_47: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn describe_48(mut value: i32) -> i32 {
+pub unsafe fn describe_48(mut value: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut value_calls_46)).prefix_inc();
-    return ((value) + (10));
+    return Ok(((value) + (10)));
 }
-pub unsafe fn describe_49(mut pointer: *mut i32) -> i32 {
+pub unsafe fn describe_49(mut pointer: *mut i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut pointer_calls_47)).prefix_inc();
-    return ((*pointer) + (20));
+    return Ok(((*pointer) + (20)));
 }
-pub unsafe fn test_50() {
+pub unsafe fn test_50() -> Result<(), Exc> {
     let mut amount: i32 = 3;
-    assert!(((describe_48(amount,)) == (13)));
+    assert!(((describe_48(amount,)?) == (13)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut value_calls_46)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut pointer_calls_47)) == (0)));
-    assert!(((describe_49((&mut amount as *mut i32),)) == (23)));
+    assert!(((describe_49((&mut amount as *mut i32),)?) == (23)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut value_calls_46)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut pointer_calls_47)) == (1)));
+    Ok(())
 }
 pub static mut type_parameter_calls_51: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
 pub static mut value_parameter_calls_52: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn describe_53(mut value: i32) -> i32 {
+pub unsafe fn describe_53(mut value: i32) -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut type_parameter_calls_51)).prefix_inc();
-    return ((value) + (10));
+    return Ok(((value) + (10)));
 }
-pub unsafe fn describe_54() -> i32 {
+pub unsafe fn describe_54() -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut value_parameter_calls_52)).prefix_inc();
-    return ((3) + (20));
+    return Ok(((3) + (20)));
 }
-pub unsafe fn test_55() {
-    assert!(((describe_53(3,)) == (13)));
+pub unsafe fn test_55() -> Result<(), Exc> {
+    assert!(((describe_53(3,)?) == (13)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut type_parameter_calls_51)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut value_parameter_calls_52)) == (0)));
-    assert!(((describe_54()) == (23)));
+    assert!(((describe_54()?) == (23)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut type_parameter_calls_51)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut value_parameter_calls_52)) == (1)));
+    Ok(())
 }
 pub static mut version_calls_56: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn version_58() -> i32 {
+pub unsafe fn version_58() -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut version_calls_56)).prefix_inc();
-    return 2;
+    return Ok(2);
 }
 pub static mut revision_57: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 40 });
-pub unsafe fn test_59() {
-    assert!(((version_58()) == (2)));
+pub unsafe fn test_59() -> Result<(), Exc> {
+    assert!(((version_58()?) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut version_calls_56)) == (1)));
-    assert!(((version_58()) == (2)));
+    assert!(((version_58()?) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut version_calls_56)) == (2)));
     assert!(
         ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut revision_57)) as *mut i32)
@@ -622,50 +646,52 @@ pub unsafe fn test_59() {
     );
     (*std::cell::LazyCell::force_mut(&mut *&raw mut revision_57)) = 41;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut revision_57)) == (41)));
+    Ok(())
 }
-pub unsafe fn next_id_60() -> i32 {
-    return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut last_61)).prefix_inc());
+pub unsafe fn next_id_60() -> Result<i32, Exc> {
+    return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut last_61)).prefix_inc()));
 }
-pub unsafe fn next_id_62() -> i32 {
-    return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut last_63)).prefix_inc());
+pub unsafe fn next_id_62() -> Result<i32, Exc> {
+    return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut last_63)).prefix_inc()));
 }
-pub unsafe fn test_64() {
-    assert!(((next_id_60()) == (1)));
-    assert!(((next_id_60()) == (2)));
-    assert!(((next_id_62()) == (1)));
-    assert!(((next_id_60()) == (3)));
-    assert!(((next_id_62()) == (2)));
+pub unsafe fn test_64() -> Result<(), Exc> {
+    assert!(((next_id_60()?) == (1)));
+    assert!(((next_id_60()?) == (2)));
+    assert!(((next_id_62()?) == (1)));
+    assert!(((next_id_60()?) == (3)));
+    assert!(((next_id_62()?) == (2)));
+    Ok(())
 }
 static mut last_61: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 static mut last_63: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_3();
-    test_5();
-    test_7();
-    test_10();
-    test_12();
-    test_15();
-    test_18();
-    test_19();
-    test_22();
-    test_25();
-    test_30();
-    test_33();
-    test_35();
-    test_39();
-    test_45();
-    test_50();
-    test_55();
-    test_59();
-    test_64();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_3()?;
+    test_5()?;
+    test_7()?;
+    test_10()?;
+    test_12()?;
+    test_15()?;
+    test_18()?;
+    test_19()?;
+    test_22()?;
+    test_25()?;
+    test_30()?;
+    test_33()?;
+    test_35()?;
+    test_39()?;
+    test_45()?;
+    test_50()?;
+    test_55()?;
+    test_59()?;
+    test_64()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const level_0);

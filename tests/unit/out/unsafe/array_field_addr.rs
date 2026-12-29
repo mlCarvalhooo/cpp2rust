@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -28,10 +29,10 @@ pub struct Outer {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut o: Outer = Outer {
         inner: Inner {
             a: [0_i32; 2],
@@ -48,7 +49,7 @@ unsafe fn main_0() -> i32 {
     let mut s: *mut S = (c_malloc((::std::mem::size_of::<S>())) as *mut S);
     assert!((!((s).is_null())));
     (*s).before = 1;
-    {
+    _ = {
         let mut __tmp_0 = { ((*s).mask.as_mut_ptr() as *mut ::libc::c_void) };
         let byte_0 = (__tmp_0) as *mut u8;
         for offset in 0..(::std::mem::size_of::<[u8; 4]>()) {
@@ -59,7 +60,7 @@ unsafe fn main_0() -> i32 {
     (*s).after = 2;
     (*((&mut (*s).mask as *mut [u8; 4]) as *mut u8)) = 7_u8;
     let mut out: [u8; 4] = [0_u8; 4];
-    {
+    _ = {
         let mut __tmp_1 = { (out.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_2 = { ((&mut (*s).mask as *mut [u8; 4]) as *const ::libc::c_void) };
         if (::std::mem::size_of::<[u8; 4]>()) != 0 {
@@ -74,6 +75,6 @@ unsafe fn main_0() -> i32 {
     assert!((((out[(0) as usize] as i32) == (7)) && ((out[(3) as usize] as i32) == (5))));
     assert!(((((*s).before) == (1)) && (((*s).after) == (2))));
     c_free((s as *mut ::libc::c_void));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

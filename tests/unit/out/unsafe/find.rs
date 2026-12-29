@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,13 +17,16 @@ pub struct P {
     pub x: i32,
 }
 impl P {
-    pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<P>>) -> bool {
+    pub unsafe fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<P>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const P);
         let o = (o.as_ptr() as *const P);
-        return (((*this).x) == ((*o).x));
+        return Ok((((*this).x) == ((*o).x)));
     }
 }
-pub unsafe fn find_and_fill_scalars_0() {
+pub unsafe fn find_and_fill_scalars_0() -> Result<(), Exc> {
     let mut x: i32 = 6;
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
@@ -124,14 +128,15 @@ pub unsafe fn find_and_fill_scalars_0() {
             ))
         )
     };
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct((v), ()));
     CxxVector::push_back((&mut v).bind_lvalue(), (1));
     CxxVector::push_back((&mut v).bind_lvalue(), (2));
@@ -444,18 +449,18 @@ unsafe fn main_0() -> i32 {
             ))
         )
     };
-    find_and_fill_scalars_0();
-    return 0;
+    find_and_fill_scalars_0()?;
+    return Ok(0);
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for P {
     type EqualResult = bool;
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *mut Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for P {

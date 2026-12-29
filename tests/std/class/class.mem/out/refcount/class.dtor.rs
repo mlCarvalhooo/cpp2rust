@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,7 +29,7 @@ impl p5_cv_semantics_not_applied_under_destruction_Recorder {
     pub fn constructor_1(this: Ptr<Self>, mut value: i32) {
         field!(this, value).write(value);
     }
-    pub fn record(this: LvalueRef<Self>) {
+    pub fn record(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = this.as_pointer();
         {
             field!(this, value).with_mut(|__v| *__v = *__v + 10)
@@ -35,6 +37,7 @@ impl p5_cv_semantics_not_applied_under_destruction_Recorder {
         (*log_0.with(Value::clone).borrow_mut())
             [((*next_1.with(Value::clone).borrow_mut()).postfix_inc()) as usize] =
             this.with(|__s| __s.value);
+        Ok(())
     }
 }
 impl Destructible for p5_cv_semantics_not_applied_under_destruction_Recorder {
@@ -44,10 +47,11 @@ impl Destructible for p5_cv_semantics_not_applied_under_destruction_Recorder {
             p5_cv_semantics_not_applied_under_destruction_Recorder::record(LvalueRef::bind(
                 this.clone(),
             ))
+            .unwrap()
         });
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     {
         object!(
             c,
@@ -86,6 +90,7 @@ pub fn test_2() {
                 log_0.with(|rc| rc.borrow()[__idx0])
             }) == 11))
     );
+    Ok(())
 }
 thread_local!(
     pub static order_3: Value<Box<[i32]>> =
@@ -117,8 +122,11 @@ impl Destructible for p13_array_elements_in_reverse_order_Tracked {
             this.with(|__s| __s.id);
     }
 }
-pub fn id_of_5(elems: Ptr<p13_array_elements_in_reverse_order_Tracked>, mut i: i32) -> i32 {
-    return elem!(elems, i).with(|__s| __s.id);
+pub fn id_of_5(
+    elems: Ptr<p13_array_elements_in_reverse_order_Tracked>,
+    mut i: i32,
+) -> Result<i32, Exc> {
+    return Ok(elem!(elems, i).with(|__s| __s.id));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -146,11 +154,12 @@ impl p13_array_elements_in_reverse_order_Holder {
         };
     }
 }
-pub fn reset_6() {
+pub fn reset_6() -> Result<(), Exc> {
     next_4.with(|rc| *rc.borrow_mut() = 0);
+    Ok(())
 }
-pub fn local_array_7() {
-    ({ reset_6() });
+pub fn local_array_7() -> Result<(), Exc> {
+    ({ reset_6()? });
     {
         let elems: Value<Box<[p13_array_elements_in_reverse_order_Tracked]>> = Rc::new(
             RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect()),
@@ -187,9 +196,10 @@ pub fn local_array_7() {
                 order_3.with(|rc| rc.borrow()[__idx0])
             }) == 1))
     );
+    Ok(())
 }
-pub fn nested_local_array_8() {
-    ({ reset_6() });
+pub fn nested_local_array_8() -> Result<(), Exc> {
+    ({ reset_6()? });
     {
         let elems: Value<Box<[Box<[p13_array_elements_in_reverse_order_Tracked]>]>> =
             Rc::new(RefCell::new(
@@ -241,9 +251,10 @@ pub fn nested_local_array_8() {
                 order_3.with(|rc| rc.borrow()[__idx0])
             }) == 1))
     );
+    Ok(())
 }
-pub fn member_array_9() {
-    ({ reset_6() });
+pub fn member_array_9() -> Result<(), Exc> {
+    ({ reset_6()? });
     {
         object!(
             holder,
@@ -262,14 +273,15 @@ pub fn member_array_9() {
                 order_3.with(|rc| rc.borrow()[__idx0])
             }) == 1))
     );
+    Ok(())
 }
-pub fn array_temporary_10() {
-    ({ reset_6() });
+pub fn array_temporary_10() -> Result<(), Exc> {
+    ({ reset_6()? });
     {
         temporary!(__tmp_0: Value<Box<[ p13_array_elements_in_reverse_order_Tracked ]> > = Rc::new(RefCell::new((0..2).map(|_| ZeroInitialization::zero_init()).collect())));
         assert!(
             ((({
-                temporary!(__tmp_0, {
+                _ = temporary!(__tmp_0, {
                     p13_array_elements_in_reverse_order_Tracked::constructor_1(
                         __tmp_0.as_pointer().decay().offset(0),
                         1,
@@ -279,7 +291,7 @@ pub fn array_temporary_10() {
                         2,
                     );
                 });
-                id_of_5(__tmp_0.decay(), 1)
+                id_of_5(__tmp_0.decay(), 1)?
             }) == 2)
                 && (next_4.with(|rc| *rc.borrow()) == 0))
         )
@@ -295,12 +307,14 @@ pub fn array_temporary_10() {
                 order_3.with(|rc| rc.borrow()[__idx0])
             }) == 1))
     );
+    Ok(())
 }
-pub fn test_11() {
-    ({ local_array_7() });
-    ({ nested_local_array_8() });
-    ({ member_array_9() });
-    ({ array_temporary_10() });
+pub fn test_11() -> Result<(), Exc> {
+    ({ local_array_7()? });
+    ({ nested_local_array_8()? });
+    ({ member_array_9()? });
+    ({ array_temporary_10()? });
+    Ok(())
 }
 thread_local!(
     pub static order_12: Value<Box<[i32]>> =
@@ -392,21 +406,22 @@ thread_local!(
         __static
     };
 );
-pub fn test_16() {
+pub fn test_16() -> Result<(), Exc> {
     assert!(
         (({ (*elems_15.with(Value::clone).borrow())[(2) as usize].id } == 3)
             && (next_13.with(|rc| *rc.borrow()) == 0))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_2() });
-    ({ test_11() });
-    ({ test_16() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_2()? });
+    ({ test_11()? });
+    ({ test_16()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = log_0.with(|_| ());

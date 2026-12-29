@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -23,20 +25,21 @@ impl p13_3_member_reads_earlier_member_Pair {
         field!(this, second).write((this.with(|__s| __s.first) + 1));
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(
         pair,
         p13_3_member_reads_earlier_member_Pair::constructor_1(5)
     );
     assert!(({ (*pair.borrow()).first } == 5));
     assert!(({ (*pair.borrow()).second } == 6));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut buf: Ptr<i32> =
         libcc2rs::c_malloc(((3_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize))))
             .reinterpret_cast::<i32>();
@@ -82,6 +84,6 @@ fn main_0() -> i32 {
     assert!((({ (null_ptr).clone() } == { (s2.as_pointer()) }) && ((sp).is_null())));
     libcc2rs::c_free(((other).to_any()));
     libcc2rs::c_free(((buf).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

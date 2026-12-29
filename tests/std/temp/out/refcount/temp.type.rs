@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -46,7 +48,7 @@ thread_local!(
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(1)]
 pub struct p2_6_pointer_to_member_argument_CountsPerMember_nullptr_ {}
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     (*count_0.with(Value::clone).borrow_mut()).prefix_inc();
     assert!((count_0.with(|rc| *rc.borrow()) == 1));
     assert!((count_1.with(|rc| *rc.borrow()) == 0));
@@ -59,14 +61,15 @@ pub fn test_3() {
     assert!((count_0.with(|rc| *rc.borrow()) == 1));
     assert!((count_1.with(|rc| *rc.borrow()) == 2));
     assert!((count_2.with(|rc| *rc.borrow()) == 3));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_3()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = count_0.with(|_| ());

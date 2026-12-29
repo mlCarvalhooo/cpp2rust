@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -24,9 +25,9 @@ pub struct Box_int_ {
     pub val: i32,
 }
 impl Box_int_ {
-    pub unsafe fn twice(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn twice(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut Box_int_);
-        return (((*this).val) + ((*this).val));
+        return Ok((((*this).val) + ((*this).val)));
     }
 }
 #[repr(C)]
@@ -38,9 +39,9 @@ pub struct Box_Point_ {
     pub val: Point,
 }
 impl Box_Point_ {
-    pub unsafe fn get(this: LvalueRef<Self>) -> Point {
+    pub unsafe fn get(this: LvalueRef<Self>) -> Result<Point, Exc> {
         let this = (this.as_ptr() as *mut Box_Point_);
-        return (*this).val;
+        return Ok((*this).val);
     }
 }
 #[repr(C)]
@@ -52,9 +53,9 @@ pub struct Deduced_int_ {
     pub val: i32,
 }
 impl Deduced_int_ {
-    pub unsafe fn twice(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn twice(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut Deduced_int_);
-        return (((*this).val) + ((*this).val));
+        return Ok((((*this).val) + ((*this).val)));
     }
 }
 #[repr(C)]
@@ -66,30 +67,30 @@ pub struct Deduced_Point_ {
     pub val: Point,
 }
 impl Deduced_Point_ {
-    pub unsafe fn get(this: LvalueRef<Self>) -> Point {
+    pub unsafe fn get(this: LvalueRef<Self>) -> Result<Point, Exc> {
         let this = (this.as_ptr() as *mut Deduced_Point_);
-        return (*this).val;
+        return Ok((*this).val);
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut i: Box_int_ = Box_int_ { val: 3 };
-    assert!(((Box_int_::twice(LvalueRef::bind(&raw mut i),)) == (6)));
+    assert!(((Box_int_::twice(LvalueRef::bind(&raw mut i),)?) == (6)));
     let mut p: Box_Point_ = Box_Point_ {
         val: Point { x: 4 },
     };
-    assert!(((Box_Point_::get(LvalueRef::bind(&raw mut p),).x) == (4)));
+    assert!(((Box_Point_::get(LvalueRef::bind(&raw mut p),)?.x) == (4)));
     let mut d: Deduced_int_ = Deduced_int_ { val: 5 };
-    assert!(((Deduced_int_::twice(LvalueRef::bind(&raw mut d),)) == (10)));
+    assert!(((Deduced_int_::twice(LvalueRef::bind(&raw mut d),)?) == (10)));
     let mut dp: Deduced_Point_ = Deduced_Point_ {
         val: Point { x: 6 },
     };
-    assert!(((Deduced_Point_::get(LvalueRef::bind(&raw mut dp),).x) == (6)));
-    return 0;
+    assert!(((Deduced_Point_::get(LvalueRef::bind(&raw mut dp),)?.x) == (6)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

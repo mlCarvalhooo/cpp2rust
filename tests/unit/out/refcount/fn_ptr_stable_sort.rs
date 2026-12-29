@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,21 +19,21 @@ pub struct Item {
     #[offset(4)]
     pub value: i32,
 }
-pub fn Compare_0(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
+pub fn Compare_0(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.key) } < { b.with(|__s| __s.key) });
+    return Ok(({ a.with(|__s| __s.key) } < { b.with(|__s| __s.key) }));
 }
-pub fn CompareDesc_1(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
+pub fn CompareDesc_1(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.key) } > { b.with(|__s| __s.key) });
+    return Ok(({ a.with(|__s| __s.key) } > { b.with(|__s| __s.key) }));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut v, (CxxVector<Item>), |v| CxxVector::construct((v), ()));
     CxxVector::push_back((&mut v), (Item { key: 3, value: 30 }));
     CxxVector::push_back((&mut v), (Item { key: 1, value: 10 }));
@@ -40,11 +42,11 @@ fn main_0() -> i32 {
         ((Rc::new(RefCell::new((v).begin()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new((v).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(FnPtr::<
-            fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> bool,
+            fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> Result<bool, Exc>,
         >::new(Compare_0))))
         .as_pointer())
         .bind_parameter_object(),
-    );
+    )?;
     assert!(((v).element((0_usize)).with(|__s| __s.key) == 1));
     assert!(((v).element((1_usize)).with(|__s| __s.key) == 2));
     assert!(((v).element((2_usize)).with(|__s| __s.key) == 3));
@@ -52,13 +54,13 @@ fn main_0() -> i32 {
         ((Rc::new(RefCell::new((v).begin()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new((v).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(
-            (FnPtr::<fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> bool>::new(
+            (FnPtr::<fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> Result<bool, Exc>>::new(
                 CompareDesc_1,
             )),
         )))
         .as_pointer())
         .bind_parameter_object(),
-    );
+    )?;
     assert!(((v).element((0_usize)).with(|__s| __s.key) == 3));
     assert!(((v).element((1_usize)).with(|__s| __s.key) == 2));
     assert!(((v).element((2_usize)).with(|__s| __s.key) == 1));
@@ -67,10 +69,10 @@ fn main_0() -> i32 {
             (Compare_0)(
                 LvalueRef::bind((v).element((2_usize))),
                 LvalueRef::bind((v).element((0_usize))),
-            )
+            )?
         })
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for Item {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

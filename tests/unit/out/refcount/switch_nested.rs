@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn nested_0(mut a: i32, mut b: i32) -> i32 {
+pub fn nested_0(mut a: i32, mut b: i32) -> Result<i32, Exc> {
     let mut r: i32 = 0;
     'switch: {
         match { a } {
@@ -40,17 +42,17 @@ pub fn nested_0(mut a: i32, mut b: i32) -> i32 {
             }
         }
     };
-    return r;
+    return Ok(r);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ nested_0(1, 10,) }) == 12));
-    assert!((({ nested_0(1, 99,) }) == 14));
-    assert!((({ nested_0(2, 0,) }) == 2));
-    assert!((({ nested_0(3, 3,) }) == -1_i32));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ nested_0(1, 10,)? }) == 12));
+    assert!((({ nested_0(1, 99,)? }) == 14));
+    assert!((({ nested_0(2, 0,)? }) == 2));
+    assert!((({ nested_0(3, 3,)? }) == -1_i32));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

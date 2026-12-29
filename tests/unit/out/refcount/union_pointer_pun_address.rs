@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -24,15 +26,15 @@ pub struct node_b {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<node_a> = Rc::new(RefCell::new(node_a { n: 123 }));
     let ptr: Value<anon_0> = <Value<anon_0>>::default();
     anon_0::to_a(ptr.as_pointer()).write((a.as_pointer()));
     let mut out: Ptr<node_b> = (anon_0::to_b(ptr.as_pointer()).read());
     assert!(({ (out).to_any() } == { (a.as_pointer()).to_any() }));
-    return 0;
+    return Ok(0);
 }
 #[derive(VaArg, FnPtrArg, Trivial, ByteRepr, Clone, ZeroInitialization)]
 #[byte_size(8)]

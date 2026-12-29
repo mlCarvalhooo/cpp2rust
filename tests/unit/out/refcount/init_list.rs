@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,8 +8,9 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn f_0(list: ParameterObject<CxxInitializerList<i32>>) {
+pub fn f_0(list: ParameterObject<CxxInitializerList<i32>>) -> Result<(), Exc> {
     let list = list.as_pointer();
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -31,19 +34,22 @@ pub struct Holder {
     pub p: Pair,
 }
 impl Holder {
-    pub fn operator_assign_1(this: LvalueRef<Self>, o: RvalueRef<Pair>) -> LvalueRef<Holder> {
+    pub fn operator_assign_1(
+        this: LvalueRef<Self>,
+        o: RvalueRef<Pair>,
+    ) -> Result<LvalueRef<Holder>, Exc> {
         let this = this.as_pointer();
         let o = o.as_pointer();
         field!(this, p).write(o.read());
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, p).write(Pair { a: 0, b: 0 });
     }
 }
-pub fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
+pub fn sum_1(p: LvalueRef<Const<Pair>>) -> Result<i32, Exc> {
     let p = p.const_cast();
-    return ({ p.with(|__s| __s.a) } + { p.with(|__s| __s.b) });
+    return Ok(({ p.with(|__s| __s.a) } + { p.with(|__s| __s.b) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -66,9 +72,9 @@ impl Default for Seven {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut i1: i32 = 3;
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
@@ -87,14 +93,14 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..4).map(|_| ZeroInitialization::zero_init()).collect())));
         temporary!(__tmp_0: Value<CxxInitializerList<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_0 = Rc::new(RefCell::new(CxxInitializerList::new(
                     (temporary!(__tmp_1 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4,]))))
                         .decay()),
                     4
                 )))
             );
-            f_0(ParameterObject::bind(__tmp_0.as_pointer()))
+            f_0(ParameterObject::bind(__tmp_0.as_pointer()))?
         })
     };
     let p: Value<Pair> = Rc::new(RefCell::new(Pair { a: 1, b: 2 }));
@@ -102,9 +108,9 @@ fn main_0() -> i32 {
     Holder::operator_assign_1(
         LvalueRef::bind(h.as_pointer()),
         RvalueRef::bind(p.as_pointer()),
-    );
+    )?;
     assert!((({ (*h.borrow()).p.a } == 1) && ({ (*h.borrow()).p.b } == 2)));
-    assert!((({ sum_1(LvalueRef::bind(p.as_pointer()),) }) == 3));
+    assert!((({ sum_1(LvalueRef::bind(p.as_pointer()),)? }) == 3));
     let mut sevens: [Seven; 4] = [Seven { v: 7 }; 4];
     {
         let mut i: i32 = 0;
@@ -115,6 +121,6 @@ fn main_0() -> i32 {
             i.postfix_inc();
         }
     }
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

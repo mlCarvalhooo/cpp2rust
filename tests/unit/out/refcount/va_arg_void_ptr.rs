@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -18,7 +20,11 @@ pub struct registry {
 pub type field = u32;
 pub const field_FIELD_SLOT: field = 0;
 pub const field_FIELD_LEVEL: field = 1;
-pub fn registry_update_0(mut r: Ptr<registry>, field: field, __args: Box<[VaArg]>) -> i32 {
+pub fn registry_update_0(
+    mut r: Ptr<registry>,
+    field: field,
+    __args: Box<[VaArg]>,
+) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let field: Value<field> = Rc::new(RefCell::new(field));
     let mut result: i32 = 0;
@@ -40,13 +46,13 @@ pub fn registry_update_0(mut r: Ptr<registry>, field: field, __args: Box<[VaArg]
             }
         }
     };
-    return result;
+    return Ok(result);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let r: Value<registry> = Rc::new(RefCell::new(registry {
         slot: AnyPtr::default(),
         level: 0_i64,
@@ -58,7 +64,7 @@ fn main_0() -> i32 {
                 (r.as_pointer()),
                 field_FIELD_SLOT,
                 Box::new([(payload.as_pointer()).into()]),
-            )
+            )?
         }) == 0)
     );
     assert!(
@@ -67,7 +73,7 @@ fn main_0() -> i32 {
                 (r.as_pointer()),
                 field_FIELD_LEVEL,
                 Box::new([(5_i64).into()]),
-            )
+            )?
         }) == 0)
     );
     assert!(({ { (*r.borrow()).slot.clone() } } == { (payload.as_pointer()).to_any() }));
@@ -78,6 +84,6 @@ fn main_0() -> i32 {
             == 7)
     );
     assert!(({ (*r.borrow()).level } == 5_i64));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

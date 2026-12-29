@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -60,22 +61,23 @@ impl Default for p2_reference_does_not_instantiate_Holder {
         }
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut holder: p2_reference_does_not_instantiate_Holder =
         <p2_reference_does_not_instantiate_Holder>::default();
     assert!(((holder.member.value) == (1)));
     holder.member.value = 3;
     assert!(((holder.member.value) == (3)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    return Ok(0);
 }
 #[derive(Clone, Copy, Default, VaArg, CppRecord, Destructible, TriviallyDestructible)]
 pub struct p2_reference_does_not_instantiate_Wrapper_int_;

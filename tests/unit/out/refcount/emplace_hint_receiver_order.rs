@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -10,31 +12,31 @@ pub fn receiver_0(
     mut m: Ptr<Map<i32, (Value<i32>, Value<CxxVector<i32>>)>>,
     mut v: Ptr<CxxVector<i32>>,
     mut calls: Ptr<i32>,
-) -> Ptr<Map<i32, (Value<i32>, Value<CxxVector<i32>>)>> {
+) -> Result<Ptr<Map<i32, (Value<i32>, Value<CxxVector<i32>>)>>, Exc> {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
     ({ (*v.upgrade().deref()).element((2_usize)) }).write(9);
-    return m;
+    return Ok(m);
 }
 pub fn hint_1(
     __return: Ptr<BidirectionalIterator<(Value<i32>, Value<CxxVector<i32>>)>>,
     mut m: Ptr<Map<i32, (Value<i32>, Value<CxxVector<i32>>)>>,
     mut v: Ptr<CxxVector<i32>>,
     mut calls: Ptr<i32>,
-) {
+) -> Result<(), Exc> {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
     ({ (*v.upgrade().deref()).element((2_usize)) }).write(7);
     __return.write(Map::end(((m).clone())));
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     {
         let mut select_receiver: i32 = 1;
         'loop_: while (select_receiver >= 0) {
@@ -69,7 +71,7 @@ fn main_0() -> i32 {
                                             (m.as_pointer()),
                                             (v.as_pointer()),
                                             (a.as_pointer()),
-                                        )
+                                        )?
                                     })
                                 };
                                 let _ = (temporary!(
@@ -84,7 +86,7 @@ fn main_0() -> i32 {
                                                     (m.as_pointer()),
                                                     (v.as_pointer()),
                                                     (b.as_pointer()),
-                                                )
+                                                )?
                                             })
                                         ))
                                         .bind_lvalue_const(),)
@@ -135,7 +137,7 @@ fn main_0() -> i32 {
                                                     (m.as_pointer()),
                                                     (v.as_pointer()),
                                                     (b.as_pointer()),
-                                                )
+                                                )?
                                             })
                                         ))
                                         .bind_lvalue_const(),)
@@ -173,7 +175,7 @@ fn main_0() -> i32 {
                         .1
                         .as_pointer()
                 });
-                printf!(
+                _ = printf!(
                     b"receiver=%d hint=%d source=%d inserted=%d\n",
                     (*a.borrow()),
                     (*b.borrow()),
@@ -184,7 +186,7 @@ fn main_0() -> i32 {
             select_receiver.prefix_dec();
         }
     }
-    0
+    Ok(0)
 }
 pub struct OrphanRuleMarker;
 impl
@@ -203,7 +205,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<(Value<i32>, Value<CxxVector<i32>>)>();
             (__p.clone()).write((
                 Rc::new(RefCell::new((args_2.read()))),

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let value: Value<i32> = Rc::new(RefCell::new(5));
     let ptr: Value<Ptr<i32>> = Rc::new(RefCell::new((value.as_pointer())));
     let mut ptr_ptr: Ptr<Ptr<i32>> = (ptr.as_pointer());
@@ -15,6 +17,7 @@ pub fn test_0() {
     assert!(({ ({ (converted.read()) } == { (*ptr.borrow()).clone() }) }));
     (*value.borrow_mut()) = 7;
     assert!((((converted.read()).read()) == 7));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -36,10 +39,11 @@ pub struct p10_null_converts_to_null_HasChar {
     #[offset(0)]
     pub character: i8,
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::null();
     let mut converted: DataMemberPointer = pm;
     assert!(((converted).is_null()));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -61,7 +65,7 @@ pub struct p10_2_data_member_round_trip_HasChar {
     #[offset(0)]
     pub character: i8,
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let mut converted: DataMemberPointer = DataMemberPointer::from_offset(offset_of_field!(
         p10_2_data_member_round_trip_HasTwoInts,
         second
@@ -80,15 +84,16 @@ pub fn test_2() {
             second: 4,
         }));
     assert!((((obj.as_pointer()).member::<i32>(back).read()) == 4));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

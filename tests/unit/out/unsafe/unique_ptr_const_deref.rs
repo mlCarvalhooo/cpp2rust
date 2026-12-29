@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -24,32 +25,33 @@ impl Holder {
         (&raw mut (*this).val).write(None);
     }
 }
-pub unsafe fn read_val_0(mut h: *const Holder) -> i32 {
-    return (*((*h).val)
+pub unsafe fn read_val_0(mut h: *const Holder) -> Result<i32, Exc> {
+    return Ok((*((*h).val)
         .as_deref()
-        .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32));
+        .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)));
 }
-pub unsafe fn write_val_1(mut h: *const Holder, mut v: i32) {
+pub unsafe fn write_val_1(mut h: *const Holder, mut v: i32) -> Result<(), Exc> {
     (*((*h).val)
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)) = v;
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(h, Holder::constructor_1());
-    {
+    _ = {
         temporary!(__tmp_0: Option<Box<i32>> = ZeroInitialization::zero_init());
         {
             h.val = (*(temporary!(__tmp_0 = Some(new_object::<i32, _, _>(10))))).take();
         }
     };
-    write_val_1((&mut h as *mut Holder).cast_const(), 42);
-    assert!(((read_val_0((&mut h as *mut Holder).cast_const(),)) == (42)));
-    return 0;
+    write_val_1((&mut h as *mut Holder).cast_const(), 42)?;
+    assert!(((read_val_0((&mut h as *mut Holder).cast_const(),)?) == (42)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

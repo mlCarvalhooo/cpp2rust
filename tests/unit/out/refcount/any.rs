@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -25,9 +27,9 @@ impl Point {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<Option<Rc<dyn std::any::Any>>> =
         Rc::new(RefCell::new(Some(new_object::<Point, _, _>({
             let __v: Value<Point> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
@@ -148,6 +150,6 @@ fn main_0() -> i32 {
         })
         .is_null())
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

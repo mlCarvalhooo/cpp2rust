@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -71,9 +73,9 @@ impl Boxed_int_ {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1());
     assert!(({ (*s.borrow()).a } == 1));
     assert!((({ (*s.borrow()).b } as i32) == 2));
@@ -84,6 +86,6 @@ fn main_0() -> i32 {
     object!(boxed, Boxed_int_::constructor_1(5, 9));
     assert!(({ (*boxed.borrow()).v } == 5));
     assert!(({ (*boxed.borrow()).tag } == 9));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

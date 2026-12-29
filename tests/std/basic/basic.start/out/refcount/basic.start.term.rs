@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,17 +21,18 @@ pub struct Tracker {
 impl Tracker {
     pub fn constructor_1(this: Ptr<Self>, mut tag: i32) {
         field!(this, tag).write(tag);
-        printf!(b"construct %d\n", tag);
+        _ = printf!(b"construct %d\n", tag);
     }
-    pub fn touch(this: LvalueRef<Const<Self>>) {
+    pub fn touch(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = this.const_cast();
-        printf!(b"touch %d\n", this.with(|__s| __s.tag));
+        _ = printf!(b"touch %d\n", this.with(|__s| __s.tag));
+        Ok(())
     }
 }
 impl Destructible for Tracker {
     fn destroy(this: LvalueRef<Self>) {
         let this = this.as_pointer();
-        printf!(b"destroy %d\n", this.with(|__s| __s.tag));
+        _ = printf!(b"destroy %d\n", this.with(|__s| __s.tag));
     }
 }
 #[derive(TypeTraits)]
@@ -67,15 +70,17 @@ thread_local!(
         __static
     };
 );
-pub fn never_called_1() {
+pub fn never_called_1() -> Result<(), Exc> {
     ({
         Tracker::touch(LvalueRef::bind(
             never_constructed_2.with(|v| v.as_pointer()),
-        ))
+        ))?
     });
+    Ok(())
 }
-pub fn test_3() {
-    ({ Tracker::touch(LvalueRef::bind(global_0.with(|v| v.as_pointer()))) });
+pub fn test_3() -> Result<(), Exc> {
+    ({ Tracker::touch(LvalueRef::bind(global_0.with(|v| v.as_pointer())))? });
+    Ok(())
 }
 thread_local!(
     static never_constructed_2: Value<Tracker> = {
@@ -92,8 +97,8 @@ thread_local!(
         __static
     };
 );
-pub fn local_static_during_global_init_4() -> LvalueRef<Const<Tracker>> {
-    return LvalueRef::bind(during_init_5.with(|v| v.as_pointer()));
+pub fn local_static_during_global_init_4() -> Result<LvalueRef<Const<Tracker>>, Exc> {
+    return Ok(LvalueRef::bind(during_init_5.with(|v| v.as_pointer())));
 }
 thread_local!(
     pub static before_6: Value<Tracker> = {
@@ -116,7 +121,7 @@ thread_local!(
             let __v: Value<Tracker> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             Tracker::constructor_1(
                 __v.as_pointer(),
-                (({ local_static_during_global_init_4() })
+                (({ local_static_during_global_init_4().unwrap() })
                     .const_cast()
                     .with(|__s| __s.tag)
                     + 1),
@@ -174,8 +179,8 @@ thread_local!(
     };
 );
 thread_local!(
-    pub static capturing_11: Value<FnPtr<fn() -> i32>> = {
-        let __static: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    pub static capturing_11: Value<FnPtr<fn() -> Result<i32, Exc>>> = {
+        let __static: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
             {
                 let captured: Value<Tracker> = Rc::new(RefCell::new({
                     let __v: Value<Tracker> =
@@ -184,8 +189,8 @@ thread_local!(
                     Rc::try_unwrap(__v).ok().unwrap().into_inner()
                 }));
             },
-            || -> i32 {
-                return { (*captured.borrow()).tag };
+            || -> Result<i32, Exc> {
+                return Ok({ (*captured.borrow()).tag });
             }
         )));
         libcc2rs::register_static_destructor(|| {
@@ -196,23 +201,25 @@ thread_local!(
         __static
     };
 );
-pub fn run_local_static_12() {
-    ({ Tracker::touch(LvalueRef::bind(during_main_13.with(|v| v.as_pointer()))) });
+pub fn run_local_static_12() -> Result<(), Exc> {
+    ({ Tracker::touch(LvalueRef::bind(during_main_13.with(|v| v.as_pointer())))? });
+    Ok(())
 }
-pub fn test_14() {
-    ({ run_local_static_12() });
-    ({ run_local_static_12() });
+pub fn test_14() -> Result<(), Exc> {
+    ({ run_local_static_12()? });
+    ({ run_local_static_12()? });
     ({
         Tracker::touch(LvalueRef::bind(
-            ({ local_static_during_global_init_4() }).const_cast(),
-        ))
+            ({ local_static_during_global_init_4()? }).const_cast(),
+        ))?
     });
-    printf!(b"trivial %d\n", { trivial_9.with(|rc| *rc.borrow()).value });
-    ({ Tracker::touch(LvalueRef::bind(member_10.with(|v| v.as_pointer()))) });
-    printf!(
+    _ = printf!(b"trivial %d\n", { trivial_9.with(|rc| *rc.borrow()).value });
+    ({ Tracker::touch(LvalueRef::bind(member_10.with(|v| v.as_pointer())))? });
+    _ = printf!(
         b"captured %d\n",
-        ({ (*capturing_11.with(Value::clone).borrow()).call() })
+        ({ (*capturing_11.with(Value::clone).borrow()).call()? })
     );
+    Ok(())
 }
 thread_local!(
     static during_init_5: Value<Tracker> = {
@@ -246,13 +253,13 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_3() });
-    ({ test_14() });
-    printf!(b"return from main\n");
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_3()? });
+    ({ test_14()? });
+    _ = printf!(b"return from main\n");
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = global_0.with(|_| ());

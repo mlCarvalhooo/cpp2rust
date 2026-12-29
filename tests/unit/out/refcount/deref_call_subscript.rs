@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -21,15 +23,15 @@ thread_local!(
         __static
     };
 );
-pub fn get_1() -> LvalueRef<CxxVector<u8>> {
-    return LvalueRef::bind(g_0.with(|v| v.as_pointer()));
+pub fn get_1() -> Result<LvalueRef<CxxVector<u8>>, Exc> {
+    return Ok(LvalueRef::bind(g_0.with(|v| v.as_pointer())));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ (*({ get_1() }).as_pointer().upgrade().deref()).element((1_usize)) }).write(4_u8);
+fn main_0() -> Result<i32, Exc> {
+    ({ (*({ get_1()? }).as_pointer().upgrade().deref()).element((1_usize)) }).write(4_u8);
     let v: Value<Option<Value<CxxVector<u8>>>> = Rc::new(RefCell::new(
         ({
             let __p = Ptr::alloc(<CxxVector<u8>>::zero_init());
@@ -41,7 +43,7 @@ fn main_0() -> i32 {
     let _dtor_v = DestroyGuard::new(&v);
     ({ (*({ (*v.borrow()).as_pointer() }).upgrade().deref()).element((2_usize)) }).write(5_u8);
     assert!(
-        (((({ (*({ get_1() }).as_pointer().upgrade().deref()).element((1_usize)) }).read())
+        (((({ (*({ get_1()? }).as_pointer().upgrade().deref()).element((1_usize)) }).read())
             as i32)
             == 4)
     );
@@ -50,7 +52,7 @@ fn main_0() -> i32 {
             as i32)
             == 5)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = g_0.with(|_| ());

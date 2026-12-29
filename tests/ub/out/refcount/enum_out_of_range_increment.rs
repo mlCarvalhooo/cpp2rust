@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -12,15 +14,15 @@ pub const color_GREEN: color = 1;
 pub const color_BLUE: color = 2;
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut c: color = color_BLUE;
     c.postfix_inc();
-    return if ((c as u32) == ((color_RED as i32) as u32)) {
+    return Ok(if ((c as u32) == ((color_RED as i32) as u32)) {
         0
     } else {
         1
-    };
+    });
 }
 pub fn __cpp2rust_init_globals() {}

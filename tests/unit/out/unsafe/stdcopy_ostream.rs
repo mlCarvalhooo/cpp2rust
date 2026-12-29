@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut str: Vec<libc::c_char> = std::slice::from_raw_parts(
         (c"Hello, world!\n".as_ptr()),
         (0..)
@@ -33,7 +34,7 @@ unsafe fn main_0() -> i32 {
             .unwrap()
         };
         let _dtor_ofs = DestroyGuard::new(&raw mut ofs);
-        {
+        _ = {
             temporary!(__tmp_1: RandomAccessIterator<libc::c_char> = ZeroInitialization::zero_init());
             temporary!(__tmp_3: RandomAccessIterator<libc::c_char> = ZeroInitialization::zero_init());
             match (
@@ -59,12 +60,12 @@ unsafe fn main_0() -> i32 {
                         __bytes.push(__c as u8);
                         PrefixIncrement::prefix_increment(__it.bind_lvalue());
                     }
-                    __out.write_all(&__bytes);
+                    _ = __out.write_all(&__bytes);
                     (__tmp_4)
                 }
             }
         };
-        write!(ofs, "{:}", 42,);
+        _ = write!(ofs, "{:}", 42,);
     }
     let mut f: *mut ::libc::FILE = libc::fopen((file.as_ptr()), (c"rb".as_ptr()));
     let mut buf: [libc::c_char; 32] = [(0 as libc::c_char); 32];
@@ -74,13 +75,13 @@ unsafe fn main_0() -> i32 {
         (::std::mem::size_of::<[libc::c_char; 32]>()),
         (f),
     );
-    libc::fclose((f));
+    _ = libc::fclose((f));
     assert!(((n) == (16_usize)));
     assert!(
         (((buf[(14) as usize] as i32) == (('4' as libc::c_char) as i32))
             && ((buf[(15) as usize] as i32) == (('2' as libc::c_char) as i32)))
     );
-    libc::unlink((file.as_ptr()));
-    return 0;
+    _ = libc::unlink((file.as_ptr()));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -28,7 +29,7 @@ impl Outer {
         Constructor::construct((&raw mut (*this).values), ());
     }
 }
-pub unsafe fn make_0(__return: *mut Outer) {
+pub unsafe fn make_0(__return: *mut Outer) -> Result<(), Exc> {
     {
         Constructor::construct(
             (&raw mut (*__return).values),
@@ -38,7 +39,7 @@ pub unsafe fn make_0(__return: *mut Outer) {
             ),
         );
     };
-    return;
+    return Ok(());
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -57,18 +58,18 @@ impl H {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(h, (H), |h| {
         temporary!(__tmp_0: Outer = ZeroInitialization::zero_init());
         H::constructor_1(
             h,
-            LvalueRef::bind(&(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)))).values),
+            LvalueRef::bind(&(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)?))).values),
         )
     });
     libc::printf(c"%d\n".as_ptr() as *const libc::c_char, (h.last));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

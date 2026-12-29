@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let fds: Value<Box<[i32]>> =
         Rc::new(RefCell::new((0..2).map(|_| 0_i32).collect::<Box<[i32]>>()));
     assert!(
@@ -120,6 +122,6 @@ fn main_0() -> i32 {
     );
     assert!((FdRegistry::close(({ (*fds.borrow())[(0) as usize] })) == 0));
     assert!((FdRegistry::close(({ (*fds.borrow())[(1) as usize] })) == 0));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

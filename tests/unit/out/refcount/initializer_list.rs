@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
+pub fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> Result<usize, Exc> {
     let bytes = bytes.as_pointer();
     let mut buf: Ptr<CxxVector<i32>> = {
         let __p = Ptr::alloc(<CxxVector<i32>>::zero_init());
@@ -27,26 +29,26 @@ pub fn f_0(bytes: ParameterObject<CxxInitializerList<i32>>) -> usize {
             __p.delete();
         }
     };
-    return n;
+    return Ok(n);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     {
         temporary!(__tmp_1: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
         temporary!(__tmp_0: Value<CxxInitializerList<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_0 = Rc::new(RefCell::new(CxxInitializerList::new(
                         (temporary!(__tmp_1 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,]))))
                             .decay()),
                         3
                     )))
                 );
-                f_0(ParameterObject::bind(__tmp_0.as_pointer()))
+                f_0(ParameterObject::bind(__tmp_0.as_pointer()))?
             }) == 3_usize)
         )
     };
@@ -71,6 +73,6 @@ fn main_0() -> i32 {
         2,
     )));
     assert!(({ ((*l.borrow()).size() == 2_usize) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

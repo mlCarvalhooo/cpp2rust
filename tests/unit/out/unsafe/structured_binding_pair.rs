@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,20 +8,20 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn make_std_pair_0(__return: *mut (i32, bool), mut x: i32) {
+pub unsafe fn make_std_pair_0(__return: *mut (i32, bool), mut x: i32) -> Result<(), Exc> {
     __return.write(((x), ((x) > (0))));
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(__decomp_1, ((i32, bool)), |__decomp_1| make_std_pair_0(
         __decomp_1, 5,
-    ));
+    )?);
     let value: *mut i32 = &mut *(__decomp_1).get_mut::<0>();
     let positive: *mut bool = &mut *(__decomp_1).get_mut::<1>();
     assert!(((*value) == (5)));
@@ -42,6 +43,6 @@ unsafe fn main_0() -> i32 {
     (*y) += 4;
     assert!((((p).0) == (3)));
     assert!((((p).1) == (6)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

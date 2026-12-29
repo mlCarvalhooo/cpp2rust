@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,23 +8,23 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn mixed_literal_cases_0(mut x: i32) -> i32 {
+pub fn mixed_literal_cases_0(mut x: i32) -> Result<i32, Exc> {
     'switch: {
         match { x } {
             __v if __v == -1_i32 => {
-                return 1;
+                return Ok(1);
             }
             __v if __v == 16 => {
-                return 2;
+                return Ok(2);
             }
             __v if __v == 65152 => {
-                return 3;
+                return Ok(3);
             }
             __v if __v == -255_i32 => {
-                return 4;
+                return Ok(4);
             }
             _ => {
-                return 0;
+                return Ok(0);
             }
         }
     };
@@ -30,14 +32,14 @@ pub fn mixed_literal_cases_0(mut x: i32) -> i32 {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ mixed_literal_cases_0(-1_i32,) }) == 1));
-    assert!((({ mixed_literal_cases_0(16,) }) == 2));
-    assert!((({ mixed_literal_cases_0(65152,) }) == 3));
-    assert!((({ mixed_literal_cases_0(-255_i32,) }) == 4));
-    assert!((({ mixed_literal_cases_0(7,) }) == 0));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ mixed_literal_cases_0(-1_i32,)? }) == 1));
+    assert!((({ mixed_literal_cases_0(16,)? }) == 2));
+    assert!((({ mixed_literal_cases_0(65152,)? }) == 3));
+    assert!((({ mixed_literal_cases_0(-255_i32,)? }) == 4));
+    assert!((({ mixed_literal_cases_0(7,)? }) == 0));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

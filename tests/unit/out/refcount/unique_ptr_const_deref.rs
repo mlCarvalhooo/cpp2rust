@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -26,19 +28,20 @@ impl Holder {
         field!(this, val).write(None);
     }
 }
-pub fn read_val_0(mut h: Ptr<Holder>) -> i32 {
-    return (({ ((*h.upgrade().deref()).val).as_pointer() }).read());
+pub fn read_val_0(mut h: Ptr<Holder>) -> Result<i32, Exc> {
+    return Ok((({ ((*h.upgrade().deref()).val).as_pointer() }).read()));
 }
-pub fn write_val_1(mut h: Ptr<Holder>, mut v: i32) {
+pub fn write_val_1(mut h: Ptr<Holder>, mut v: i32) -> Result<(), Exc> {
     ({ ((*h.upgrade().deref()).val).as_pointer() }).write(v);
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(h, Holder::constructor_1());
-    {
+    _ = {
         temporary!(__tmp_0: Value<Option<Value<i32>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*h.borrow_mut()).val =
@@ -46,8 +49,8 @@ fn main_0() -> i32 {
                     .with_mut(|__v: &mut Option<Value<i32>>| __v.take());
         }
     };
-    ({ write_val_1((h.as_pointer()), 42) });
-    assert!((({ read_val_0((h.as_pointer()),) }) == 42));
-    return 0;
+    ({ write_val_1((h.as_pointer()), 42)? });
+    assert!((({ read_val_0((h.as_pointer()),)? }) == 42));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

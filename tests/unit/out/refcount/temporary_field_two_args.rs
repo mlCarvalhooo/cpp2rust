@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -60,7 +62,7 @@ impl Outer {
         Inner::constructor_1(field_ptr!(this, inner));
     }
 }
-pub fn make_0(__return: Ptr<Outer>) {
+pub fn make_0(__return: Ptr<Outer>) -> Result<(), Exc> {
     {
         CxxVector::construct(
             (field_ptr!(__return.clone(), values)),
@@ -83,21 +85,26 @@ pub fn make_0(__return: Ptr<Outer>) {
             );
         };
     };
-    return;
+    return Ok(());
 }
-pub fn two_1(a: LvalueRef<Const<CxxVector<i32>>>, b: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
+pub fn two_1(
+    a: LvalueRef<Const<CxxVector<i32>>>,
+    b: LvalueRef<Const<CxxVector<i32>>>,
+) -> Result<i32, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ (({ (*a.upgrade().deref()).element((0_usize)) }).read()) } + {
-        (({ (*b.upgrade().deref()).element((2_usize)) }).read())
-    });
+    return Ok(
+        ({ (({ (*a.upgrade().deref()).element((0_usize)) }).read()) } + {
+            (({ (*b.upgrade().deref()).element((2_usize)) }).read())
+        }),
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    {
+fn main_0() -> Result<i32, Exc> {
+    _ = {
         temporary!(__tmp_1: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         printf!(
@@ -105,19 +112,19 @@ fn main_0() -> i32 {
             ({
                 two_1(
                     LvalueRef::bind(
-                        (match temporary!(__tmp_1, ({ make_0(__tmp_1.as_pointer(),) })) {
+                        (match temporary!(__tmp_1, ({ make_0(__tmp_1.as_pointer(),)? })) {
                             __tmp_0 => field_ptr!(__tmp_0, values),
                         }),
                     ),
                     LvalueRef::bind(
-                        (match temporary!(__tmp_3, ({ make_0(__tmp_3.as_pointer(),) })) {
+                        (match temporary!(__tmp_3, ({ make_0(__tmp_3.as_pointer(),)? })) {
                             __tmp_2 => field_ptr!(field_ptr!(__tmp_2, inner), values),
                         }),
                     ),
-                )
+                )?
             })
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

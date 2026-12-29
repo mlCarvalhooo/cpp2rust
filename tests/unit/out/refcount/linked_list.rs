@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,12 +21,13 @@ pub struct Node {
     pub next: Ptr<Node>,
 }
 impl Node {
-    pub fn SetNext(this: LvalueRef<Self>, mut next: Ptr<Node>) {
+    pub fn SetNext(this: LvalueRef<Self>, mut next: Ptr<Node>) -> Result<(), Exc> {
         let this = this.as_pointer();
         field!(this, next).write((next).clone());
+        Ok(())
     }
 }
-pub fn Find_0(mut head: Ptr<Node>, mut idx: i32) -> Ptr<Node> {
+pub fn Find_0(mut head: Ptr<Node>, mut idx: i32) -> Result<Ptr<Node>, Exc> {
     let mut curr: Ptr<Node> = (head).clone();
     {
         let mut i: i32 = 0;
@@ -35,39 +38,40 @@ pub fn Find_0(mut head: Ptr<Node>, mut idx: i32) -> Ptr<Node> {
             i.postfix_inc();
         }
     }
-    return curr;
+    return Ok(curr);
 }
-pub fn Append_1(head: LvalueRef<Node>, new_node: LvalueRef<Node>) {
+pub fn Append_1(head: LvalueRef<Node>, new_node: LvalueRef<Node>) -> Result<(), Exc> {
     let head = head.as_pointer();
     let new_node = new_node.as_pointer();
     let mut curr: Ptr<Node> = (head).clone();
     'loop_: while !((curr.with(|__s| __s.next.clone())).is_null()) {
         curr = curr.with(|__s| __s.next.clone());
     }
-    ({ Node::SetNext(LvalueRef::bind((curr).clone()), (new_node).clone()) });
+    ({ Node::SetNext(LvalueRef::bind((curr).clone()), (new_node).clone())? });
+    Ok(())
 }
-pub fn Delete_2(mut head: Ptr<Node>, mut val: i32) -> Ptr<Node> {
+pub fn Delete_2(mut head: Ptr<Node>, mut val: i32) -> Result<Ptr<Node>, Exc> {
     let mut curr: Ptr<Node> = (head).clone();
     let mut prev: Ptr<Node> = Ptr::<Node>::null();
     'loop_: while !((curr).is_null()) {
         if ({ curr.with(|__s| __s.val) } == { val }) {
             if !((prev).is_null()) {
                 field!(prev, next).write(curr.with(|__s| __s.next.clone()));
-                return head;
+                return Ok(head);
             } else {
-                return curr.with(|__s| __s.next.clone());
+                return Ok(curr.with(|__s| __s.next.clone()));
             }
         }
         prev = (curr).clone();
         curr = curr.with(|__s| __s.next.clone());
     }
-    return head;
+    return Ok(head);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let n0: Value<Node> = Rc::new(RefCell::new(Node {
         val: 5,
         next: Ptr::<Node>::null(),
@@ -105,55 +109,55 @@ fn main_0() -> i32 {
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n1.as_pointer()),
-        )
+        )?
     });
     ({
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n2.as_pointer()),
-        )
+        )?
     });
     ({
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n3.as_pointer()),
-        )
+        )?
     });
     ({
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n4.as_pointer()),
-        )
+        )?
     });
     ({
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n5.as_pointer()),
-        )
+        )?
     });
     ({
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n6.as_pointer()),
-        )
+        )?
     });
     ({
         Append_1(
             LvalueRef::bind((head).clone()),
             LvalueRef::bind(n7.as_pointer()),
-        )
+        )?
     });
-    head = ({ Delete_2((head).clone(), 5) });
-    head = ({ Delete_2((head).clone(), 0) });
-    head = ({ Delete_2((head).clone(), -2_i32) });
+    head = ({ Delete_2((head).clone(), 5)? });
+    head = ({ Delete_2((head).clone(), 0)? });
+    head = ({ Delete_2((head).clone(), -2_i32)? });
     assert!(
-        ((((((({ Find_0((head).clone(), 0,) }).with(|__s| __s.val) == 4)
-            && (({ Find_0((head).clone(), 1,) }).with(|__s| __s.val) == 3))
-            && (({ Find_0((head).clone(), 2,) }).with(|__s| __s.val) == 2))
-            && (({ Find_0((head).clone(), 3,) }).with(|__s| __s.val) == 1))
-            && (({ Find_0((head).clone(), 4,) }).with(|__s| __s.val) == -1_i32))
-            && (({ Find_0((head).clone(), 5,) }).is_null()))
+        ((((((({ Find_0((head).clone(), 0,)? }).with(|__s| __s.val) == 4)
+            && (({ Find_0((head).clone(), 1,)? }).with(|__s| __s.val) == 3))
+            && (({ Find_0((head).clone(), 2,)? }).with(|__s| __s.val) == 2))
+            && (({ Find_0((head).clone(), 3,)? }).with(|__s| __s.val) == 1))
+            && (({ Find_0((head).clone(), 4,)? }).with(|__s| __s.val) == -1_i32))
+            && (({ Find_0((head).clone(), 5,)? }).is_null()))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -29,10 +30,10 @@ pub struct Frame {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(((::std::mem::offset_of!(Layout, a)) == (0_usize)));
     assert!(((::std::mem::offset_of!(Layout, b)) == (4_usize)));
     assert!(((::std::mem::offset_of!(Layout, c)) == (8_usize)));
@@ -53,6 +54,6 @@ unsafe fn main_0() -> i32 {
     let mut total: usize =
         ((::std::mem::offset_of!(Frame, body) as u64).wrapping_add((len as u64)) as usize);
     assert!(((total) == ((2_usize).wrapping_add(len))));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

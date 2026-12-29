@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -37,48 +38,51 @@ impl S {
             (*this).self__ = std::ptr::null_mut();
         }
     }
-    pub unsafe fn returns_this_reference(this: LvalueRef<Self>) -> LvalueRef<S> {
+    pub unsafe fn returns_this_reference(this: LvalueRef<Self>) -> Result<LvalueRef<S>, Exc> {
         let this = (this.as_ptr() as *mut S);
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
-    pub unsafe fn returns_this_pointer(this: LvalueRef<Self>) -> *mut S {
+    pub unsafe fn returns_this_pointer(this: LvalueRef<Self>) -> Result<*mut S, Exc> {
         let this = (this.as_ptr() as *mut S);
-        return this;
+        return Ok(this);
     }
-    pub unsafe fn inc(this: LvalueRef<Self>) -> LvalueRef<S> {
+    pub unsafe fn inc(this: LvalueRef<Self>) -> Result<LvalueRef<S>, Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this).a_.postfix_inc();
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
-    pub unsafe fn set_from_this(this: LvalueRef<Self>) {
+    pub unsafe fn set_from_this(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this).a_ = (((*this).a_) + (1));
+        Ok(())
     }
-    pub unsafe fn get(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn get(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut S);
-        return (*this).a_;
+        return Ok((*this).a_);
     }
-    pub unsafe fn twice(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn twice(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut S);
-        return ((S::get(LvalueRef::bind(this))) * (2));
+        return Ok(((S::get(LvalueRef::bind(this))?) * (2)));
     }
-    pub unsafe fn link(this: LvalueRef<Self>) {
+    pub unsafe fn link(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this).self__ = this;
+        Ok(())
     }
-    pub unsafe fn bump_me(this: LvalueRef<Self>) {
+    pub unsafe fn bump_me(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
-        bump_0(this);
+        bump_0(this)?;
+        Ok(())
     }
-    pub unsafe fn cref(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<S>> {
+    pub unsafe fn cref(this: LvalueRef<Const<Self>>) -> Result<LvalueRef<Const<S>>, Exc> {
         let this = (this.as_ptr() as *const S);
-        return LvalueRef::bind(&(*this));
+        return Ok(LvalueRef::bind(&(*this)));
     }
-    pub unsafe fn is(this: LvalueRef<Const<Self>>, mut o: *const S) -> bool {
+    pub unsafe fn is(this: LvalueRef<Const<Self>>, mut o: *const S) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
-        return ((o) == (this));
+        return Ok(((o) == (this)));
     }
-    pub unsafe fn destroy(this: LvalueRef<Self>) {
+    pub unsafe fn destroy(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         {
             let __p = this;
@@ -86,36 +90,42 @@ impl S {
                 ::std::mem::drop(Box::from_raw(__p))
             }
         };
+        Ok(())
     }
-    pub unsafe fn reset(this: LvalueRef<Self>) {
+    pub unsafe fn reset(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this) = {
             let mut __v: S = ZeroInitialization::zero_init();
             S::constructor_1(&raw mut __v, 0);
             __v
         };
+        Ok(())
     }
-    pub unsafe fn copy_if_different_const(this: LvalueRef<Self>, mut other: *const S) -> bool {
+    pub unsafe fn copy_if_different_const(
+        this: LvalueRef<Self>,
+        mut other: *const S,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *mut S);
         if (((this).cast_const()) == (other)) {
-            return false;
+            return Ok(false);
         }
         (*this).a_ = (*other).a_;
         (*this).self__ = (*other).self__;
-        return true;
+        return Ok(true);
     }
-    pub unsafe fn copy_if_different(this: LvalueRef<Self>, mut other: *mut S) -> bool {
+    pub unsafe fn copy_if_different(this: LvalueRef<Self>, mut other: *mut S) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *mut S);
         if ((this) == (other)) {
-            return false;
+            return Ok(false);
         }
         (*this).a_ = (*other).a_;
         (*this).self__ = (*other).self__;
-        return true;
+        return Ok(true);
     }
 }
-pub unsafe fn bump_0(mut p: *mut S) {
+pub unsafe fn bump_0(mut p: *mut S) -> Result<(), Exc> {
     (*p).a_.postfix_inc();
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -134,57 +144,57 @@ impl D {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1(1));
     let ref_: *mut S =
-        ((S::returns_this_reference(LvalueRef::bind(&raw mut s))).as_ptr() as *mut S);
+        ((S::returns_this_reference(LvalueRef::bind(&raw mut s))?).as_ptr() as *mut S);
     (*ref_).a_.postfix_inc();
     assert!(((s.a_) == (2)));
-    let mut ptr: *mut S = S::returns_this_pointer(LvalueRef::bind(&raw mut s));
+    let mut ptr: *mut S = S::returns_this_pointer(LvalueRef::bind(&raw mut s))?;
     (*ptr).a_.postfix_inc();
     assert!(((s.a_) == (3)));
     S::inc(LvalueRef::bind(
         &raw mut (*((S::inc(LvalueRef::bind(
-            &raw mut (*((S::inc(LvalueRef::bind(&raw mut s))).as_ptr() as *mut S)),
-        )))
+            &raw mut (*((S::inc(LvalueRef::bind(&raw mut s))?).as_ptr() as *mut S)),
+        ))?)
         .as_ptr() as *mut S)),
-    ));
+    ))?;
     assert!(((s.a_) == (6)));
-    S::set_from_this(LvalueRef::bind(&raw mut s));
+    S::set_from_this(LvalueRef::bind(&raw mut s))?;
     assert!(((s.a_) == (7)));
-    assert!(((S::twice(LvalueRef::bind(&raw mut s),)) == (14)));
-    S::link(LvalueRef::bind(&raw mut s));
+    assert!(((S::twice(LvalueRef::bind(&raw mut s),)?) == (14)));
+    S::link(LvalueRef::bind(&raw mut s))?;
     assert!(((s.self__) == (&mut s as *mut S)));
     (*s.self__).a_.postfix_inc();
     assert!(((s.a_) == (8)));
-    S::bump_me(LvalueRef::bind(&raw mut s));
+    S::bump_me(LvalueRef::bind(&raw mut s))?;
     assert!(((s.a_) == (9)));
     object!(d, D::constructor_1(3));
     assert!(((d.a_) == (6)));
-    let cr: *const S = ((S::cref(LvalueRef::bind(&raw const s))).as_ptr() as *const S);
+    let cr: *const S = ((S::cref(LvalueRef::bind(&raw const s))?).as_ptr() as *const S);
     assert!((((*cr).a_) == (9)));
     object!(t, S::constructor_1(0));
     assert!(
         ({
             let _o: *const S = (&mut s as *mut S).cast_const();
-            S::is(LvalueRef::bind(&raw const s), _o)
+            S::is(LvalueRef::bind(&raw const s), _o)?
         })
     );
     assert!(
         (!(S::is(
             LvalueRef::bind(&raw const s),
             (&mut t as *mut S).cast_const(),
-        )))
+        )?))
     );
     let mut p: *mut S = {
         let __p: *mut S = Box::leak(Box::new(<S>::zero_init()));
         S::constructor_1(__p, 1);
         __p
     };
-    let mut q: *mut S = S::returns_this_pointer(LvalueRef::bind(&raw mut (*p)));
+    let mut q: *mut S = S::returns_this_pointer(LvalueRef::bind(&raw mut (*p)))?;
     (*q).a_.postfix_inc();
     assert!((((*p).a_) == (2)));
     {
@@ -198,27 +208,27 @@ unsafe fn main_0() -> i32 {
         S::constructor_1(__p, 5);
         __p
     };
-    S::destroy(LvalueRef::bind(&raw mut (*h)));
-    S::reset(LvalueRef::bind(&raw mut s));
+    S::destroy(LvalueRef::bind(&raw mut (*h)))?;
+    S::reset(LvalueRef::bind(&raw mut s))?;
     assert!(((s.a_) == (0)));
     assert!(((s.self__).is_null()));
     assert!(
         ((({
             let _other: *mut S = (&mut s as *mut S);
-            S::copy_if_different(LvalueRef::bind(&raw mut s), _other)
+            S::copy_if_different(LvalueRef::bind(&raw mut s), _other)?
         }) as i32)
             == (false as i32))
     );
     assert!(
         ((({
             let _other: *const S = (&mut s as *mut S).cast_const();
-            S::copy_if_different_const(LvalueRef::bind(&raw mut s), _other)
+            S::copy_if_different_const(LvalueRef::bind(&raw mut s), _other)?
         }) as i32)
             == (false as i32))
     );
     object!(other, S::constructor_1(22));
     assert!(
-        ((S::copy_if_different(LvalueRef::bind(&raw mut s), (&mut other as *mut S),) as i32)
+        ((S::copy_if_different(LvalueRef::bind(&raw mut s), (&mut other as *mut S),)? as i32)
             == (true as i32))
     );
     assert!(((s.a_) == (other.a_)));
@@ -228,6 +238,6 @@ unsafe fn main_0() -> i32 {
     object!(s_const, S::constructor_1(100));
     object!(u1, S::constructor_3(1, (&s_const as *const S)));
     assert!(((u1.self__).is_null()));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

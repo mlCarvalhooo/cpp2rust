@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -36,10 +37,10 @@ impl Outer {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut o: Option<Box<Outer>> = {
         temporary!(__tmp_0: Outer = ZeroInitialization::zero_init());
         Some(new_object::<Outer, _, _>((<RvalueRef<Outer>>::bind(
@@ -87,14 +88,14 @@ unsafe fn main_0() -> i32 {
                 .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)))
             == (135))
     );
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(RvalueRef<Self>,), OrphanRuleMarker> for Outer {
     unsafe fn construct_from(p: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        &({
+        _ = &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
             Outer::constructor_3(__p, RvalueRef::bind(args));
             __p

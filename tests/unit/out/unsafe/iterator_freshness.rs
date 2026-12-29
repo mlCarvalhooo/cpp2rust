@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,16 +8,17 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn foo_0(a0: ParameterObject<RandomAccessIterator<i32>>) {
+pub unsafe fn foo_0(a0: ParameterObject<RandomAccessIterator<i32>>) -> Result<(), Exc> {
     let a0 = (a0.as_ptr() as *mut RandomAccessIterator<i32>);
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(vec_, (CxxVector<i32>), |vec_| Constructor::construct(
         (vec_),
         ((4_usize),)
@@ -25,13 +27,13 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_0,
                 Constructor::construct((&raw mut __tmp_0), ((&mut it).bind_lvalue_const(),))
             );
-            foo_0(ParameterObject::bind(&mut __tmp_0))
+            foo_0(ParameterObject::bind(&mut __tmp_0))?
         })
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

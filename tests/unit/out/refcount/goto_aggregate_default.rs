@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -14,7 +16,7 @@ pub struct Point {
     #[offset(4)]
     pub y: i32,
 }
-pub fn agg_0(mut n: i32) -> i32 {
+pub fn agg_0(mut n: i32) -> Result<i32, Exc> {
     let buf40: Value<Box<[i8]>> =
         Rc::new(RefCell::new((0..40).map(|_| 0_i8).collect::<Box<[i8]>>()));
     let buf256: Value<Box<[u8]>> =
@@ -25,7 +27,8 @@ pub fn agg_0(mut n: i32) -> i32 {
         Rc::new(RefCell::new((0..33).map(|_| 0_i64).collect::<Box<[i64]>>()));
     let p: Value<Point> = <Value<Point>>::default();
     let ptr: Value<Ptr<i32>> = Rc::new(RefCell::new(Ptr::<i32>::null()));
-    let fp: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(FnPtr::<fn(i32) -> i32>::null()));
+    let fp: Value<FnPtr<fn(i32) -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new(FnPtr::<fn(i32) -> Result<i32, Exc>>::null()));
     let file: Value<Ptr<CFile>> = Rc::new(RefCell::new(Ptr::null()));
     let total: Value<i32> = Rc::new(RefCell::new(0_i32));
     goto_block!({
@@ -37,18 +40,18 @@ pub fn agg_0(mut n: i32) -> i32 {
             (*total.borrow_mut()) = 1;
         }
         'out: {
-            return (*total.borrow());
+            return Ok((*total.borrow()));
         }
     });
     panic!("ub: non-void function does not return a value")
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ agg_0(-1_i32,) }) == 0));
-    assert!((({ agg_0(1,) }) == 1));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ agg_0(-1_i32,)? }) == 0));
+    assert!((({ agg_0(1,)? }) == 1));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

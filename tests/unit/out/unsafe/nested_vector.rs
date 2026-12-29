@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -76,7 +77,7 @@ impl Odd {
         Constructor::construct((&raw mut (*this).next), ((&(*o).next).bind_lvalue_const(),));
     }
 }
-pub unsafe fn sum_0(node: LvalueRef<Const<Node>>) -> i32 {
+pub unsafe fn sum_0(node: LvalueRef<Const<Node>>) -> Result<i32, Exc> {
     let node = (node.as_ptr() as *const Node);
     let mut result: i32 = (*node).value;
     {
@@ -89,12 +90,12 @@ pub unsafe fn sum_0(node: LvalueRef<Const<Node>>) -> i32 {
             let child: *const Node =
                 &(*((Indirection::indirection((&mut __begin1).bind_lvalue_const())).as_ptr()
                     as *const Node));
-            result += sum_0(LvalueRef::bind(child));
+            result += sum_0(LvalueRef::bind(child))?;
         }
     }
-    return result;
+    return Ok(result);
 }
-pub unsafe fn recursive_types_1() {
+pub unsafe fn recursive_types_1() -> Result<(), Exc> {
     object!(child, Node::constructor_1());
     child.value = 2;
     {
@@ -118,7 +119,8 @@ pub unsafe fn recursive_types_1() {
     let _dtor_copy = DestroyGuard::new(&raw mut copy);
     (*((*(copy.children).element((1_usize))).children).element((0_usize))).value = 10;
     assert!(
-        (((sum_0(LvalueRef::bind(&root),)) == (14)) && ((sum_0(LvalueRef::bind(&copy),)) == (19)))
+        (((sum_0(LvalueRef::bind(&root),)?) == (14))
+            && ((sum_0(LvalueRef::bind(&copy),)?) == (19)))
     );
     object!(even, Even::constructor_1());
     {
@@ -134,14 +136,15 @@ pub unsafe fn recursive_types_1() {
         ((((*(other.next).element((0_usize))).copies) == (2))
             && (((*(even.next).element((0_usize))).copies) == (1)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(
         v1,
         (CxxVector<CxxVector<i32>>),
@@ -155,9 +158,9 @@ unsafe fn main_0() -> i32 {
         )
     ));
     CxxVector::push_back((&mut v1).bind_lvalue(), (&mut v2).bind_lvalue_const());
-    assert!(((*(*(v1).back()).at((0_usize))) == (1)));
-    recursive_types_1();
-    return 0;
+    assert!(((*(*(v1).back()).at((0_usize))?) == (1)));
+    recursive_types_1()?;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Node {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

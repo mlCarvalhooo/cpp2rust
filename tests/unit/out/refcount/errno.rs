@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_errno_0() {
+pub fn test_errno_0() -> Result<(), Exc> {
     libcc2rs::cpp2rust_errno().write(0);
     assert!(((libcc2rs::cpp2rust_errno().read()) == 0));
     libcc2rs::cpp2rust_errno().write(42);
@@ -14,16 +16,18 @@ pub fn test_errno_0() {
     let mut saved: i32 = (libcc2rs::cpp2rust_errno().read());
     assert!((saved == 42));
     libcc2rs::cpp2rust_errno().write(0);
+    Ok(())
 }
-pub fn test_errno_preserved_across_strdup_1() {
+pub fn test_errno_preserved_across_strdup_1() -> Result<(), Exc> {
     libcc2rs::cpp2rust_errno().write(99);
     let mut d: Ptr<i8> = libcc2rs::c_strdup((Ptr::<i8>::from_string_literal(b"hello")));
     assert!((!((d).is_null())));
     assert!(((libcc2rs::cpp2rust_errno().read()) == 99));
     libcc2rs::c_free(((d).to_any()));
     libcc2rs::cpp2rust_errno().write(0);
+    Ok(())
 }
-pub fn test_errno_from_fseek_2() {
+pub fn test_errno_from_fseek_2() -> Result<(), Exc> {
     libcc2rs::cpp2rust_errno().write(0);
     let mut r: i32 =
         match (libcc2rs::c_stdin()).with_mut(|__f| __f.seek((0_i64), (::libc::SEEK_SET))) {
@@ -33,15 +37,16 @@ pub fn test_errno_from_fseek_2() {
     assert!((r == -1_i32));
     assert!(((libcc2rs::cpp2rust_errno().read()) == libc::ESPIPE));
     libcc2rs::cpp2rust_errno().write(0);
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_errno_0() });
-    ({ test_errno_preserved_across_strdup_1() });
-    ({ test_errno_from_fseek_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_errno_0()? });
+    ({ test_errno_preserved_across_strdup_1()? });
+    ({ test_errno_from_fseek_2()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

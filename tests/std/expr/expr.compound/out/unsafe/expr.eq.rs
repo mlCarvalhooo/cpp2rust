@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,11 +17,12 @@ pub struct p4_1_both_null_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut first_null: DataMemberPointer = DataMemberPointer::null();
     let mut second_null: DataMemberPointer = DataMemberPointer::null();
     assert!(((first_null) == (second_null)));
     assert!((!((first_null) != (second_null))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -31,7 +33,7 @@ pub struct p4_2_one_null_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut null_pm: DataMemberPointer = DataMemberPointer::null();
     let mut first_pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p4_2_one_null_HasTwoInts,
@@ -41,6 +43,7 @@ pub unsafe fn test_1() {
     assert!((!((first_pm) == (null_pm))));
     assert!(((null_pm) != (first_pm)));
     assert!((!((null_pm) == (first_pm))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -51,11 +54,12 @@ pub union p4_5_members_of_same_union_HasTwoIntMembers {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut first_pm: DataMemberPointer = DataMemberPointer::from_offset(0);
     let mut second_pm: DataMemberPointer = DataMemberPointer::from_offset(0);
     assert!(((first_pm) == (second_pm)));
     assert!((!((first_pm) != (second_pm))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -66,7 +70,7 @@ pub struct p4_6_data_members_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut first_pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p4_6_data_members_HasTwoInts,
         first
@@ -82,18 +86,19 @@ pub unsafe fn test_3() {
     assert!((!((first_pm) != (also_first_pm))));
     assert!(((first_pm) != (second_pm)));
     assert!((!((first_pm) == (second_pm))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    test_3();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

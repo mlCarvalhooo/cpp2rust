@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -282,7 +283,7 @@ impl MovedPair {
         Moved::constructor_3(&raw mut (*this).y, RvalueRef::bind(&mut (*_a0).y));
     }
 }
-pub unsafe fn swapped_once_6() -> bool {
+pub unsafe fn swapped_once_6() -> Result<bool, Exc> {
     let mut ok: bool = (((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_3)) == (1))
         && ((*std::cell::LazyCell::force_mut(&mut *&raw mut move_assigns_4)) == (2)))
         && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moved_dtors_5)) == (1));
@@ -293,7 +294,7 @@ pub unsafe fn swapped_once_6() -> bool {
         };
         (*std::cell::LazyCell::force_mut(&mut *&raw mut move_assigns_4))
     };
-    return ok;
+    return Ok(ok);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -315,10 +316,10 @@ impl Owner {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, Tracked::constructor_2(1));
     object!(b, Tracked::constructor_2(2));
     swap((&mut a).bind_lvalue(), (&mut b).bind_lvalue());
@@ -329,7 +330,7 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_4: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_4, Tracked::constructor_2(&raw mut __tmp_4, 10));
+            _ = temporary!(__tmp_4, Tracked::constructor_2(&raw mut __tmp_4, 10));
             assign!(
                 (*(m1).subscript_move((&mut (1)), || <Tracked>::default_constructed())) =
                     RvalueRef(__tmp_4)
@@ -339,7 +340,7 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_5: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_5, Tracked::constructor_2(&raw mut __tmp_5, 20));
+            _ = temporary!(__tmp_5, Tracked::constructor_2(&raw mut __tmp_5, 20));
             assign!(
                 (*(m1).subscript_move((&mut (2)), || <Tracked>::default_constructed())) =
                     RvalueRef(__tmp_5)
@@ -351,7 +352,7 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_6: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_6, Tracked::constructor_2(&raw mut __tmp_6, 30));
+            _ = temporary!(__tmp_6, Tracked::constructor_2(&raw mut __tmp_6, 30));
             assign!(
                 (*(m2).subscript_move((&mut (3)), || <Tracked>::default_constructed())) =
                     RvalueRef(__tmp_6)
@@ -406,11 +407,11 @@ unsafe fn main_0() -> i32 {
         (vec_),
         ()
     ));
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut vec_).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (4)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut vec_).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (5)),),
     );
@@ -473,15 +474,15 @@ unsafe fn main_0() -> i32 {
     object!(grid, (CxxVector<CxxVector<Tracked>>), |grid| {
         Constructor::construct((grid), ((2_usize),))
     });
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut *(grid).element((0_usize))).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (1)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut *(grid).element((0_usize))).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (2)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut *(grid).element((1_usize))).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (3)),),
     );
@@ -507,7 +508,7 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_7: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_7, Tracked::constructor_2(&raw mut __tmp_7, 1));
+            _ = temporary!(__tmp_7, Tracked::constructor_2(&raw mut __tmp_7, 1));
             assign!(
                 (*(maps[(0) as usize])
                     .subscript_move((&mut (1)), || <Tracked>::default_constructed())) =
@@ -518,7 +519,7 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_8: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_8, Tracked::constructor_2(&raw mut __tmp_8, 2));
+            _ = temporary!(__tmp_8, Tracked::constructor_2(&raw mut __tmp_8, 2));
             assign!(
                 (*(maps[(1) as usize])
                     .subscript_move((&mut (2)), || <Tracked>::default_constructed())) =
@@ -580,14 +581,14 @@ unsafe fn main_0() -> i32 {
     object!(mv2, Moved::constructor_1(2));
     swap((&mut mv1).bind_lvalue(), (&mut mv2).bind_lvalue());
     assert!((((mv1.v) == (2)) && ((mv2.v) == (1))));
-    assert!((swapped_once_6()));
+    assert!((swapped_once_6()?));
     object!(mp, (MovedPair), |mp| {
         Moved::constructor_1(&raw mut (*mp).x, 3);
         Moved::constructor_1(&raw mut (*mp).y, 4);
     });
     swap((&mut mp.x).bind_lvalue(), (&mut mp.y).bind_lvalue());
     assert!((((mp.x.v) == (4)) && ((mp.y.v) == (3))));
-    assert!((swapped_once_6()));
+    assert!((swapped_once_6()?));
     let mut marr: [Moved; 2] = ZeroInitialization::zero_init();
     {
         Moved::constructor_1(&raw mut (*&raw mut marr)[0], 5);
@@ -599,10 +600,10 @@ unsafe fn main_0() -> i32 {
         (&mut marr[(1) as usize]).bind_lvalue(),
     );
     assert!((((marr[(0) as usize].v) == (6)) && ((marr[(1) as usize].v) == (5))));
-    assert!((swapped_once_6()));
+    assert!((swapped_once_6()?));
     swap((&mut mv1).bind_lvalue(), (&mut mv1).bind_lvalue());
     assert!(((mv1.v) == (2)));
-    assert!((swapped_once_6()));
+    assert!((swapped_once_6()?));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (0)));
     let mut o1: Owner = Owner {
         p: Some(new_object::<i32, _, _>(1)),
@@ -623,7 +624,7 @@ unsafe fn main_0() -> i32 {
                 .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32))
                 == (1)))
     );
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0));
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)));
 }
 pub struct OrphanRuleMarker;
 impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRuleMarker>
@@ -637,7 +638,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
         let (args,) = __args;
         let a = (a.as_ptr() as *mut CxxAllocator<Self>);
         let args = (args.as_ptr() as *mut i32);
-        &({
+        _ = &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
             Tracked::constructor_2(__p, (*args));
             __p

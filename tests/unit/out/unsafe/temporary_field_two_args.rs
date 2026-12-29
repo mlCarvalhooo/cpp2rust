@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -52,7 +53,7 @@ impl Outer {
         Inner::constructor_1(&raw mut (*this).inner);
     }
 }
-pub unsafe fn make_0(__return: *mut Outer) {
+pub unsafe fn make_0(__return: *mut Outer) -> Result<(), Exc> {
     {
         Constructor::construct(
             (&raw mut (*__return).values),
@@ -71,23 +72,23 @@ pub unsafe fn make_0(__return: *mut Outer) {
             );
         };
     };
-    return;
+    return Ok(());
 }
 pub unsafe fn two_1(
     a: LvalueRef<Const<CxxVector<i32>>>,
     b: LvalueRef<Const<CxxVector<i32>>>,
-) -> i32 {
+) -> Result<i32, Exc> {
     let a = (a.as_ptr() as *const CxxVector<i32>);
     let b = (b.as_ptr() as *const CxxVector<i32>);
-    return ((*(*a).element((0_usize))) + (*(*b).element((2_usize))));
+    return Ok(((*(*a).element((0_usize))) + (*(*b).element((2_usize)))));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     {
         temporary!(__tmp_0: Outer = ZeroInitialization::zero_init());
         temporary!(__tmp_1: Outer = ZeroInitialization::zero_init());
@@ -95,15 +96,15 @@ unsafe fn main_0() -> i32 {
             c"%d\n".as_ptr() as *const libc::c_char,
             ({
                 let _a: *const CxxVector<i32> =
-                    &(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)))).values;
+                    &(*(temporary!(__tmp_0, make_0(&raw mut __tmp_0,)?))).values;
                 let _b: *const CxxVector<i32> =
-                    &(*(temporary!(__tmp_1, make_0(&raw mut __tmp_1,))))
+                    &(*(temporary!(__tmp_1, make_0(&raw mut __tmp_1,)?)))
                         .inner
                         .values;
-                two_1(LvalueRef::bind(_a), LvalueRef::bind(_b))
+                two_1(LvalueRef::bind(_a), LvalueRef::bind(_b))?
             }),
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,7 +22,7 @@ pub const opt_OPT_STRING_OUT: opt = 0;
 pub const opt_OPT_FILE: opt = 1;
 pub const opt_OPT_NODE: opt = 2;
 pub const opt_OPT_NODE_OUT: opt = 3;
-pub fn dispatch_0(option: i32, __args: Box<[VaArg]>) -> i32 {
+pub fn dispatch_0(option: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let option: Value<i32> = Rc::new(RefCell::new(option));
     let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
@@ -53,20 +55,20 @@ pub fn dispatch_0(option: i32, __args: Box<[VaArg]>) -> i32 {
             _ => {}
         }
     };
-    return result;
+    return Ok(result);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let s: Value<Ptr<i8>> = Rc::new(RefCell::new(Ptr::<i8>::null()));
     assert!(
         (({
             dispatch_0(
                 (opt_OPT_STRING_OUT as i32),
                 Box::new([(s.as_pointer()).into()]),
-            )
+            )?
         }) == 1)
     );
     assert!(({ (!((*s.borrow()).is_null())) }));
@@ -75,7 +77,7 @@ fn main_0() -> i32 {
             dispatch_0(
                 (opt_OPT_FILE as i32),
                 Box::new([(libcc2rs::c_stdout()).into()]),
-            )
+            )?
         }) == 1)
     );
     assert!(
@@ -83,7 +85,7 @@ fn main_0() -> i32 {
             dispatch_0(
                 (opt_OPT_FILE as i32),
                 Box::new([((AnyPtr::default()).reinterpret_cast::<CFile>()).into()]),
-            )
+            )?
         }) == 0)
     );
     let head: Value<node> = Rc::new(RefCell::new(node {
@@ -95,7 +97,7 @@ fn main_0() -> i32 {
             dispatch_0(
                 (opt_OPT_NODE as i32),
                 Box::new([(head.as_pointer()).into()]),
-            )
+            )?
         }) == 42)
     );
     let outp: Value<Ptr<node>> = Rc::new(RefCell::new((head.as_pointer())));
@@ -104,10 +106,10 @@ fn main_0() -> i32 {
             dispatch_0(
                 (opt_OPT_NODE_OUT as i32),
                 Box::new([(outp.as_pointer()).into()]),
-            )
+            )?
         }) == 2)
     );
     assert!(({ ((*outp.borrow()).is_null()) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

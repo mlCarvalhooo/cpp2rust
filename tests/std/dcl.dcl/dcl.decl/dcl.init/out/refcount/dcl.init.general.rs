@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -31,7 +33,7 @@ thread_local!(
     pub static static_pm_0: Value<DataMemberPointer> =
         Rc::new(RefCell::new(DataMemberPointer::null()));
 );
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     assert!(((static_pm_0.with(|rc| *rc.borrow())).is_null()));
     assert!(
         (static_pm_0.with(|rc| *rc.borrow())
@@ -59,6 +61,7 @@ pub fn test_1() {
                 first
             ) as isize))
     );
+    Ok(())
 }
 pub type p6_1_zero_initialized_scalars_Color = i32;
 pub const p6_1_zero_initialized_scalars_Color_red: p6_1_zero_initialized_scalars_Color = 1;
@@ -83,16 +86,16 @@ thread_local!(
         <Value<p6_1_zero_initialized_scalars_Color>>::default();
 );
 thread_local!(
-    pub static static_function_pointer_8: Value<FnPtr<fn()>> =
-        Rc::new(RefCell::new(FnPtr::<fn()>::null()));
+    pub static static_function_pointer_8: Value<FnPtr<fn() -> Result<(), Exc>>> =
+        Rc::new(RefCell::new(FnPtr::<fn() -> Result<(), Exc>>::null()));
 );
 thread_local!(
     pub static thread_local_long_9: Value<i64> = Rc::new(RefCell::new(0_i64));
 );
-pub fn next_count_10() -> i32 {
-    return (*(*counter_11.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn next_count_10() -> Result<i32, Exc> {
+    return Ok((*(*counter_11.with(Value::clone).borrow_mut()).prefix_inc()));
 }
-pub fn test_12() {
+pub fn test_12() -> Result<(), Exc> {
     assert!((static_int_2.with(|rc| *rc.borrow()) == 0));
     assert!((static_double_3.with(|rc| *rc.borrow()) == 0_f64));
     assert!((!(static_bool_4.with(|rc| *rc.borrow()))));
@@ -104,8 +107,8 @@ pub fn test_12() {
     assert!((static_enum_7.with(|rc| *rc.borrow()) != p6_1_zero_initialized_scalars_Color_red));
     assert!(({ (*static_function_pointer_8.with(Value::clone).borrow()).is_null() }));
     assert!((thread_local_long_9.with(|rc| *rc.borrow()) == 0_i64));
-    assert!((({ next_count_10() }) == 1));
-    assert!((({ next_count_10() }) == 2));
+    assert!((({ next_count_10()? }) == 1));
+    assert!((({ next_count_10()? }) == 2));
     let mut value_int: i32 = 0_i32;
     let mut value_double: f64 = 0_f64;
     let mut value_pointer: Ptr<i32> = Ptr::<i32>::null();
@@ -115,6 +118,7 @@ pub fn test_12() {
     let mut heap_int: Ptr<i32> = Ptr::alloc(0_i32);
     assert!(((heap_int.read()) == 0));
     heap_int.delete();
+    Ok(())
 }
 thread_local!(
     static counter_11: Value<i32> = Rc::new(RefCell::new(0_i32));
@@ -157,7 +161,7 @@ thread_local!(
     pub static static_outer_13: Value<p6_2_zero_initialized_class_Outer> =
         Rc::new(RefCell::new(<p6_2_zero_initialized_class_Outer>::default()));
 );
-pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
+pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) -> Result<(), Exc> {
     let outer = outer.const_cast();
     assert!(((outer.with(|__s| __s.letter) as i32) == (('\0' as i8) as i32)));
     assert!((outer.with(|__s| __s.inner.number) == 0));
@@ -185,16 +189,18 @@ pub fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
-pub fn test_15() {
-    ({ check_14(LvalueRef::bind(static_outer_13.with(|v| v.as_pointer()))) });
+pub fn test_15() -> Result<(), Exc> {
+    ({ check_14(LvalueRef::bind(static_outer_13.with(|v| v.as_pointer())))? });
     let value_outer: Value<p6_2_zero_initialized_class_Outer> =
         Rc::new(RefCell::new(<p6_2_zero_initialized_class_Outer>::default()));
-    ({ check_14(LvalueRef::bind(value_outer.as_pointer())) });
+    ({ check_14(LvalueRef::bind(value_outer.as_pointer()))? });
     let mut heap_outer: Ptr<p6_2_zero_initialized_class_Outer> =
         Ptr::alloc(<p6_2_zero_initialized_class_Outer>::default());
-    ({ check_14(LvalueRef::bind((heap_outer).clone())) });
+    ({ check_14(LvalueRef::bind((heap_outer).clone()))? });
     heap_outer.delete();
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -219,7 +225,7 @@ thread_local!(
     pub static static_number_16: Value<p6_3_zero_initialized_union_Number> =
         Rc::new(RefCell::new(<p6_3_zero_initialized_union_Number>::default()));
 );
-pub fn test_17() {
+pub fn test_17() -> Result<(), Exc> {
     assert!(
         ((p6_3_zero_initialized_union_Number::integer(static_number_16.with(|v| v.as_pointer()))
             .read())
@@ -228,6 +234,7 @@ pub fn test_17() {
     let value_number: Value<p6_3_zero_initialized_union_Number> =
         Rc::new(RefCell::new(<p6_3_zero_initialized_union_Number>::default()));
     assert!(((p6_3_zero_initialized_union_Number::integer(value_number.as_pointer()).read()) == 0));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -259,7 +266,7 @@ thread_local!(
                 .collect::<Box<[p6_4_zero_initialized_array_Pair]>>(),
         ));
 );
-pub fn test_21() {
+pub fn test_21() -> Result<(), Exc> {
     {
         let mut i: i32 = 0;
         'loop_: while (i < 4) {
@@ -335,6 +342,7 @@ pub fn test_21() {
         }
     }
     heap_numbers.delete();
+    Ok(())
 }
 thread_local!(
     pub static constructed_22: Value<i32> = Rc::new(RefCell::new(0));
@@ -406,7 +414,7 @@ impl p7_2_default_initialized_array_WithArray {
         }
     }
 }
-pub fn test_23() {
+pub fn test_23() -> Result<(), Exc> {
     let items: Value<Box<[p7_2_default_initialized_array_S]>> = Rc::new(RefCell::new(
         (0..3).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
@@ -453,6 +461,7 @@ pub fn test_23() {
     assert!((elem!(allocated, 1).with(|__s| __s.value) == 7));
     allocated.delete();
     assert!((constructed_22.with(|rc| *rc.borrow()) == 13));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -526,7 +535,7 @@ impl Default for p9_1_2_zero_then_default_initialized_HoldsLeavesMemberAlone {
         }
     }
 }
-pub fn test_24() {
+pub fn test_24() -> Result<(), Exc> {
     let mut value: p9_1_2_zero_then_default_initialized_WithDefaultMember =
         <p9_1_2_zero_then_default_initialized_WithDefaultMember>::default();
     assert!((value.zeroed == 0));
@@ -545,20 +554,21 @@ pub fn test_24() {
     assert!((heap_holder.with(|__s| __s.number) == 0));
     assert!((heap_holder.with(|__s| __s.member.untouched) == 0));
     heap_holder.delete();
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    ({ test_12() });
-    ({ test_15() });
-    ({ test_17() });
-    ({ test_21() });
-    ({ test_23() });
-    ({ test_24() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    ({ test_12()? });
+    ({ test_15()? });
+    ({ test_17()? });
+    ({ test_21()? });
+    ({ test_23()? });
+    ({ test_24()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = static_pm_0.with(|_| ());

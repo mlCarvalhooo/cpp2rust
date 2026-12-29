@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -28,8 +29,8 @@ impl p11_defaulted_move_constructor_is_trivial_MoveOnly {
 }
 pub unsafe fn pass_0(
     mut object: p11_defaulted_move_constructor_is_trivial_MoveOnly,
-) -> p11_defaulted_move_constructor_is_trivial_MoveOnly {
-    return {
+) -> Result<p11_defaulted_move_constructor_is_trivial_MoveOnly, Exc> {
+    return Ok({
         let mut __v: p11_defaulted_move_constructor_is_trivial_MoveOnly =
             ZeroInitialization::zero_init();
         p11_defaulted_move_constructor_is_trivial_MoveOnly::constructor_3(
@@ -37,22 +38,23 @@ pub unsafe fn pass_0(
             RvalueRef::bind(&mut object),
         );
         __v
-    };
+    });
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut result: p11_defaulted_move_constructor_is_trivial_MoveOnly = pass_0({
         let mut __v: p11_defaulted_move_constructor_is_trivial_MoveOnly =
             ZeroInitialization::zero_init();
         p11_defaulted_move_constructor_is_trivial_MoveOnly::constructor_1(&raw mut __v, 7);
         __v
-    });
+    })?;
     assert!(((result.value) == (7)));
+    Ok(())
 }
-pub unsafe fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) -> i32 {
+pub unsafe fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) -> Result<i32, Exc> {
     let it = (it.as_ptr() as *mut RandomAccessIterator<i32>);
-    return (*((Indirection::indirection((it).bind_lvalue_const())).as_ptr() as *mut i32));
+    return Ok((*((Indirection::indirection((it).bind_lvalue_const())).as_ptr() as *mut i32)));
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     temporary!(__tmp_0: [ i32 ; 3] = ZeroInitialization::zero_init());
     let mut source: CxxInitializerList<i32> =
         CxxInitializerList::new((temporary!(__tmp_0 = [1, 2, 3,]) as *const i32), 3);
@@ -71,11 +73,11 @@ pub unsafe fn test_3() {
         temporary!(__tmp_1: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_1,
                     Constructor::construct((&raw mut __tmp_1), ((&mut it).bind_rvalue(),))
                 );
-                read_by_value_2(ParameterObject::bind(&mut __tmp_1))
+                read_by_value_2(ParameterObject::bind(&mut __tmp_1))?
             }) == (7))
         )
     };
@@ -94,6 +96,7 @@ pub unsafe fn test_3() {
         ((*((Indirection::indirection((&mut it).bind_lvalue_const())).as_ptr() as *mut i32))
             == (7))
     );
+    Ok(())
 }
 pub static mut copies_4: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
@@ -192,12 +195,12 @@ impl p14_array_member_copied_elementwise_WithGrid {
 pub unsafe fn pass_through_5(
     __return: *mut p14_array_member_copied_elementwise_WithArray,
     holder: ParameterObject<p14_array_member_copied_elementwise_WithArray>,
-) {
+) -> Result<(), Exc> {
     let holder = (holder.as_ptr() as *mut p14_array_member_copied_elementwise_WithArray);
     p14_array_member_copied_elementwise_WithArray::constructor_3(__return, RvalueRef::bind(holder));
-    return;
+    return Ok(());
 }
-pub unsafe fn test_6() {
+pub unsafe fn test_6() -> Result<(), Exc> {
     object!(
         source,
         (p14_array_member_copied_elementwise_WithArray),
@@ -271,18 +274,19 @@ pub unsafe fn test_6() {
         )
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_4)) == (8)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_3();
-    test_6();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_3()?;
+    test_6()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const copies_4);

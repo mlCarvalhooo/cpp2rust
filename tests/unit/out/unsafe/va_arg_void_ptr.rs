@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -20,7 +21,7 @@ pub unsafe fn registry_update_0(
     mut r: *mut registry,
     mut field: field,
     __args: Box<[VaArg]>,
-) -> i32 {
+) -> Result<i32, Exc> {
     let mut result: i32 = 0;
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
@@ -40,15 +41,15 @@ pub unsafe fn registry_update_0(
             }
         }
     };
-    return result;
+    return Ok(result);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut r: registry = registry {
         slot: std::ptr::null_mut(),
         level: 0_i64,
@@ -59,18 +60,18 @@ unsafe fn main_0() -> i32 {
             (&mut r as *mut registry),
             field_FIELD_SLOT,
             Box::new([(&mut payload as *mut i32).into(),])
-        )) == (0))
+        )?) == (0))
     );
     assert!(
         ((registry_update_0(
             (&mut r as *mut registry),
             field_FIELD_LEVEL,
             Box::new([(5_i64).into(),])
-        )) == (0))
+        )?) == (0))
     );
     assert!(((r.slot) == ((&mut payload as *mut i32) as *mut ::libc::c_void)));
     assert!(((*(r.slot as *mut i32)) == (7)));
     assert!(((r.level) == (5_i64)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -30,9 +32,9 @@ pub struct Meters {
     pub value: i32,
 }
 impl Meters {
-    pub fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return this.with(|__s| __s.value);
+        return Ok(this.with(|__s| __s.value));
     }
 }
 #[derive(TypeTraits)]
@@ -125,10 +127,10 @@ pub struct Gauge {
     pub value: i32,
 }
 impl Gauge {
-    pub fn operator_assign_1(this: LvalueRef<Self>, mut v: i32) -> LvalueRef<Gauge> {
+    pub fn operator_assign_1(this: LvalueRef<Self>, mut v: i32) -> Result<LvalueRef<Gauge>, Exc> {
         let this = this.as_pointer();
         field!(this, value).write((v * 2));
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
 }
 #[derive(TypeTraits)]
@@ -192,9 +194,9 @@ impl Name {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let widened: Value<(Value<i64>, Value<u32>)> = Rc::new(RefCell::new((
         Rc::new(RefCell::new((-1_i32 as i64))),
         Rc::new(RefCell::new((2_u32))),
@@ -222,10 +224,10 @@ fn main_0() -> i32 {
     let m: Value<Meters> = Rc::new(RefCell::new(Meters { value: 7 }));
     let from_operators: Value<(Value<i32>, Value<i64>)> = Rc::new(RefCell::new((
         Rc::new(RefCell::new(
-            ({ Meters::to_i32(LvalueRef::bind(m.as_pointer())) }),
+            ({ Meters::to_i32(LvalueRef::bind(m.as_pointer()))? }),
         )),
         Rc::new(RefCell::new(
-            (({ Meters::to_i32(LvalueRef::bind(m.as_pointer())) }) as i64),
+            (({ Meters::to_i32(LvalueRef::bind(m.as_pointer()))? }) as i64),
         )),
     )));
     assert!(({ ((*(*from_operators.borrow()).0.borrow()) == 7) }));
@@ -395,14 +397,14 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new(<Gauge>::default())),
         Rc::new(RefCell::new(0_i64)),
     )));
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (assigned.as_pointer()).bind_lvalue(),
         (ints.as_pointer()).bind_lvalue_const(),
     )
     .as_pointer();
     assert!(({ (*(*assigned.borrow()).0.borrow()).value } == 10));
     assert!(({ ((*(*assigned.borrow()).1.borrow()) == 6_i64) }));
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (assigned.as_pointer()).bind_lvalue(),
         ((Rc::new(RefCell::new((
             Rc::new(RefCell::new((7))),
@@ -479,7 +481,7 @@ fn main_0() -> i32 {
     )));
     assert!(({ (*(*from_string_literals.borrow()).0.borrow()).len } == 2));
     assert!(({ (*(*from_string_literals.borrow()).1.borrow()).len } == 3));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<i32>>,)> for Celsius {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<i32>>,)) {
@@ -549,8 +551,11 @@ impl AssignableFrom<LvalueRef<Const<i32>>> for Gauge {
         let lhs = lhs.as_pointer();
         let rhs = rhs.const_cast();
         LvalueRef::bind(
-            ({ Self::operator_assign_1(LvalueRef::bind((lhs).clone()), (rhs.read())) })
-                .as_pointer(),
+            ({
+                Self::operator_assign_1(LvalueRef::bind((lhs).clone()), (rhs.read()))
+                    .expect("unsupported exception")
+            })
+            .as_pointer(),
         )
     }
 }
@@ -559,8 +564,11 @@ impl AssignableFrom<RvalueRef<i32>> for Gauge {
         let lhs = lhs.as_pointer();
         let rhs = rhs.as_pointer();
         LvalueRef::bind(
-            ({ Self::operator_assign_1(LvalueRef::bind((lhs).clone()), (rhs.read())) })
-                .as_pointer(),
+            ({
+                Self::operator_assign_1(LvalueRef::bind((lhs).clone()), (rhs.read()))
+                    .expect("unsupported exception")
+            })
+            .as_pointer(),
         )
     }
 }
@@ -574,7 +582,9 @@ impl Constructor<(LvalueRef<Const<Celsius>>,)> for Tag {
 impl ConversionFunction<i32> for Meters {
     fn convert(__return: Ptr<i32>, from: RvalueRef<Self>) {
         let from = from.as_pointer();
-        __return.write(({ Self::to_i32(LvalueRef::bind((from).clone())) }));
+        __return.write(
+            ({ Self::to_i32(LvalueRef::bind((from).clone())).expect("unsupported exception") }),
+        );
     }
 }
 impl Constructor<()> for Gauge {

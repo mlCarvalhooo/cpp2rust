@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,16 +19,18 @@ pub struct Node {
     pub prev: *mut Node,
 }
 impl Node {
-    pub unsafe fn SetNext(this: LvalueRef<Self>, mut n: *mut Node) {
+    pub unsafe fn SetNext(this: LvalueRef<Self>, mut n: *mut Node) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Node);
         (*this).next = n;
+        Ok(())
     }
-    pub unsafe fn SetPrev(this: LvalueRef<Self>, mut p: *mut Node) {
+    pub unsafe fn SetPrev(this: LvalueRef<Self>, mut p: *mut Node) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Node);
         (*this).prev = p;
+        Ok(())
     }
 }
-pub unsafe fn Find_0(mut head: *mut Node, mut idx: i32) -> *mut Node {
+pub unsafe fn Find_0(mut head: *mut Node, mut idx: i32) -> Result<*mut Node, Exc> {
     let mut curr: *mut Node = head;
     {
         let mut i: i32 = 0;
@@ -38,9 +41,9 @@ pub unsafe fn Find_0(mut head: *mut Node, mut idx: i32) -> *mut Node {
             i.postfix_inc();
         }
     }
-    return curr;
+    return Ok(curr);
 }
-pub unsafe fn FindBack_1(mut tail: *mut Node, mut idx: i32) -> *mut Node {
+pub unsafe fn FindBack_1(mut tail: *mut Node, mut idx: i32) -> Result<*mut Node, Exc> {
     let mut curr: *mut Node = tail;
     {
         let mut i: i32 = 0;
@@ -51,19 +54,20 @@ pub unsafe fn FindBack_1(mut tail: *mut Node, mut idx: i32) -> *mut Node {
             i.postfix_inc();
         }
     }
-    return curr;
+    return Ok(curr);
 }
-pub unsafe fn Append_2(head: LvalueRef<Node>, new_node: LvalueRef<Node>) {
+pub unsafe fn Append_2(head: LvalueRef<Node>, new_node: LvalueRef<Node>) -> Result<(), Exc> {
     let head = (head.as_ptr() as *mut Node);
     let new_node = (new_node.as_ptr() as *mut Node);
     let mut curr: *mut Node = (head);
     'loop_: while !(((*curr).next).is_null()) {
         curr = (*curr).next;
     }
-    Node::SetNext(LvalueRef::bind(&raw mut (*curr)), (new_node));
-    Node::SetPrev(LvalueRef::bind(&raw mut (*new_node)), curr);
+    Node::SetNext(LvalueRef::bind(&raw mut (*curr)), (new_node))?;
+    Node::SetPrev(LvalueRef::bind(&raw mut (*new_node)), curr)?;
+    Ok(())
 }
-pub unsafe fn Delete_3(mut head: *mut Node, mut val: i32) -> *mut Node {
+pub unsafe fn Delete_3(mut head: *mut Node, mut val: i32) -> Result<*mut Node, Exc> {
     let mut curr: *mut Node = head;
     'loop_: while !((curr).is_null()) {
         if (((*curr).val) == (val)) {
@@ -76,29 +80,29 @@ pub unsafe fn Delete_3(mut head: *mut Node, mut val: i32) -> *mut Node {
                 (*next).prev = prev;
             }
             if !((prev).is_null()) {
-                return head;
+                return Ok(head);
             } else {
-                return next;
+                return Ok(next);
             }
         }
         curr = (*curr).next;
     }
-    return head;
+    return Ok(head);
 }
-pub unsafe fn Tail_4(mut head: *mut Node) -> *mut Node {
+pub unsafe fn Tail_4(mut head: *mut Node) -> Result<*mut Node, Exc> {
     let mut curr: *mut Node = head;
     'loop_: while !(((*curr).next).is_null()) {
         curr = (*curr).next;
     }
-    return curr;
+    return Ok(curr);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut n0: Node = Node {
         val: 5,
         next: std::ptr::null_mut(),
@@ -140,46 +144,46 @@ unsafe fn main_0() -> i32 {
         next: std::ptr::null_mut(),
         prev: std::ptr::null_mut(),
     };
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n1));
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n2));
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n3));
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n4));
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n5));
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n6));
-    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n7));
-    head = Delete_3(head, 5);
-    head = Delete_3(head, 0);
-    head = Delete_3(head, -2_i32);
-    let mut tail: *mut Node = Tail_4(head);
-    assert!((((*Find_0(head, 0,)).val) == (4)));
-    assert!((((*Find_0(head, 1,)).val) == (3)));
-    assert!((((*Find_0(head, 2,)).val) == (2)));
-    assert!((((*Find_0(head, 3,)).val) == (1)));
-    assert!((((*Find_0(head, 4,)).val) == (-1_i32)));
-    assert!(((Find_0(head, 5,)).is_null()));
-    assert!((((*FindBack_1(tail, 0,)).val) == (-1_i32)));
-    assert!((((*FindBack_1(tail, 1,)).val) == (1)));
-    assert!((((*FindBack_1(tail, 2,)).val) == (2)));
-    assert!((((*FindBack_1(tail, 3,)).val) == (3)));
-    assert!((((*FindBack_1(tail, 4,)).val) == (4)));
-    assert!((((*FindBack_1(tail, 4,)).prev).is_null()));
-    assert!((((*(*Find_0(head, 0,)).next).val) == (3)));
-    assert!((((*(*(*Find_0(head, 1,)).next).next).val) == (1)));
-    assert!((((*(*Find_0(head, 2,)).prev).val) == (3)));
-    assert!((((*Find_0(head, 4,)).next).is_null()));
-    assert!((((*(*(*FindBack_1(tail, 1,)).prev).prev).val) == (3)));
-    (*(*Find_0(head, 0)).next).val = 30;
-    assert!((((*Find_0(head, 1,)).val) == (30)));
-    (*(*Find_0(head, 1)).next).val = (((*Find_0(head, 0)).val) + ((*Find_0(head, 3)).val));
-    assert!((((*Find_0(head, 2,)).val) == ((4) + (1))));
-    let mut sum: i32 = ((((((*Find_0(head, 0)).val) + ((*Find_0(head, 1)).val))
-        + ((*Find_0(head, 2)).val))
-        + ((*Find_0(head, 3)).val))
-        + ((*Find_0(head, 4)).val));
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n1))?;
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n2))?;
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n3))?;
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n4))?;
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n5))?;
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n6))?;
+    Append_2(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n7))?;
+    head = Delete_3(head, 5)?;
+    head = Delete_3(head, 0)?;
+    head = Delete_3(head, -2_i32)?;
+    let mut tail: *mut Node = Tail_4(head)?;
+    assert!((((*Find_0(head, 0,)?).val) == (4)));
+    assert!((((*Find_0(head, 1,)?).val) == (3)));
+    assert!((((*Find_0(head, 2,)?).val) == (2)));
+    assert!((((*Find_0(head, 3,)?).val) == (1)));
+    assert!((((*Find_0(head, 4,)?).val) == (-1_i32)));
+    assert!(((Find_0(head, 5,)?).is_null()));
+    assert!((((*FindBack_1(tail, 0,)?).val) == (-1_i32)));
+    assert!((((*FindBack_1(tail, 1,)?).val) == (1)));
+    assert!((((*FindBack_1(tail, 2,)?).val) == (2)));
+    assert!((((*FindBack_1(tail, 3,)?).val) == (3)));
+    assert!((((*FindBack_1(tail, 4,)?).val) == (4)));
+    assert!((((*FindBack_1(tail, 4,)?).prev).is_null()));
+    assert!((((*(*Find_0(head, 0,)?).next).val) == (3)));
+    assert!((((*(*(*Find_0(head, 1,)?).next).next).val) == (1)));
+    assert!((((*(*Find_0(head, 2,)?).prev).val) == (3)));
+    assert!((((*Find_0(head, 4,)?).next).is_null()));
+    assert!((((*(*(*FindBack_1(tail, 1,)?).prev).prev).val) == (3)));
+    (*(*Find_0(head, 0)?).next).val = 30;
+    assert!((((*Find_0(head, 1,)?).val) == (30)));
+    (*(*Find_0(head, 1)?).next).val = (((*Find_0(head, 0)?).val) + ((*Find_0(head, 3)?).val));
+    assert!((((*Find_0(head, 2,)?).val) == ((4) + (1))));
+    let mut sum: i32 = ((((((*Find_0(head, 0)?).val) + ((*Find_0(head, 1)?).val))
+        + ((*Find_0(head, 2)?).val))
+        + ((*Find_0(head, 3)?).val))
+        + ((*Find_0(head, 4)?).val));
     assert!(((sum) == (((((4) + (30)) + (5)) + (1)) + (-1_i32))));
-    assert!(((((*Find_0(head, 0,)).val) + ((*FindBack_1(tail, 0,)).val)) == ((4) + (-1_i32))));
-    assert!((((*(*Find_0(head, 2,)).next).val) == ((*FindBack_1(tail, 1,)).val)));
-    assert!((((*Find_0(head, 0,)).prev) == ((*FindBack_1(tail, 4,)).prev)));
-    return 0;
+    assert!(((((*Find_0(head, 0,)?).val) + ((*FindBack_1(tail, 0,)?).val)) == ((4) + (-1_i32))));
+    assert!((((*(*Find_0(head, 2,)?).next).val) == ((*FindBack_1(tail, 1,)?).val)));
+    assert!((((*Find_0(head, 0,)?).prev) == ((*FindBack_1(tail, 4,)?).prev)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

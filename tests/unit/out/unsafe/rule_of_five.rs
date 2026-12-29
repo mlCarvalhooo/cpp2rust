@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -118,18 +119,18 @@ impl MoveAssignable for Buffer {
         return LvalueRef::bind(&mut (*this));
     }
 }
-pub unsafe fn make_3(__return: *mut Buffer, mut size: i32) {
+pub unsafe fn make_3(__return: *mut Buffer, mut size: i32) -> Result<(), Exc> {
     object!(b, Buffer::constructor_1(size));
     Buffer::constructor_3(__return, RvalueRef::bind(&mut b));
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     {
         object!(a, Buffer::constructor_1(4));
         object!(b, Buffer::constructor_2(LvalueRef::bind(&a)));
@@ -147,7 +148,7 @@ unsafe fn main_0() -> i32 {
         );
         assert!((((a.size) == (0)) && ((a.data[(0) as usize]) == (-1_i32))));
         assert!((((c.size) == (4)) && ((c.data[(3) as usize]) == (3))));
-        object!(d, (Buffer), |d| make_3(d, 2,));
+        object!(d, (Buffer), |d| make_3(d, 2,)?);
         assert!(
             (((d.size) == (2))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)) == (2)))
@@ -172,7 +173,7 @@ unsafe fn main_0() -> i32 {
         );
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const alive_0);

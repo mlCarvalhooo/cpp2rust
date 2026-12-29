@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -18,19 +20,19 @@ pub struct Pair {
     pub y: i32,
 }
 impl Pair {
-    pub fn operator_lt(this: LvalueRef<Self>, other: LvalueRef<Const<Pair>>) -> bool {
+    pub fn operator_lt(this: LvalueRef<Self>, other: LvalueRef<Const<Pair>>) -> Result<bool, Exc> {
         let this = this.as_pointer();
         let other = other.const_cast();
-        return ({ this.with(|__s| __s.x) } < { other.with(|__s| __s.x) })
+        return Ok(({ this.with(|__s| __s.x) } < { other.with(|__s| __s.x) })
             || (({ this.with(|__s| __s.x) } == { other.with(|__s| __s.x) })
-                && ({ this.with(|__s| __s.y) } < { other.with(|__s| __s.y) }));
+                && ({ this.with(|__s| __s.y) } < { other.with(|__s| __s.y) })));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let pair1: Value<Pair> = Rc::new(RefCell::new(Pair { x: 1, y: 2 }));
     let pair2: Value<Pair> = Rc::new(RefCell::new(Pair { x: 1, y: 3 }));
     assert!(
@@ -38,9 +40,9 @@ fn main_0() -> i32 {
             Pair::operator_lt(
                 LvalueRef::bind(pair1.as_pointer()),
                 LvalueRef::bind(pair2.as_pointer()),
-            )
+            )?
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

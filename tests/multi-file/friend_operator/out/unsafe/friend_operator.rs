@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -19,81 +20,81 @@ pub struct S {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut s1: S = S { a: 1, b: 2 };
     let mut s2: S = S { a: 1, b: 2 };
     let mut s3: S = S { a: 1, b: 3 };
     assert!(
         ({
             let _x: *const S = &s1;
-            operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(&s2))
+            operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(&s2))?
         })
     );
     assert!(
         ({
             let _x: *const S = &s1;
-            operator_ne_1(LvalueRef::bind(_x), LvalueRef::bind(&s3))
+            operator_ne_1(LvalueRef::bind(_x), LvalueRef::bind(&s3))?
         })
     );
     assert!(
         (!({
             let _x: *const S = &s1;
-            operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(&s3))
+            operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(&s3))?
         }))
     );
     assert!(
         ({
             let _x: *const S = &s1;
-            operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(&s3))
+            operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(&s3))?
         })
     );
     assert!(
         (!({
             let _x: *const S = &s3;
-            operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(&s1))
+            operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(&s1))?
         }))
     );
-    assert!(((compare_3(LvalueRef::bind(&s1), LvalueRef::bind(&s3),)) == (-1_i32)));
-    assert!(((compare_3(LvalueRef::bind(&s3), LvalueRef::bind(&s1),)) == (1)));
-    assert!(((compare_3(LvalueRef::bind(&s1), LvalueRef::bind(&s2),)) == (0)));
-    return 0;
+    assert!(((compare_3(LvalueRef::bind(&s1), LvalueRef::bind(&s3),)?) == (-1_i32)));
+    assert!(((compare_3(LvalueRef::bind(&s3), LvalueRef::bind(&s1),)?) == (1)));
+    assert!(((compare_3(LvalueRef::bind(&s1), LvalueRef::bind(&s2),)?) == (0)));
+    return Ok(0);
 }
-pub unsafe fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
+pub unsafe fn operator_eq_0(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> Result<bool, Exc> {
     let x = (x.as_ptr() as *const S);
     let y = (y.as_ptr() as *const S);
-    return (((*x).a) == ((*y).a)) && (((*x).b) == ((*y).b));
+    return Ok((((*x).a) == ((*y).a)) && (((*x).b) == ((*y).b)));
 }
-pub unsafe fn operator_ne_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
+pub unsafe fn operator_ne_1(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> Result<bool, Exc> {
     let x = (x.as_ptr() as *const S);
     let y = (y.as_ptr() as *const S);
-    return !({
+    return Ok(!({
         let _x: *const S = x;
-        operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(y))
-    });
+        operator_eq_0(LvalueRef::bind(_x), LvalueRef::bind(y))?
+    }));
 }
-pub unsafe fn operator_lt_2(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> bool {
+pub unsafe fn operator_lt_2(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> Result<bool, Exc> {
     let x = (x.as_ptr() as *const S);
     let y = (y.as_ptr() as *const S);
-    return (((*x).a) < ((*y).a)) || ((((*x).a) == ((*y).a)) && (((*x).b) < ((*y).b)));
+    return Ok((((*x).a) < ((*y).a)) || ((((*x).a) == ((*y).a)) && (((*x).b) < ((*y).b))));
 }
-pub unsafe fn compare_3(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> i32 {
+pub unsafe fn compare_3(x: LvalueRef<Const<S>>, y: LvalueRef<Const<S>>) -> Result<i32, Exc> {
     let x = (x.as_ptr() as *const S);
     let y = (y.as_ptr() as *const S);
     if ({
         let _x: *const S = x;
-        operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(y))
+        operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(y))?
     }) {
-        return -1_i32;
+        return Ok(-1_i32);
     }
     if ({
         let _x: *const S = y;
-        operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(x))
+        operator_lt_2(LvalueRef::bind(_x), LvalueRef::bind(x))?
     }) {
-        return 1;
+        return Ok(1);
     }
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,9 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn unused_param_0(mut x: i32) {}
+pub fn unused_param_0(mut x: i32) -> Result<(), Exc> {
+    Ok(())
+}
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
@@ -30,16 +34,19 @@ impl NonTrivial {
         CxxVector::construct((field_ptr!(this, data)), ());
     }
 }
-pub fn unused_ref_param_1(x: LvalueRef<Const<NonTrivial>>) {
+pub fn unused_ref_param_1(x: LvalueRef<Const<NonTrivial>>) -> Result<(), Exc> {
     let x = x.const_cast();
+    Ok(())
 }
-pub fn unused_ptr_param_2(mut p: Ptr<NonTrivial>) {}
+pub fn unused_ptr_param_2(mut p: Ptr<NonTrivial>) -> Result<(), Exc> {
+    Ok(())
+}
 thread_local!(
     pub static side_effect_counter_3: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn bump_and_return_4() -> i32 {
+pub fn bump_and_return_4() -> Result<i32, Exc> {
     (*side_effect_counter_3.with(Value::clone).borrow_mut()).prefix_inc();
-    return side_effect_counter_3.with(|rc| *rc.borrow());
+    return Ok(side_effect_counter_3.with(|rc| *rc.borrow()));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -70,15 +77,16 @@ impl NonCopyable {
         field!(this, value).write(None);
     }
 }
-pub fn unused_noncopyable_param_5(x: LvalueRef<Const<NonCopyable>>) {
+pub fn unused_noncopyable_param_5(x: LvalueRef<Const<NonCopyable>>) -> Result<(), Exc> {
     let x = x.const_cast();
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ unused_param_0(42) });
+fn main_0() -> Result<i32, Exc> {
+    ({ unused_param_0(42)? });
     let mut y: i32 = 5;
     let mut z: i32 = {
         7
@@ -93,21 +101,21 @@ fn main_0() -> i32 {
     };
     assert!((w == 3));
     assert!(({ ((*counter.borrow()) == 3) }));
-    &({ bump_and_return_4() });
+    _ = &({ bump_and_return_4()? });
     assert!((side_effect_counter_3.with(|rc| *rc.borrow()) == 1));
     let mut v: i32 = {
-        &({ bump_and_return_4() });
+        _ = &({ bump_and_return_4()? });
         99
     };
     assert!((side_effect_counter_3.with(|rc| *rc.borrow()) == 2));
     assert!((v == 99));
-    ();
-    ();
+    _ = ();
+    _ = ();
     let mut err: i32 = 0;
-    (&(err = 42));
+    _ = (&(err = 42));
     assert!((err == 42));
     let mut chosen: i32 = {
-        &(err = 7);
+        _ = &(err = 7);
         123
     };
     assert!((err == 7));
@@ -121,16 +129,16 @@ fn main_0() -> i32 {
     let h: Value<Holder> = Rc::new(RefCell::new(Holder { field: 17 }));
     let mut hp: Ptr<Holder> = (h.as_pointer());
     object!(nt, NonTrivial::constructor_1());
-    ({ unused_ref_param_1(LvalueRef::bind(nt.as_pointer())) });
-    ({ unused_ptr_param_2((nt.as_pointer())) });
+    ({ unused_ref_param_1(LvalueRef::bind(nt.as_pointer()))? });
+    ({ unused_ptr_param_2((nt.as_pointer()))? });
     let g: Value<NonCopyable> = Rc::new(RefCell::new(NonCopyable {
         value: Some(new_object::<i32, _, _>(9)),
     }));
     let _dtor_g = DestroyGuard::new(&g);
-    ();
-    ({ unused_noncopyable_param_5(LvalueRef::bind(g.as_pointer())) });
+    _ = ();
+    ({ unused_noncopyable_param_5(LvalueRef::bind(g.as_pointer()))? });
     assert!(((({ ((*g.borrow()).value).as_pointer() }).read()) == 9));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = side_effect_counter_3.with(|_| ());

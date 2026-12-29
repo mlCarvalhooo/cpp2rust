@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -8,19 +9,21 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut counter_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn inc_1() {
+pub unsafe fn inc_1() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut counter_0)) += 1;
+    Ok(())
 }
-pub unsafe fn dec_2() {
+pub unsafe fn dec_2() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut counter_0)) -= 1;
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut h: i32 = 15;
     let h_ref1: *mut i32 = &mut h;
     (*h_ref1) = 16;
@@ -86,18 +89,18 @@ unsafe fn main_0() -> i32 {
     (*ap) = 40;
     assert!(((a) == (40)));
     if ((a) < (b)) {
-        inc_1();
+        inc_1()?;
     } else {
-        dec_2();
+        dec_2()?;
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_0)) == (-1_i32)));
     if ((a) > (b)) {
-        inc_1();
+        inc_1()?;
     } else {
-        dec_2();
+        dec_2()?;
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_0)) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const counter_0);

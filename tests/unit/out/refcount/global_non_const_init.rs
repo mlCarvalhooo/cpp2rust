@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,27 +8,27 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn next_0() -> i32 {
-    return (*(*counter_1.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn next_0() -> Result<i32, Exc> {
+    return Ok((*(*counter_1.with(Value::clone).borrow_mut()).prefix_inc()));
 }
 thread_local!(
     static counter_1: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn marker_2(mut tag: u8) -> u8 {
-    return ((((tag as i32) << 3) | 2) as u8);
+pub fn marker_2(mut tag: u8) -> Result<u8, Exc> {
+    return Ok(((((tag as i32) << 3) | 2) as u8));
 }
 thread_local!(
     pub static signature_3: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
-        ({ marker_2(1_u8) }),
+        ({ marker_2(1_u8).unwrap() }),
         4_u8,
         (('B' as i8) as u8),
     ])));
 );
 thread_local!(
-    pub static single_4: Value<u8> = Rc::new(RefCell::new(({ marker_2(2_u8) })));
+    pub static single_4: Value<u8> = Rc::new(RefCell::new(({ marker_2(2_u8).unwrap() })));
 );
 thread_local!(
-    pub static from_call_5: Value<i32> = Rc::new(RefCell::new(({ next_0() })));
+    pub static from_call_5: Value<i32> = Rc::new(RefCell::new(({ next_0().unwrap() })));
 );
 thread_local!(
     pub static depends_on_call_6: Value<i32> =
@@ -51,7 +53,11 @@ impl Ctor {
 }
 impl Default for Ctor {
     fn default() -> Self {
-        { Ctor { v: ({ next_0() }) } }
+        {
+            Ctor {
+                v: ({ next_0().expect("unsupported exception") }),
+            }
+        }
     }
 }
 thread_local!(
@@ -93,13 +99,14 @@ thread_local!(
 #[byte_size(1)]
 pub struct Holder {}
 thread_local!(
-    pub static member_10: Value<i32> = Rc::new(RefCell::new(({ next_0() })));
+    pub static member_10: Value<i32> = Rc::new(RefCell::new(({ next_0().unwrap() })));
 );
-pub fn local_static_12() -> i32 {
-    return (once_13.with(|rc| *rc.borrow()) + { local_ctor_14.with(|rc| *rc.borrow()).v });
+pub fn local_static_12() -> Result<i32, Exc> {
+    return Ok((once_13.with(|rc| *rc.borrow()) + { local_ctor_14.with(|rc| *rc.borrow()).v }));
 }
 thread_local!(
-    static once_13: Value<i32> = Rc::new(RefCell::new(({ next_0() })));
+    static once_13: Value<i32> =
+        Rc::new(RefCell::new(({ next_0().expect("unsupported exception") })));
 );
 thread_local!(
     static local_ctor_14: Value<Ctor> = Rc::new(RefCell::new({
@@ -121,8 +128,8 @@ impl Singleton {
     pub fn constructor_1(this: Ptr<Self>) {
         this.write(<Self as Default>::default());
     }
-    pub fn instance() -> LvalueRef<Singleton> {
-        return LvalueRef::bind(s_15.with(|v| v.as_pointer()));
+    pub fn instance() -> Result<LvalueRef<Singleton>, Exc> {
+        return Ok(LvalueRef::bind(s_15.with(|v| v.as_pointer())));
     }
 }
 impl Default for Singleton {
@@ -135,9 +142,9 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(
         ((({
             let __idx0 = (0) as usize;
@@ -168,20 +175,21 @@ fn main_0() -> i32 {
     );
     assert!((member_10.with(|rc| *rc.borrow()) == 3));
     assert!(({ inline_member_11.with(|rc| *rc.borrow()).v } == 5));
-    assert!((({ local_static_12() }) == 7));
-    assert!((({ local_static_12() }) == 7));
-    field!(({ Singleton::instance() }).as_pointer(), hits).with_mut(|__v| __v.postfix_inc());
-    field!(({ Singleton::instance() }).as_pointer(), hits).with_mut(|__v| __v.postfix_inc());
+    assert!((({ local_static_12()? }) == 7));
+    assert!((({ local_static_12()? }) == 7));
+    field!(({ Singleton::instance()? }).as_pointer(), hits).with_mut(|__v| __v.postfix_inc());
+    field!(({ Singleton::instance()? }).as_pointer(), hits).with_mut(|__v| __v.postfix_inc());
     assert!(
-        (({ Singleton::instance() })
+        (({ Singleton::instance()? })
             .as_pointer()
             .with(|__s| __s.hits)
             == 2)
     );
     assert!(
-        ((({ Singleton::instance() }).as_pointer()) == (({ Singleton::instance() }).as_pointer()))
+        ((({ Singleton::instance()? }).as_pointer())
+            == (({ Singleton::instance()? }).as_pointer()))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = signature_3.with(|_| ());

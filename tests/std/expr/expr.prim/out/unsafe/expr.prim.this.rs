@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -24,12 +25,13 @@ impl p1_default_member_initializer_names_object_Holder {
         assert!((((*(*this).self_).value) == (value)));
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(
         holder,
         p1_default_member_initializer_names_object_Holder::constructor_1(4)
     );
     assert!(((holder.value) == (4)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -49,12 +51,13 @@ impl p1_mem_initializer_names_object_Holder {
         assert!((((*this).value) == ((value) + (1))));
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(
         holder,
         p1_mem_initializer_names_object_Holder::constructor_1(4)
     );
     assert!(((holder.value) == (5)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -69,14 +72,14 @@ impl p1_this_is_a_copy_of_the_pointer_Node {
     pub unsafe fn advance(
         this: LvalueRef<Self>,
         cursor: LvalueRef<*mut p1_this_is_a_copy_of_the_pointer_Node>,
-    ) -> i32 {
+    ) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut p1_this_is_a_copy_of_the_pointer_Node);
         let cursor = (cursor.as_ptr() as *mut *mut p1_this_is_a_copy_of_the_pointer_Node);
         (*cursor) = (*this).next;
-        return (*this).value;
+        return Ok((*this).value);
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut second: p1_this_is_a_copy_of_the_pointer_Node = p1_this_is_a_copy_of_the_pointer_Node {
         value: 2,
         next: std::ptr::null_mut(),
@@ -93,21 +96,22 @@ pub unsafe fn test_2() {
             p1_this_is_a_copy_of_the_pointer_Node::advance(
                 LvalueRef::bind(&raw mut (*cursor)),
                 LvalueRef::bind(_cursor),
-            )
+            )?
         }) == (1))
     );
     assert!(((cursor) == (&mut second as *mut p1_this_is_a_copy_of_the_pointer_Node)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

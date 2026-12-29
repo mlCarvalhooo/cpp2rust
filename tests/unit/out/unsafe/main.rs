@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -20,10 +21,10 @@ pub fn main() {
     argv.push(::std::ptr::null_mut());
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0((argv.len() - 1) as i32, argv.as_mut_ptr()) as i32)
+        libcc2rs::cpp2rust_exit(main_0((argv.len() - 1) as i32, argv.as_mut_ptr()).unwrap() as i32)
     }
 }
-unsafe fn main_0(mut argc: i32, mut argv: *mut *mut libc::c_char) -> i32 {
+unsafe fn main_0(mut argc: i32, mut argv: *mut *mut libc::c_char) -> Result<i32, Exc> {
     let mut s: Vec<libc::c_char> = {
         let mut __tmp_0 = { (*argv.offset((0) as isize)).cast_const() };
         std::slice::from_raw_parts(
@@ -36,6 +37,6 @@ unsafe fn main_0(mut argc: i32, mut argv: *mut *mut libc::c_char) -> i32 {
     assert!(((argc) == (1)));
     assert!((((s).len() - 1) > (0_usize)));
     assert!((((argc) + ((((s).len() - 1) > (0_usize)) as i32)) == (2)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

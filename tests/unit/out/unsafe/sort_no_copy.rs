@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -58,15 +59,21 @@ impl Default for Tracked {
         unsafe { Tracked { v: 0 } }
     }
 }
-pub unsafe fn operator_lt_1(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
+pub unsafe fn operator_lt_1(
+    a: LvalueRef<Const<Tracked>>,
+    b: LvalueRef<Const<Tracked>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Tracked);
     let b = (b.as_ptr() as *const Tracked);
-    return (((*a).v) < ((*b).v));
+    return Ok((((*a).v) < ((*b).v)));
 }
-pub unsafe fn greater_2(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
+pub unsafe fn greater_2(
+    a: LvalueRef<Const<Tracked>>,
+    b: LvalueRef<Const<Tracked>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Tracked);
     let b = (b.as_ptr() as *const Tracked);
-    return (((*a).v) > ((*b).v));
+    return Ok((((*a).v) > ((*b).v)));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -85,10 +92,13 @@ impl MoveOnly {
         (&raw mut (*this).v).write((*_a0).v);
     }
 }
-pub unsafe fn operator_lt_3(a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>) -> bool {
+pub unsafe fn operator_lt_3(
+    a: LvalueRef<Const<MoveOnly>>,
+    b: LvalueRef<Const<MoveOnly>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const MoveOnly);
     let b = (b.as_ptr() as *const MoveOnly);
-    return (((*a).v) < ((*b).v));
+    return Ok((((*a).v) < ((*b).v)));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -118,23 +128,29 @@ impl Bag {
         Constructor::construct((&raw mut (*this).items), ());
     }
 }
-pub unsafe fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
+pub unsafe fn operator_lt_4(
+    a: LvalueRef<Const<Bag>>,
+    b: LvalueRef<Const<Bag>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Bag);
     let b = (b.as_ptr() as *const Bag);
-    return ((((*a).items).size()) < (((*b).items).size()));
+    return Ok(((((*a).items).size()) < (((*b).items).size())));
 }
-pub unsafe fn operator_eq_5(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
+pub unsafe fn operator_eq_5(
+    a: LvalueRef<Const<Bag>>,
+    b: LvalueRef<Const<Bag>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Bag);
     let b = (b.as_ptr() as *const Bag);
-    return ((((*a).items).size()) == (((*b).items).size()));
+    return Ok(((((*a).items).size()) == (((*b).items).size())));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut arr: [Tracked; 5] = ZeroInitialization::zero_init();
     {
         Tracked::constructor_2(&raw mut (*&raw mut arr)[0], 3);
@@ -199,19 +215,19 @@ unsafe fn main_0() -> i32 {
         ()
     ));
     CxxVector::reserve((&mut vec_).bind_lvalue(), (4_usize));
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut vec_).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (2)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut vec_).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (7)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut vec_).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (1)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut vec_).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (8)),),
     );
@@ -270,10 +286,14 @@ unsafe fn main_0() -> i32 {
         (&mut ((vec_).begin())).bind_parameter_object(),
         (&mut ((vec_).end())).bind_parameter_object(),
         (&mut (Some(
-            greater_2 as unsafe fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> bool,
+            greater_2
+                as unsafe fn(
+                    LvalueRef<Const<Tracked>>,
+                    LvalueRef<Const<Tracked>>,
+                ) -> Result<bool, Exc>,
         )))
             .bind_parameter_object(),
-    );
+    )?;
     assert!(
         ((((*(vec_).element((0_usize))).v) == (8)) && (((*(vec_).element((3_usize))).v) == (1)))
     );
@@ -281,17 +301,19 @@ unsafe fn main_0() -> i32 {
     stable_sort(
         (&mut ((vec_).begin())).bind_parameter_object(),
         (&mut ((vec_).end())).bind_parameter_object(),
-        (&mut (FnPtr::<fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> bool>::new(
-            |a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>| -> bool {
+        (&mut (FnPtr::<
+            fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> Result<bool, Exc>,
+        >::new(
+            |a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>| -> Result<bool, Exc> {
                 unsafe {
                     let a = (a.as_ptr() as *const Tracked);
                     let b = (b.as_ptr() as *const Tracked);
-                    return (((*a).v) < ((*b).v));
+                    return Ok((((*a).v) < ((*b).v)));
                 }
             },
         )))
             .bind_parameter_object(),
-    );
+    )?;
     assert!(
         ((((*(vec_).element((0_usize))).v) == (1)) && (((*(vec_).element((3_usize))).v) == (8)))
     );
@@ -311,10 +333,13 @@ unsafe fn main_0() -> i32 {
             (&mut ((vec_).end())).bind_parameter_object(),
             (&mut (Some(
                 greater_2
-                    as unsafe fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> bool,
+                    as unsafe fn(
+                        LvalueRef<Const<Tracked>>,
+                        LvalueRef<Const<Tracked>>,
+                    ) -> Result<bool, Exc>,
             )))
                 .bind_parameter_object(),
-        )
+        )?
     };
     assert!(
         (((((*(vec_).element((0_usize))).v) == (1)) && (((*(vec_).element((1_usize))).v) == (8)))
@@ -326,15 +351,15 @@ unsafe fn main_0() -> i32 {
         Bag::constructor_1(&raw mut (*&raw mut bags)[__tmp_5]);
     }
     let _dtor_bags = DestroyGuard::new(&raw mut bags);
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut bags[(0) as usize].items).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (1)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut bags[(0) as usize].items).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (2)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut bags[(2) as usize].items).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (3)),),
     );
@@ -392,15 +417,15 @@ unsafe fn main_0() -> i32 {
         (bag_vec),
         ((3_usize),)
     ));
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut (*(bag_vec).element((1_usize))).items).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (4)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut (*(bag_vec).element((1_usize))).items).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (5)),),
     );
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut (*(bag_vec).element((2_usize))).items).bind_lvalue(),
         (<RvalueRef<i32>>::bind(&mut (6)),),
     );
@@ -591,17 +616,17 @@ unsafe fn main_0() -> i32 {
         (CxxVector<MoveOnly>),
         |moves| Constructor::construct((moves), ())
     );
-    &mut *CxxVector::emplace_back((&mut moves).bind_lvalue(), {
+    _ = &mut *CxxVector::emplace_back((&mut moves).bind_lvalue(), {
         let mut __v: MoveOnly = ZeroInitialization::zero_init();
         MoveOnly::constructor_1(&raw mut __v, 3);
         __v
     });
-    &mut *CxxVector::emplace_back((&mut moves).bind_lvalue(), {
+    _ = &mut *CxxVector::emplace_back((&mut moves).bind_lvalue(), {
         let mut __v: MoveOnly = ZeroInitialization::zero_init();
         MoveOnly::constructor_1(&raw mut __v, 1);
         __v
     });
-    &mut *CxxVector::emplace_back((&mut moves).bind_lvalue(), {
+    _ = &mut *CxxVector::emplace_back((&mut moves).bind_lvalue(), {
         let mut __v: MoveOnly = ZeroInitialization::zero_init();
         MoveOnly::constructor_1(&raw mut __v, 2);
         __v
@@ -658,23 +683,25 @@ unsafe fn main_0() -> i32 {
     stable_sort(
         (&mut ((moves).begin())).bind_parameter_object(),
         (&mut ((moves).end())).bind_parameter_object(),
-        (&mut (FnPtr::<fn(LvalueRef<Const<MoveOnly>>, LvalueRef<Const<MoveOnly>>) -> bool>::new(
-            |a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>| -> bool {
+        (&mut (FnPtr::<
+            fn(LvalueRef<Const<MoveOnly>>, LvalueRef<Const<MoveOnly>>) -> Result<bool, Exc>,
+        >::new(
+            |a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>| -> Result<bool, Exc> {
                 unsafe {
                     let a = (a.as_ptr() as *const MoveOnly);
                     let b = (b.as_ptr() as *const MoveOnly);
-                    return (((*a).v) > ((*b).v));
+                    return Ok((((*a).v) > ((*b).v)));
                 }
             },
         )))
             .bind_parameter_object(),
-    );
+    )?;
     assert!(
         (((((*(moves).element((0_usize))).v) == (3))
             && (((*(moves).element((1_usize))).v) == (2)))
             && (((*(moves).element((2_usize))).v) == (1)))
     );
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0));
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)));
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Tracked {
     type Result = bool;
@@ -685,6 +712,7 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             ({
                 let _a: *const Self = a;
                 operator_lt_1(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -701,7 +729,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
         let (args,) = __args;
         let a = (a.as_ptr() as *mut CxxAllocator<Self>);
         let args = (args.as_ptr() as *mut i32);
-        &({
+        _ = &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
             Tracked::constructor_2(__p, (*args));
             __p
@@ -717,6 +745,7 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             ({
                 let _a: *const Self = a;
                 operator_lt_4(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -730,6 +759,7 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for 
             ({
                 let _a: *const Self = a;
                 operator_eq_5(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -743,6 +773,7 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>> for Bag {
             ({
                 let _a: *const Self = a;
                 operator_lt_4(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -756,6 +787,7 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             ({
                 let _a: *const Self = a;
                 operator_lt_3(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }

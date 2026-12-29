@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_close_0() {
+pub unsafe fn test_close_0() -> Result<(), Exc> {
     let mut fds: [i32; 2] = [0_i32; 2];
     assert!(((libc::pipe((fds.as_mut_ptr()))) == (0)));
     assert!(((libc::close((fds[(0) as usize]))) == (0)));
@@ -20,13 +21,14 @@ pub unsafe fn test_close_0() {
         )) == (-1_i32 as isize))
     );
     assert!(((libc::close((fds[(1) as usize]))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_lseek_1() {
+pub unsafe fn test_lseek_1() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_lseek_test.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
     assert!((!((fp).is_null())));
-    libc::fputs(((c"hello world".as_ptr().cast_mut()).cast_const()), (fp));
+    _ = libc::fputs(((c"hello world".as_ptr().cast_mut()).cast_const()), (fp));
     assert!(((libc::fclose((fp))) == (0)));
     fp = libc::fopen((path), ((c"rb".as_ptr().cast_mut()).cast_const()));
     assert!((!((fp).is_null())));
@@ -62,14 +64,15 @@ pub unsafe fn test_lseek_1() {
         }) == (0))
     );
     assert!(((libc::fclose((fp))) == (0)));
-    libc::unlink((path));
+    _ = libc::unlink((path));
+    Ok(())
 }
-pub unsafe fn test_read_2() {
+pub unsafe fn test_read_2() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_read_test.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
     assert!((!((fp).is_null())));
-    libc::fputs(((c"hello world".as_ptr().cast_mut()).cast_const()), (fp));
+    _ = libc::fputs(((c"hello world".as_ptr().cast_mut()).cast_const()), (fp));
     assert!(((libc::fclose((fp))) == (0)));
     fp = libc::fopen((path), ((c"rb".as_ptr().cast_mut()).cast_const()));
     assert!((!((fp).is_null())));
@@ -99,9 +102,10 @@ pub unsafe fn test_read_2() {
         }) == (0))
     );
     assert!(((libc::fclose((fp))) == (0)));
-    libc::unlink((path));
+    _ = libc::unlink((path));
+    Ok(())
 }
-pub unsafe fn test_unlink_3() {
+pub unsafe fn test_unlink_3() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_unlink_test.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -109,8 +113,9 @@ pub unsafe fn test_unlink_3() {
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
     assert!(((libc::unlink((path))) == (-1_i32)));
+    Ok(())
 }
-pub unsafe fn test_pipe_4() {
+pub unsafe fn test_pipe_4() -> Result<(), Exc> {
     let mut fds: [i32; 2] = [0_i32; 2];
     assert!(((libc::pipe((fds.as_mut_ptr()))) == (0)));
     let mut msg: *const libc::c_char = (c"world".as_ptr().cast_mut()).cast_const();
@@ -156,14 +161,15 @@ pub unsafe fn test_pipe_4() {
         )) == (0_isize))
     );
     assert!(((libc::close((fds[(0) as usize]))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_ftruncate_5() {
+pub unsafe fn test_ftruncate_5() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_ftruncate_test.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
     assert!((!((fp).is_null())));
-    libc::fputs(((c"hello world".as_ptr().cast_mut()).cast_const()), (fp));
-    libc::fflush((fp));
+    _ = libc::fputs(((c"hello world".as_ptr().cast_mut()).cast_const()), (fp));
+    _ = libc::fflush((fp));
     let mut fd: i32 = libc::fileno((fp));
     assert!(((libc::ftruncate((fd), (5 as ::libc::off_t))) == (0)));
     assert!(((libc::fclose((fp))) == (0)));
@@ -174,9 +180,10 @@ pub unsafe fn test_ftruncate_5() {
         ((libc::lseek((fd), (0 as ::libc::off_t), (::libc::SEEK_END))) == (5 as ::libc::off_t))
     );
     assert!(((libc::fclose((fp))) == (0)));
-    libc::unlink((path));
+    _ = libc::unlink((path));
+    Ok(())
 }
-pub unsafe fn test_open_6() {
+pub unsafe fn test_open_6() -> Result<(), Exc> {
     let mut fd: i32 = libc::open(
         (c"/dev/null".as_ptr().cast_mut()).cast_const() as *const i8,
         0 as i32,
@@ -184,7 +191,7 @@ pub unsafe fn test_open_6() {
     );
     assert!(((fd) >= (-1_i32)));
     if ((fd) >= (0)) {
-        libc::close((fd));
+        _ = libc::close((fd));
     }
     fd = libc::open(
         (c"/dev/null".as_ptr().cast_mut()).cast_const() as *const i8,
@@ -192,34 +199,39 @@ pub unsafe fn test_open_6() {
     );
     assert!(((fd) >= (-1_i32)));
     if ((fd) >= (0)) {
-        libc::close((fd));
+        _ = libc::close((fd));
     }
+    Ok(())
 }
-pub unsafe fn test_fcntl_7() {
+pub unsafe fn test_fcntl_7() -> Result<(), Exc> {
     assert!(((libc::fcntl(0 as i32, 1 as i32,)) >= (-1_i32)));
     let mut duped: i32 = libc::fcntl(0 as i32, 0 as i32, (100));
     assert!(((duped) >= (-1_i32)));
     if ((duped) >= (0)) {
-        libc::close((duped));
+        _ = libc::close((duped));
     }
+    Ok(())
 }
-pub unsafe fn test_ioctl_8() {
+pub unsafe fn test_ioctl_8() -> Result<(), Exc> {
     let mut arg: i32 = 0;
     assert!(((libc::ioctl(0 as i32, 0_u64 as u64, (&mut arg as *mut i32),)) >= (-1_i32)));
+    Ok(())
 }
-pub unsafe fn test_isatty_9() {
+pub unsafe fn test_isatty_9() -> Result<(), Exc> {
     libc::printf(
         (c"%d\n".as_ptr().cast_mut()).cast_const() as *const libc::c_char,
         (libc::isatty((0))),
     );
+    Ok(())
 }
-pub unsafe fn test_geteuid_10() {
+pub unsafe fn test_geteuid_10() -> Result<(), Exc> {
     libc::printf(
         (c"%u\n".as_ptr().cast_mut()).cast_const() as *const libc::c_char,
         (libc::geteuid()),
     );
+    Ok(())
 }
-pub unsafe fn test_gethostname_11() {
+pub unsafe fn test_gethostname_11() -> Result<(), Exc> {
     let mut name: [libc::c_char; 256] = [(0 as libc::c_char); 256];
     assert!(
         ((libc::gethostname(
@@ -231,26 +243,27 @@ pub unsafe fn test_gethostname_11() {
         (c"%s\n".as_ptr().cast_mut()).cast_const() as *const libc::c_char,
         (name.as_mut_ptr()),
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_close_0();
-    test_lseek_1();
-    test_read_2();
-    test_unlink_3();
-    test_pipe_4();
-    test_ftruncate_5();
-    test_open_6();
-    test_fcntl_7();
-    test_ioctl_8();
-    test_isatty_9();
-    test_geteuid_10();
-    test_gethostname_11();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_close_0()?;
+    test_lseek_1()?;
+    test_read_2()?;
+    test_unlink_3()?;
+    test_pipe_4()?;
+    test_ftruncate_5()?;
+    test_open_6()?;
+    test_fcntl_7()?;
+    test_ioctl_8()?;
+    test_isatty_9()?;
+    test_geteuid_10()?;
+    test_gethostname_11()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

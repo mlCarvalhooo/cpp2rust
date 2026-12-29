@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -45,9 +47,9 @@ pub struct T {
     pub v: CxxVector<i32>,
 }
 impl T {
-    pub fn size(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn size(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return ((((*this.upgrade().deref()).v).size()) as i32);
+        return Ok(((((*this.upgrade().deref()).v).size()) as i32));
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<T>) {
         let _a0 = _a0.as_pointer();
@@ -57,20 +59,20 @@ impl T {
         CxxVector::construct((field_ptr!(this, v)), ());
     }
 }
-pub fn sum_0(s: LvalueRef<Const<S>>) -> i32 {
+pub fn sum_0(s: LvalueRef<Const<S>>) -> Result<i32, Exc> {
     let s = s.const_cast();
-    return ({
+    return Ok(({
         ({ ((((*s.upgrade().deref()).v).size()) as i32) } + { (array_elem!(s, n, 0).read()) })
-    } + { (array_elem!(s, n, 1).read()) });
+    } + { (array_elem!(s, n, 1).read()) }));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1(2));
-    assert!((({ sum_0(LvalueRef::bind(s.as_pointer()),) }) == 7));
-    assert!((({ shuffle_1(3,) }) == 10));
+    assert!((({ sum_0(LvalueRef::bind(s.as_pointer()),)? }) == 7));
+    assert!((({ shuffle_1(3,)? }) == 10));
     object!(t, (T), |t| {
         CxxVector::construct(
             (field_ptr!(t.clone(), v)),
@@ -82,10 +84,10 @@ fn main_0() -> i32 {
             .bind_parameter_object(),),
         );
     });
-    assert!((({ T::size(LvalueRef::bind(t.as_pointer()),) }) == 2));
-    return 0;
+    assert!((({ T::size(LvalueRef::bind(t.as_pointer()),)? }) == 2));
+    return Ok(0);
 }
-pub fn shuffle_1(mut x: i32) -> i32 {
+pub fn shuffle_1(mut x: i32) -> Result<i32, Exc> {
     object!(a, S::constructor_1(x));
     object!(b, S::constructor_3(RvalueRef::bind(a.as_pointer())));
     assert!(({ ((*a.borrow()).v).empty() }));
@@ -107,10 +109,10 @@ pub fn shuffle_1(mut x: i32) -> i32 {
     object!(w, T::constructor_1());
     assign!(w = RvalueRef(u));
     assert!(
-        (((({ T::size(LvalueRef::bind(t.as_pointer()),) }) == 0)
-            && (({ T::size(LvalueRef::bind(u.as_pointer()),) }) == 0))
-            && (({ T::size(LvalueRef::bind(w.as_pointer()),) }) == 1))
+        (((({ T::size(LvalueRef::bind(t.as_pointer()),)? }) == 0)
+            && (({ T::size(LvalueRef::bind(u.as_pointer()),)? }) == 0))
+            && (({ T::size(LvalueRef::bind(w.as_pointer()),)? }) == 1))
     );
-    return ({ sum_0(LvalueRef::bind(c.as_pointer())) });
+    return Ok(({ sum_0(LvalueRef::bind(c.as_pointer()))? }));
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -48,7 +49,7 @@ pub struct Holder {
     pub ys: CxxVector<i32>,
 }
 impl Holder {
-    pub unsafe fn extract(this: RvalueRef<Self>, __return: *mut Holder) {
+    pub unsafe fn extract(this: RvalueRef<Self>, __return: *mut Holder) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Holder);
         {
             Constructor::construct(
@@ -60,7 +61,7 @@ impl Holder {
                 ((&mut (*this).ys).bind_rvalue(),),
             );
         };
-        return;
+        return Ok(());
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
         let _a0 = (_a0.as_ptr() as *mut Holder);
@@ -75,10 +76,10 @@ impl Holder {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(m, Movable::constructor_1(3, 4));
     object!(__decomp_2, Movable::constructor_3(RvalueRef::bind(&mut m)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) == (1)));
@@ -106,14 +107,14 @@ unsafe fn main_0() -> i32 {
     object!(__decomp_3, (Holder), |__decomp_3| Holder::extract(
         RvalueRef::bind(&raw mut h),
         __decomp_3,
-    ));
+    )?);
     assert!((((__decomp_3.xs).size()) == (3_usize)));
     assert!((((__decomp_3.ys).size()) == (2_usize)));
     assert!(((*(__decomp_3.xs).element((2_usize))) == (3)));
     assert!(((*(__decomp_3.ys).element((0_usize))) == (4)));
     assert!(((h.xs).empty()));
     assert!(((h.ys).empty()));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const copies_0);

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,17 +11,19 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static counter_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn inc_1() {
+pub fn inc_1() -> Result<(), Exc> {
     counter_0.with(|rc| *rc.borrow_mut() += 1);
+    Ok(())
 }
-pub fn dec_2() {
+pub fn dec_2() -> Result<(), Exc> {
     counter_0.with(|rc| *rc.borrow_mut() -= 1);
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let h: Value<i32> = Rc::new(RefCell::new(15));
     let h_ref1: Ptr<i32> = h.as_pointer();
     h_ref1.write(16);
@@ -88,18 +92,18 @@ fn main_0() -> i32 {
     ap.write(40);
     assert!(({ ((*a.borrow()) == 40) }));
     if ((*a.borrow()) < (*b.borrow())) {
-        ({ inc_1() });
+        ({ inc_1()? });
     } else {
-        ({ dec_2() });
+        ({ dec_2()? });
     };
     assert!((counter_0.with(|rc| *rc.borrow()) == -1_i32));
     if ((*a.borrow()) > (*b.borrow())) {
-        ({ inc_1() });
+        ({ inc_1()? });
     } else {
-        ({ dec_2() });
+        ({ dec_2()? });
     };
     assert!((counter_0.with(|rc| *rc.borrow()) == 0));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = counter_0.with(|_| ());

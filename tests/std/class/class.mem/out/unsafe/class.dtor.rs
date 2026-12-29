@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -23,21 +24,23 @@ impl p5_cv_semantics_not_applied_under_destruction_Recorder {
     pub unsafe fn constructor_1(this: *mut Self, mut value: i32) {
         (&raw mut (*this).value).write(value);
     }
-    pub unsafe fn record(this: LvalueRef<Self>) {
+    pub unsafe fn record(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut p5_cv_semantics_not_applied_under_destruction_Recorder);
         (*this).value += 10;
         (*std::cell::LazyCell::force_mut(&mut *&raw mut log_0))
             [((*std::cell::LazyCell::force_mut(&mut *&raw mut next_1)).postfix_inc()) as usize] =
             (*this).value;
+        Ok(())
     }
 }
 impl Destructible for p5_cv_semantics_not_applied_under_destruction_Recorder {
     unsafe fn destroy(this: LvalueRef<Self>) {
         let this = (this.as_ptr() as *mut p5_cv_semantics_not_applied_under_destruction_Recorder);
-        p5_cv_semantics_not_applied_under_destruction_Recorder::record(LvalueRef::bind(this));
+        p5_cv_semantics_not_applied_under_destruction_Recorder::record(LvalueRef::bind(this))
+            .unwrap();
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     {
         object!(
             c,
@@ -64,6 +67,7 @@ pub unsafe fn test_2() {
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut log_0))[(2) as usize]) == (12)))
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut log_0))[(3) as usize]) == (11)))
     );
+    Ok(())
 }
 pub static mut order_3: std::cell::LazyCell<[i32; 8]> =
     std::cell::LazyCell::new(|| unsafe { [0_i32; 8] });
@@ -93,8 +97,8 @@ impl Destructible for p13_array_elements_in_reverse_order_Tracked {
 pub unsafe fn id_of_5(
     elems: *const [p13_array_elements_in_reverse_order_Tracked; 2],
     mut i: i32,
-) -> i32 {
-    return (*elems)[(i) as usize].id;
+) -> Result<i32, Exc> {
+    return Ok((*elems)[(i) as usize].id);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -119,11 +123,12 @@ impl p13_array_elements_in_reverse_order_Holder {
         };
     }
 }
-pub unsafe fn reset_6() {
+pub unsafe fn reset_6() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut next_4)) = 0;
+    Ok(())
 }
-pub unsafe fn local_array_7() {
-    reset_6();
+pub unsafe fn local_array_7() -> Result<(), Exc> {
+    reset_6()?;
     {
         let mut elems: [p13_array_elements_in_reverse_order_Tracked; 3] =
             ZeroInitialization::zero_init();
@@ -150,9 +155,10 @@ pub unsafe fn local_array_7() {
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(1) as usize]) == (2)))
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(2) as usize]) == (1)))
     );
+    Ok(())
 }
-pub unsafe fn nested_local_array_8() {
-    reset_6();
+pub unsafe fn nested_local_array_8() -> Result<(), Exc> {
+    reset_6()?;
     {
         let mut elems: [[p13_array_elements_in_reverse_order_Tracked; 2]; 2] =
             ZeroInitialization::zero_init();
@@ -189,9 +195,10 @@ pub unsafe fn nested_local_array_8() {
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(2) as usize]) == (2)))
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(3) as usize]) == (1)))
     );
+    Ok(())
 }
-pub unsafe fn member_array_9() {
-    reset_6();
+pub unsafe fn member_array_9() -> Result<(), Exc> {
+    reset_6()?;
     {
         object!(
             holder,
@@ -204,14 +211,15 @@ pub unsafe fn member_array_9() {
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(0) as usize]) == (2))
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(1) as usize]) == (1)))
     );
+    Ok(())
 }
-pub unsafe fn array_temporary_10() {
-    reset_6();
+pub unsafe fn array_temporary_10() -> Result<(), Exc> {
+    reset_6()?;
     {
         temporary!(__tmp_0: [ p13_array_elements_in_reverse_order_Tracked ; 2] = ZeroInitialization::zero_init());
         assert!(
             ((({
-                temporary!(__tmp_0, {
+                _ = temporary!(__tmp_0, {
                     p13_array_elements_in_reverse_order_Tracked::constructor_1(
                         &raw mut (*&raw mut __tmp_0)[0],
                         1,
@@ -221,7 +229,7 @@ pub unsafe fn array_temporary_10() {
                         2,
                     );
                 });
-                id_of_5(&mut __tmp_0, 1)
+                id_of_5(&mut __tmp_0, 1)?
             }) == (2))
                 && ((*std::cell::LazyCell::force_mut(&mut *&raw mut next_4)) == (0)))
         )
@@ -231,12 +239,14 @@ pub unsafe fn array_temporary_10() {
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(0) as usize]) == (2))
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut order_3))[(1) as usize]) == (1)))
     );
+    Ok(())
 }
-pub unsafe fn test_11() {
-    local_array_7();
-    nested_local_array_8();
-    member_array_9();
-    array_temporary_10();
+pub unsafe fn test_11() -> Result<(), Exc> {
+    local_array_7()?;
+    nested_local_array_8()?;
+    member_array_9()?;
+    array_temporary_10()?;
+    Ok(())
 }
 pub static mut order_12: std::cell::LazyCell<[i32; 3]> =
     std::cell::LazyCell::new(|| unsafe { [0_i32; 3] });
@@ -317,23 +327,24 @@ pub static mut elems_15: std::cell::LazyCell<[p14_1_static_array_Tracked; 3]> =
             __static
         }
     });
-pub unsafe fn test_16() {
+pub unsafe fn test_16() -> Result<(), Exc> {
     assert!(
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut elems_15))[(2) as usize].id) == (3))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut next_13)) == (0)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_2();
-    test_11();
-    test_16();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_2()?;
+    test_11()?;
+    test_16()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const log_0);

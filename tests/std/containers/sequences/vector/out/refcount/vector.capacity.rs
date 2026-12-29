@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,7 +29,7 @@ impl Default for Foo {
         { Foo { v: 0_i32, w: 7 } }
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(mut v, (CxxVector<Foo>), |v| CxxVector::construct(
         (v),
         ((1_usize),)
@@ -44,6 +46,7 @@ pub fn test_0() {
         (((v).element((1_usize)).with(|__s| __s.v) == 0)
             && ((v).element((1_usize)).with(|__s| __s.w) == 7))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -66,10 +69,11 @@ impl p18_copy_insertable_only_Fixed {
     pub fn copy_assign(
         this: LvalueRef<Self>,
         _a0: LvalueRef<Const<p18_copy_insertable_only_Fixed>>,
-    ) {
+    ) -> Result<(), Exc> {
         let this = this.as_pointer();
         let _a0 = _a0.const_cast();
         assert!((false));
+        Ok(())
     }
 }
 impl CopyAssignable for p18_copy_insertable_only_Fixed {
@@ -77,7 +81,8 @@ impl CopyAssignable for p18_copy_insertable_only_Fixed {
         p18_copy_insertable_only_Fixed::copy_assign(
             this.clone(),
             LvalueRef::bind(src.const_cast()),
-        );
+        )
+        .expect("unsupported exception");
         this
     }
 }
@@ -86,11 +91,12 @@ impl MoveAssignable for p18_copy_insertable_only_Fixed {
         p18_copy_insertable_only_Fixed::copy_assign(
             this.clone(),
             LvalueRef::bind(src.as_pointer()),
-        );
+        )
+        .expect("unsupported exception");
         this
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(v, (CxxVector<p18_copy_insertable_only_Fixed>), |v| {
         CxxVector::construct(
             (v.clone()),
@@ -138,15 +144,16 @@ pub fn test_1() {
                 && (({ (*v.borrow()).element((1_usize)) }).with(|__s| __s.v) == 1)
         })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    return Ok(0);
 }
 impl Constructor<()> for Foo {
     fn construct(__return: Ptr<Self>, __args: ()) {

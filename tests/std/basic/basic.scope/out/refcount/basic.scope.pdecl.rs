@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut level: i32 = 5;
     {
         let mut saved: i32 = level;
@@ -17,6 +19,7 @@ pub fn test_0() {
         assert!((next == 7));
     }
     assert!((level == 5));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -30,7 +33,7 @@ pub struct p1_own_address_in_initializer_SelfLinked {
     #[offset(8)]
     pub value: i32,
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let node: Value<p1_own_address_in_initializer_SelfLinked> =
         Rc::new(RefCell::new(p1_own_address_in_initializer_SelfLinked {
             next: Ptr::<p1_own_address_in_initializer_SelfLinked>::null(),
@@ -50,9 +53,10 @@ pub fn test_1() {
     }
     assert!((({ (*node.borrow()).next.clone() }).is_null()));
     assert!(({ (*node.borrow()).value } == 3));
+    Ok(())
 }
-pub fn test_2() {
-    let mut length: i32 = 2;
+pub fn test_2() -> Result<(), Exc> {
+    let length: Value<i32> = Rc::new(RefCell::new(2));
     {
         let mut length: [i32; 2] = [7, 8];
         assert!(
@@ -63,15 +67,17 @@ pub fn test_2() {
         assert!((length[(0) as usize] == 7));
         assert!((length[(1) as usize] == 8));
     }
-    assert!((length == 2));
+    assert!(({ ((*length.borrow()) == 2) }));
+    Ok(())
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     let mut limit: i32 = 12;
     {
         assert!(((anon_4_limit as i32) == 13));
         assert!(((anon_4_above as i32) == 14));
     }
     assert!((limit == 12));
+    Ok(())
 }
 pub type anon_4 = u32;
 pub const anon_4_limit: anon_4 = 13;
@@ -95,13 +101,13 @@ impl p9_func_declared_before_function_body_RecordsConstructorName {
         );
     }
 }
-pub fn plain_function_5() -> Ptr<i8> {
-    return Ptr::<i8>::from_string_literal(b"plain_function");
+pub fn plain_function_5() -> Result<Ptr<i8>, Exc> {
+    return Ok(Ptr::<i8>::from_string_literal(b"plain_function"));
 }
-pub fn test_6() {
+pub fn test_6() -> Result<(), Exc> {
     assert!(
         ({
-            let mut __it1 = ({ plain_function_5() }).to_c_string_iterator();
+            let mut __it1 = ({ plain_function_5()? }).to_c_string_iterator();
             let mut __it2 =
                 (Ptr::<i8>::from_string_literal(b"plain_function")).to_c_string_iterator();
             loop {
@@ -116,7 +122,7 @@ pub fn test_6() {
             }
         } == 0)
     );
-    assert!((({ plain_function_5() }) == ({ plain_function_5() })));
+    assert!((({ plain_function_5()? }) == ({ plain_function_5()? })));
     object!(
         object,
         p9_func_declared_before_function_body_RecordsConstructorName::constructor_1()
@@ -139,14 +145,15 @@ pub fn test_6() {
         } == 0)
     );
     let mut enclosing: Ptr<i8> = Ptr::<i8>::from_string_literal(b"test");
-    let lambda: Value<FnPtr<fn() -> Ptr<i8>>> = Rc::new(RefCell::new(
-        FnPtr::<fn() -> Ptr<i8>>::new(|| -> Ptr<i8> {
-            {
-                return Ptr::<i8>::from_string_literal(b"operator()");
-            }
-        }),
-    ));
-    assert!(({ ({ ({ (*lambda.borrow()).call() }).clone() } != { (enclosing).clone() }) }));
+    let lambda: Value<FnPtr<fn() -> Result<Ptr<i8>, Exc>>> =
+        Rc::new(RefCell::new(FnPtr::<fn() -> Result<Ptr<i8>, Exc>>::new(
+            || -> Result<Ptr<i8>, Exc> {
+                {
+                    return Ok(Ptr::<i8>::from_string_literal(b"operator()"));
+                }
+            },
+        )));
+    assert!(({ ({ ({ (*lambda.borrow()).call()? }).clone() } != { (enclosing).clone() }) }));
     assert!(
         ({
             let mut __it1 = (enclosing).to_c_string_iterator();
@@ -163,8 +170,9 @@ pub fn test_6() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_7() {
+pub fn test_7() -> Result<(), Exc> {
     let values: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([2, 5, 9])));
     let mut steps: i32 = 0;
     let mut sum: i32 = 0;
@@ -187,18 +195,19 @@ pub fn test_7() {
     assert!(({ ((*values.borrow())[(0) as usize] == 2) }));
     assert!(({ ((*values.borrow())[(1) as usize] == 5) }));
     assert!(({ ((*values.borrow())[(2) as usize] == 9) }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_3() });
-    ({ test_6() });
-    ({ test_7() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    ({ test_6()? });
+    ({ test_7()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

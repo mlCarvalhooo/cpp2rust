@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -41,23 +43,26 @@ pub struct Tally {
     pub mutated: bool,
 }
 impl Tally {
-    pub fn operator_assign_1(this: LvalueRef<Self>, c: LvalueRef<Counter>) -> LvalueRef<Tally> {
+    pub fn operator_assign_1(
+        this: LvalueRef<Self>,
+        c: LvalueRef<Counter>,
+    ) -> Result<LvalueRef<Tally>, Exc> {
         let this = this.as_pointer();
         let c = c.as_pointer();
         let __rhs = field!(c, hits).with_mut(|__v| __v.postfix_inc());
         field!(this, seen).write(__rhs);
         field!(this, mutated).write(true);
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
     pub fn operator_assign_2(
         this: LvalueRef<Self>,
         c: LvalueRef<Const<Counter>>,
-    ) -> LvalueRef<Tally> {
+    ) -> Result<LvalueRef<Tally>, Exc> {
         let this = this.as_pointer();
         let c = c.const_cast();
         field!(this, seen).write(c.with(|__s| __s.hits));
         field!(this, mutated).write(false);
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
     pub fn constructor_1(this: Ptr<Self>) {
         this.write(<Self as Default>::default());
@@ -75,9 +80,9 @@ impl Default for Tally {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let input: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
     let output: Value<Box<[i32]>> =
         Rc::new(RefCell::new((0..3).map(|_| 0_i32).collect::<Box<[i32]>>()));
@@ -315,7 +320,7 @@ fn main_0() -> i32 {
             && ((tallies).element((1_usize)).with(|__s| __s.seen) == 3))
             && ({ (*counters.borrow())[(1) as usize].hits } == 3))
     );
-    return 0;
+    return Ok(0);
 }
 impl AssignableFrom<LvalueRef<i32>> for Degrees {
     fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<i32>) -> LvalueRef<Self> {
@@ -345,6 +350,7 @@ impl AssignableFrom<LvalueRef<Counter>> for Tally {
                     LvalueRef::bind((lhs).clone()),
                     LvalueRef::bind((rhs).clone()),
                 )
+                .expect("unsupported exception")
             })
             .as_pointer(),
         )
@@ -360,6 +366,7 @@ impl AssignableFrom<LvalueRef<Const<Counter>>> for Tally {
                     LvalueRef::bind((lhs).clone()),
                     LvalueRef::bind((rhs).clone()),
                 )
+                .expect("unsupported exception")
             })
             .as_pointer(),
         )

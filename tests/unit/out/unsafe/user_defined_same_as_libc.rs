@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,21 +11,21 @@ use std::rc::Rc;
 pub unsafe fn fopen_0(
     mut path: *const libc::c_char,
     mut mode: *const libc::c_char,
-) -> *mut ::libc::FILE {
-    return std::ptr::null_mut();
+) -> Result<*mut ::libc::FILE, Exc> {
+    return Ok(std::ptr::null_mut());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut fp: *mut ::libc::FILE = fopen_0(
         (c"irrelevant-file".as_ptr().cast_mut()).cast_const(),
         (c"r".as_ptr().cast_mut()).cast_const(),
-    );
+    )?;
     assert!(((fp).is_null()));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

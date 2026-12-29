@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -26,7 +27,11 @@ pub struct Graph {
     pub adj: *mut *mut GraphNode,
 }
 impl Graph {
-    pub unsafe fn push(this: LvalueRef<Const<Self>>, mut src: u32, mut dst: u32) {
+    pub unsafe fn push(
+        this: LvalueRef<Const<Self>>,
+        mut src: u32,
+        mut dst: u32,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *const Graph);
         (*(*this).adj.offset((src) as isize)) = (Box::leak(Box::new(GraphNode {
             dst: dst,
@@ -36,6 +41,7 @@ impl Graph {
             dst: src,
             next: (*(*this).adj.offset((dst) as isize)),
         })) as *mut GraphNode);
+        Ok(())
     }
 }
 #[repr(C)]
@@ -84,10 +90,10 @@ pub struct S {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut g: Graph = Graph {
         V: 5_u32,
         adj: std::ptr::null_mut(),
@@ -95,19 +101,19 @@ unsafe fn main_0() -> i32 {
     let mut arr: [i32; 3] = [3, 1, 4];
     object!(it, Partial::constructor_2(arr.as_mut_ptr()));
     if ((it.p) != (arr.as_mut_ptr())) {
-        return 1;
+        return Ok(1);
     }
     let mut def: Partial = <Partial>::default();
     if !((def.p).is_null()) {
-        return 1;
+        return Ok(1);
     }
     let mut s: S = S {
         i: 7,
         d: std::ptr::null_mut(),
     };
     if ((s.i) != (7)) || (!((s.d).is_null())) {
-        return 1;
+        return Ok(1);
     }
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

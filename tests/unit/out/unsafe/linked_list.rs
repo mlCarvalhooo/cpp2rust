@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,12 +18,13 @@ pub struct Node {
     pub next: *mut Node,
 }
 impl Node {
-    pub unsafe fn SetNext(this: LvalueRef<Self>, mut next: *mut Node) {
+    pub unsafe fn SetNext(this: LvalueRef<Self>, mut next: *mut Node) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Node);
         (*this).next = next;
+        Ok(())
     }
 }
-pub unsafe fn Find_0(mut head: *mut Node, mut idx: i32) -> *mut Node {
+pub unsafe fn Find_0(mut head: *mut Node, mut idx: i32) -> Result<*mut Node, Exc> {
     let mut curr: *mut Node = head;
     {
         let mut i: i32 = 0;
@@ -33,41 +35,42 @@ pub unsafe fn Find_0(mut head: *mut Node, mut idx: i32) -> *mut Node {
             i.postfix_inc();
         }
     }
-    return curr;
+    return Ok(curr);
 }
-pub unsafe fn Append_1(head: LvalueRef<Node>, new_node: LvalueRef<Node>) {
+pub unsafe fn Append_1(head: LvalueRef<Node>, new_node: LvalueRef<Node>) -> Result<(), Exc> {
     let head = (head.as_ptr() as *mut Node);
     let new_node = (new_node.as_ptr() as *mut Node);
     let mut curr: *mut Node = (head);
     'loop_: while !(((*curr).next).is_null()) {
         curr = (*curr).next;
     }
-    Node::SetNext(LvalueRef::bind(&raw mut (*curr)), (new_node));
+    Node::SetNext(LvalueRef::bind(&raw mut (*curr)), (new_node))?;
+    Ok(())
 }
-pub unsafe fn Delete_2(mut head: *mut Node, mut val: i32) -> *mut Node {
+pub unsafe fn Delete_2(mut head: *mut Node, mut val: i32) -> Result<*mut Node, Exc> {
     let mut curr: *mut Node = head;
     let mut prev: *mut Node = std::ptr::null_mut();
     'loop_: while !((curr).is_null()) {
         if (((*curr).val) == (val)) {
             if !((prev).is_null()) {
                 (*prev).next = (*curr).next;
-                return head;
+                return Ok(head);
             } else {
-                return (*curr).next;
+                return Ok((*curr).next);
             }
         }
         prev = curr;
         curr = (*curr).next;
     }
-    return head;
+    return Ok(head);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut n0: Node = Node {
         val: 5,
         next: std::ptr::null_mut(),
@@ -101,23 +104,23 @@ unsafe fn main_0() -> i32 {
         val: -2_i32,
         next: std::ptr::null_mut(),
     };
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n1));
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n2));
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n3));
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n4));
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n5));
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n6));
-    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n7));
-    head = Delete_2(head, 5);
-    head = Delete_2(head, 0);
-    head = Delete_2(head, -2_i32);
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n1))?;
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n2))?;
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n3))?;
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n4))?;
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n5))?;
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n6))?;
+    Append_1(LvalueRef::bind(&mut (*head)), LvalueRef::bind(&mut n7))?;
+    head = Delete_2(head, 5)?;
+    head = Delete_2(head, 0)?;
+    head = Delete_2(head, -2_i32)?;
     assert!(
-        ((((((((*Find_0(head, 0,)).val) == (4)) && (((*Find_0(head, 1,)).val) == (3)))
-            && (((*Find_0(head, 2,)).val) == (2)))
-            && (((*Find_0(head, 3,)).val) == (1)))
-            && (((*Find_0(head, 4,)).val) == (-1_i32)))
-            && ((Find_0(head, 5,)).is_null()))
+        ((((((((*Find_0(head, 0,)?).val) == (4)) && (((*Find_0(head, 1,)?).val) == (3)))
+            && (((*Find_0(head, 2,)?).val) == (2)))
+            && (((*Find_0(head, 3,)?).val) == (1)))
+            && (((*Find_0(head, 4,)?).val) == (-1_i32)))
+            && ((Find_0(head, 5,)?).is_null()))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

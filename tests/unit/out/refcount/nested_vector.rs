@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -89,7 +91,7 @@ impl Odd {
         );
     }
 }
-pub fn sum_0(node: LvalueRef<Const<Node>>) -> i32 {
+pub fn sum_0(node: LvalueRef<Const<Node>>) -> Result<i32, Exc> {
     let node = node.const_cast();
     let mut result: i32 = node.with(|__s| __s.value);
     {
@@ -104,12 +106,12 @@ pub fn sum_0(node: LvalueRef<Const<Node>>) -> i32 {
             let child: Ptr<Node> =
                 (Indirection::indirection((__begin1.as_pointer()).bind_lvalue_const()))
                     .const_cast();
-            result += ({ sum_0(LvalueRef::bind((child).clone())) });
+            result += ({ sum_0(LvalueRef::bind((child).clone()))? });
         }
     }
-    return result;
+    return Ok(result);
 }
-pub fn recursive_types_1() {
+pub fn recursive_types_1() -> Result<(), Exc> {
     object!(child, Node::constructor_1());
     (*child.borrow_mut()).value = 2;
     {
@@ -143,8 +145,8 @@ pub fn recursive_types_1() {
     )
     .write(10);
     assert!(
-        ((({ sum_0(LvalueRef::bind(root.as_pointer()),) }) == 14)
-            && (({ sum_0(LvalueRef::bind(copy.as_pointer()),) }) == 19))
+        ((({ sum_0(LvalueRef::bind(root.as_pointer()),)? }) == 14)
+            && (({ sum_0(LvalueRef::bind(copy.as_pointer()),)? }) == 19))
     );
     object!(even, Even::constructor_1());
     {
@@ -163,12 +165,13 @@ pub fn recursive_types_1() {
         ((({ ((*other.borrow()).next).element((0_usize)) }).with(|__s| __s.copies) == 2)
             && (({ ((*even.borrow()).next).element((0_usize)) }).with(|__s| __s.copies) == 1))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut v1, (CxxVector<CxxVector<i32>>), |v1| {
         CxxVector::construct((v1), ())
     });
@@ -182,9 +185,9 @@ fn main_0() -> i32 {
         .bind_parameter_object(),)
     ));
     CxxVector::push_back((&mut v1), (v2.as_pointer()).bind_lvalue_const());
-    assert!(((({ (*(v1).back().upgrade().deref()).at((0_usize)) }).read()) == 1));
-    ({ recursive_types_1() });
-    return 0;
+    assert!(((({ (*(v1).back().upgrade().deref()).at((0_usize))? }).read()) == 1));
+    ({ recursive_types_1()? });
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Node {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -29,39 +31,39 @@ pub struct S {
     #[byte_size(4)]
     pub inner: Inner,
 }
-pub fn operator_deref_0(s: LvalueRef<S>) -> LvalueRef<Inner> {
+pub fn operator_deref_0(s: LvalueRef<S>) -> Result<LvalueRef<Inner>, Exc> {
     let s = s.as_pointer();
-    return LvalueRef::bind(field_ptr!(s, inner));
+    return Ok(LvalueRef::bind(field_ptr!(s, inner)));
 }
-pub fn operator_addr_1(s: LvalueRef<S>) -> Ptr<i32> {
+pub fn operator_addr_1(s: LvalueRef<S>) -> Result<Ptr<i32>, Exc> {
     let s = s.as_pointer();
-    return (array_field_ptr!(s, data).offset((0) as isize));
+    return Ok((array_field_ptr!(s, data).offset((0) as isize)));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let s: Value<S> = Rc::new(RefCell::new(S {
         data: Box::<[_]>::from([1, 2, 3]),
         inner: Inner { x: 9 },
     }));
     assert!(
-        (({ operator_deref_0(LvalueRef::bind(s.as_pointer()),) })
+        (({ operator_deref_0(LvalueRef::bind(s.as_pointer()),)? })
             .as_pointer()
             .with(|__s| (__s).x)
             == 9)
     );
     field!(
-        ({ operator_deref_0(LvalueRef::bind(s.as_pointer()),) }).as_pointer(),
+        ({ operator_deref_0(LvalueRef::bind(s.as_pointer()),)? }).as_pointer(),
         x
     )
     .write(10);
     assert!(({ (*s.borrow()).inner.x } == 10));
-    let mut p: Ptr<i32> = ({ operator_addr_1(LvalueRef::bind(s.as_pointer())) });
+    let mut p: Ptr<i32> = ({ operator_addr_1(LvalueRef::bind(s.as_pointer()))? });
     assert!(((p.read()) == 1));
     p.write(5);
     assert!(((array_elem!(s.as_pointer(), data, 0).read()) == 5));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

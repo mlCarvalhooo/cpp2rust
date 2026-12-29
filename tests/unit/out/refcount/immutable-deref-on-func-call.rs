@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,16 +18,17 @@ pub struct Item {
     pub value: i32,
 }
 impl Item {
-    pub fn foo(this: LvalueRef<Self>, mut other: Ptr<Item>) {
+    pub fn foo(this: LvalueRef<Self>, mut other: Ptr<Item>) -> Result<(), Exc> {
         let this = this.as_pointer();
         field!(other, value).write(10);
+        Ok(())
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut arr: Ptr<Item> = Ptr::alloc_array(
         (0..2_usize)
             .map(|_| <Item>::default())
@@ -37,12 +40,12 @@ fn main_0() -> i32 {
         Item::foo(
             LvalueRef::bind(arr.offset((0) as isize)),
             (arr.offset((1) as isize)),
-        )
+        )?
     });
     let mut result: i32 =
         (elem!(arr, 0).with(|__s| __s.value) + elem!(arr, 1).with(|__s| __s.value));
     arr.delete();
     assert!((result == 11));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

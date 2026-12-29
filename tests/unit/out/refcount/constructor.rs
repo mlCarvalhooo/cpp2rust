@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,28 +22,30 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub fn const_method(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn const_method(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.v) * 2);
+        return Ok((this.with(|__s| __s.v) * 2));
     }
-    pub fn mut_method(this: LvalueRef<Self>) {
+    pub fn mut_method(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = this.as_pointer();
         {
             field!(this, v).with_mut(|__v| *__v = *__v + 1)
         };
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>, mut init: i32) {
         field!(this, v).write(init);
-        ({ S::mut_method(LvalueRef::bind(this.clone())) });
-        let __rhs = ({ S::const_method(LvalueRef::bind(this.clone())) });
+        ({ S::mut_method(LvalueRef::bind(this.clone())).expect("unsupported exception") });
+        let __rhs =
+            ({ S::const_method(LvalueRef::bind(this.clone())).expect("unsupported exception") });
         total_0.with(|rc| *rc.borrow_mut() += __rhs);
     }
 }
 impl Destructible for S {
     fn destroy(this: LvalueRef<Self>) {
         let this = this.as_pointer();
-        ({ S::mut_method(LvalueRef::bind(this.clone())) });
-        let __rhs = ({ S::const_method(LvalueRef::bind(this.clone())) });
+        ({ S::mut_method(LvalueRef::bind(this.clone())).unwrap() });
+        let __rhs = ({ S::const_method(LvalueRef::bind(this.clone())).unwrap() });
         total_0.with(|rc| *rc.borrow_mut() += __rhs);
     }
 }
@@ -76,9 +80,9 @@ impl Point {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     {
         object!(s, S::constructor_1(3));
         assert!(({ (*s.borrow()).v } == 4));
@@ -91,7 +95,7 @@ fn main_0() -> i32 {
     object!(q, Point::constructor_2(7));
     assert!(({ (*q.borrow()).x } == 7));
     assert!(({ (*q.borrow()).y } == 80));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = total_0.with(|_| ());

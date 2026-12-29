@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -29,9 +30,9 @@ pub struct Reading {
     pub raw_: i32,
 }
 impl Reading {
-    pub unsafe fn to_i64(this: LvalueRef<Const<Self>>) -> i64 {
+    pub unsafe fn to_i64(this: LvalueRef<Const<Self>>) -> Result<i64, Exc> {
         let this = (this.as_ptr() as *const Reading);
-        return (((*this).raw_ as i64) * (10_i64));
+        return Ok((((*this).raw_ as i64) * (10_i64)));
     }
 }
 #[repr(C)]
@@ -88,10 +89,10 @@ impl Entry {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut src: [u32; 3] = [1_u32, 2_u32, 3_u32];
     object!(v1, (CxxVector<u32>), |v1| {
         temporary!(__tmp_0: *mut u32 = ZeroInitialization::zero_init());
@@ -223,7 +224,7 @@ unsafe fn main_0() -> i32 {
     assert!((((v6).size()) == (3_usize)));
     assert!(((((*(v6).element((0_usize))).0) == (1)) && (((*(v6).element((0_usize))).1) == (10))));
     assert!(((((*(v6).element((2_usize))).0) == (3)) && (((*(v6).element((2_usize))).1) == (30))));
-    {
+    _ = {
         temporary!(__tmp_14: RandomAccessIterator<(i32, i32)> = ZeroInitialization::zero_init());
         temporary!(__tmp_13: RandomAccessIterator<(i32, i32)> = ZeroInitialization::zero_init());
         CxxVector::insert_iterators(
@@ -327,7 +328,7 @@ unsafe fn main_0() -> i32 {
         (((!((*(v10).element((0_usize))).mutated)) && (((*(v10).element((1_usize))).seen) == (3)))
             && ((counters[(1) as usize].hits) == (3)))
     );
-    {
+    _ = {
         temporary!(__tmp_23: RandomAccessIterator<Observer> = ZeroInitialization::zero_init());
         CxxVector::insert_iterators(
             (&mut v10).bind_lvalue(),
@@ -381,7 +382,7 @@ unsafe fn main_0() -> i32 {
         ((!((*(v12).element((0_usize))).mutated))
             && ((*(m).subscript_move((&mut (3)), || 0_i32)) == (31)))
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<i32>,)> for Degrees {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
@@ -428,7 +429,7 @@ impl Constructor<(RvalueRef<Self>,)> for Degrees {
 impl ConversionFunction<i64> for Reading {
     unsafe fn convert(__return: *mut i64, from: RvalueRef<Self>) {
         let from = (from.as_ptr() as *mut Self);
-        __return.write(Self::to_i64(LvalueRef::bind(&(*from))));
+        __return.write(Self::to_i64(LvalueRef::bind(&(*from))).expect("unsupported exception"));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Observer {

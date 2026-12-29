@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -24,9 +26,9 @@ pub fn main() {
             .collect(),
     ));
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0(::std::env::args().len() as i32, argv.decay()));
+    libcc2rs::cpp2rust_exit(main_0(::std::env::args().len() as i32, argv.decay()).unwrap());
 }
-fn main_0(argc: i32, argv: Ptr<Ptr<i8>>) -> i32 {
+fn main_0(argc: i32, argv: Ptr<Ptr<i8>>) -> Result<i32, Exc> {
     let s: Value<Vec<i8>> = Rc::new(RefCell::new({
         let mut __bytes = (elem!(argv, 0).read()).to_c_bytes();
         __bytes.push(0);
@@ -36,6 +38,6 @@ fn main_0(argc: i32, argv: Ptr<Ptr<i8>>) -> i32 {
     assert!((argc == 1));
     assert!(({ (((*s.borrow()).len() - 1) > 0_usize) }));
     assert!(({ ((argc + ((((*s.borrow()).len() - 1) > 0_usize) as i32)) == 2) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,18 +8,18 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn strlen_0(mut ptr: Ptr<i8>) -> u32 {
+pub fn strlen_0(mut ptr: Ptr<i8>) -> Result<u32, Exc> {
     let mut count: u32 = 0_u32;
     'loop_: while (((ptr.postfix_inc().read()) as i32) != (('\0' as i8) as i32)) {
         count.prefix_inc();
     }
-    return count;
+    return Ok(count);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let string: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         ('h' as i8),
         ('e' as i8),
@@ -26,7 +28,7 @@ fn main_0() -> i32 {
         ('o' as i8),
         ('\0' as i8),
     ])));
-    assert!((({ strlen_0((string.decay().offset(0)),) }) == 5_u32));
-    return 0;
+    assert!((({ strlen_0((string.decay().offset(0)),)? }) == 5_u32));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

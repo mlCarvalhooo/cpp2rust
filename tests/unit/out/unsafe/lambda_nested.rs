@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,58 +17,58 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub unsafe fn nested_this(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn nested_this(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut S);
-        let mut outer: FnPtr<fn(i32) -> i32> = lambda!(
+        let mut outer: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
             {
                 let this_: *mut S = this;
             },
-            |mut y: i32| -> i32 {
-                let mut inner: FnPtr<fn(i32) -> i32> = lambda!(
+            |mut y: i32| -> Result<i32, Exc> {
+                let mut inner: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
                     {
                         let this_: *mut S = this_;
                         let y: i32 = y;
                     },
-                    |mut z: i32| -> i32 {
-                        return ((((*this_).v) + (y)) + (z));
+                    |mut z: i32| -> Result<i32, Exc> {
+                        return Ok(((((*this_).v) + (y)) + (z)));
                     }
                 );
-                return inner.call(1);
+                return Ok(inner.call(1)?);
             }
         );
-        return outer.call(20);
+        return Ok(outer.call(20)?);
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 10;
-    let mut outer: FnPtr<fn(i32) -> i32> = lambda!(
+    let mut outer: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let x: *mut i32 = &mut x;
         },
-        |mut y: i32| -> i32 {
-            let mut inner: FnPtr<fn(i32) -> i32> = lambda!(
+        |mut y: i32| -> Result<i32, Exc> {
+            let mut inner: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
                 {
                     let x: *mut i32 = x;
                     let y: i32 = y;
                 },
-                |mut z: i32| -> i32 {
-                    return (((*x) + (y)) + (z));
+                |mut z: i32| -> Result<i32, Exc> {
+                    return Ok((((*x) + (y)) + (z)));
                 }
             );
-            return inner.call(1);
+            return Ok(inner.call(1)?);
         }
     );
-    assert!(((outer.call(20,)) == (31)));
+    assert!(((outer.call(20,)?) == (31)));
     x = 100;
-    assert!(((outer.call(20,)) == (121)));
+    assert!(((outer.call(20,)?) == (121)));
     let mut s: S = S { v: 5 };
-    assert!(((S::nested_this(LvalueRef::bind(&raw mut s),)) == (26)));
-    return 0;
+    assert!(((S::nested_this(LvalueRef::bind(&raw mut s),)?) == (26)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

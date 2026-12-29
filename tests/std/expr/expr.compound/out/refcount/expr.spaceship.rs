@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut small: i32 = 3;
     let mut large: i32 = 7;
     let order: Value<libcc2rs::StrongOrdering> = Rc::new(RefCell::new(
@@ -73,8 +75,9 @@ pub fn test_0() {
             (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(negative), &(positive))))
         ))
     );
+    Ok(())
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut small: f64 = 1.5_f64;
     let mut large: f64 = 2.5_f64;
     let order: Value<libcc2rs::PartialOrdering> = Rc::new(RefCell::new(
@@ -150,8 +153,9 @@ pub fn test_1() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
+    Ok(())
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let values: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([10, 20, 30])));
     let mut first: Ptr<i32> = (values.decay().offset(0));
     let mut last: Ptr<i32> = (values.decay().offset(2));
@@ -165,24 +169,25 @@ pub fn test_2() {
     assert!(
         (libcc2rs::is_eq((libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(first), &(first))))))
     );
+    Ok(())
 }
-pub fn as_weak_3(mut lhs: i32, mut rhs: i32) -> libcc2rs::WeakOrdering {
-    return libcc2rs::WeakOrdering::from(
+pub fn as_weak_3(mut lhs: i32, mut rhs: i32) -> Result<libcc2rs::WeakOrdering, Exc> {
+    return Ok(libcc2rs::WeakOrdering::from(
         (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))),
-    );
+    ));
 }
-pub fn as_partial_4(mut lhs: i32, mut rhs: i32) -> libcc2rs::PartialOrdering {
-    return libcc2rs::PartialOrdering::from(
+pub fn as_partial_4(mut lhs: i32, mut rhs: i32) -> Result<libcc2rs::PartialOrdering, Exc> {
+    return Ok(libcc2rs::PartialOrdering::from(
         (libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(lhs), &(rhs)))),
-    );
+    ));
 }
-pub fn test_5() {
-    assert!((libcc2rs::is_lt(({ as_weak_3(1, 2,) }))));
-    assert!((libcc2rs::is_eq(({ as_weak_3(2, 2,) }))));
-    assert!((libcc2rs::is_gt(({ as_partial_4(3, 2,) }))));
+pub fn test_5() -> Result<(), Exc> {
+    assert!((libcc2rs::is_lt(({ as_weak_3(1, 2,)? }))));
+    assert!((libcc2rs::is_eq(({ as_weak_3(2, 2,)? }))));
+    assert!((libcc2rs::is_gt(({ as_partial_4(3, 2,)? }))));
     assert!(
         ({
-            let __a = libcc2rs::PartialOrdering::from(({ as_partial_4(2, 2) }));
+            let __a = libcc2rs::PartialOrdering::from(({ as_partial_4(2, 2)? }));
             let __b = libcc2rs::PartialOrdering::from(
                 ({ (*libcc2rs::partial_ordering_equivalent().upgrade().deref()) }),
             );
@@ -191,16 +196,17 @@ pub fn test_5() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_5() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_5()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

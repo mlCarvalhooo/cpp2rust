@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_ipv4_literal_0() {
+pub fn test_ipv4_literal_0() -> Result<(), Exc> {
     let hints: Value<libcc2rs::Addrinfo> = Rc::new(RefCell::new(Default::default()));
     (*hints.borrow_mut()).ai_flags = 0;
     (*hints.borrow_mut()).ai_protocol = 0;
@@ -147,8 +149,9 @@ pub fn test_ipv4_literal_0() {
             __cur = __next;
         }
     };
+    Ok(())
 }
-pub fn test_ipv6_literal_1() {
+pub fn test_ipv6_literal_1() -> Result<(), Exc> {
     let hints: Value<libcc2rs::Addrinfo> = Rc::new(RefCell::new(Default::default()));
     (*hints.borrow_mut()).ai_flags = 0;
     (*hints.borrow_mut()).ai_protocol = 0;
@@ -291,8 +294,9 @@ pub fn test_ipv6_literal_1() {
             __cur = __next;
         }
     };
+    Ok(())
 }
-pub fn test_null_hints_2() {
+pub fn test_null_hints_2() -> Result<(), Exc> {
     let res: Value<Ptr<libcc2rs::Addrinfo>> =
         Rc::new(RefCell::new(Ptr::<libcc2rs::Addrinfo>::null()));
     assert!(
@@ -411,15 +415,16 @@ pub fn test_null_hints_2() {
             __cur = __next;
         }
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_ipv4_literal_0() });
-    ({ test_ipv6_literal_1() });
-    ({ test_null_hints_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_ipv4_literal_0()? });
+    ({ test_ipv6_literal_1()? });
+    ({ test_null_hints_2()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -55,15 +57,15 @@ impl Default for node_with_defaults {
         }
     }
 }
-pub fn init_0(mut l: Ptr<list_head>) -> Ptr<list_head> {
+pub fn init_0(mut l: Ptr<list_head>) -> Result<Ptr<list_head>, Exc> {
     field!(l, next).write(Ptr::<list_head>::null());
-    return l;
+    return Ok(l);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let list: Value<list_head> = <Value<list_head>>::default();
     *list.borrow_mut() = list_head {
         next: (list.as_pointer()),
@@ -101,11 +103,11 @@ fn main_0() -> i32 {
     assert!(({ (*d.borrow()).value } == 3));
     let called: Value<list_head> = <Value<list_head>>::default();
     *called.borrow_mut() = list_head {
-        next: ({ init_0((called.as_pointer())) }),
+        next: ({ init_0((called.as_pointer()))? }),
     };
     assert!(({ { (*called.borrow()).next.clone() } } == { (called.as_pointer()) }));
     let mut size: usize = ::std::mem::size_of::<usize>();
     assert!((size == ::std::mem::size_of::<usize>()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

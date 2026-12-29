@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,7 +21,7 @@ pub struct p6_array_of_pointers_to_data_members_HasThreeInts {
     #[offset(8)]
     pub third: i32,
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let members: Value<Box<[DataMemberPointer]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         DataMemberPointer::from_offset(offset_of_field!(
             p6_array_of_pointers_to_data_members_HasThreeInts,
@@ -82,13 +84,14 @@ pub fn test_0() {
         third
     ) as isize);
     assert!((((obj.as_pointer()).member::<i32>((element.read())).read()) == 6));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

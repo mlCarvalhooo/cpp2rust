@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -32,16 +33,16 @@ pub static mut g_1: std::cell::LazyCell<[i32; 5]> =
 pub static mut k_2: std::cell::LazyCell<[i32; 8]> =
     std::cell::LazyCell::new(|| unsafe { [3, 0, 4, 0_i32, 0_i32, 0_i32, 0_i32, 0_i32] });
 pub static mut counter_3: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn next_counter_4() -> i32 {
-    return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_3)).prefix_inc());
+pub unsafe fn next_counter_4() -> Result<i32, Exc> {
+    return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_3)).prefix_inc()));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut s_0)).head) == (5)));
     {
         let mut i: i32 = 0;
@@ -112,7 +113,7 @@ unsafe fn main_0() -> i32 {
     ];
     assert!((((p[(0) as usize].x) == (1)) && ((p[(0) as usize].y) == (2))));
     assert!((((p[(3) as usize].x) == (0)) && ((p[(3) as usize].y) == (0))));
-    let mut c: [i32; 5] = [next_counter_4(), next_counter_4(), 0_i32, 0_i32, 0_i32];
+    let mut c: [i32; 5] = [next_counter_4()?, next_counter_4()?, 0_i32, 0_i32, 0_i32];
     assert!(((((c[(0) as usize]) + (c[(1) as usize])) == (3)) && ((c[(4) as usize]) == (0))));
     let mut t: [i32; 2] = [0_i32; 2];
     assert!((((t[(0) as usize]) == (0)) && ((t[(1) as usize]) == (0))));
@@ -127,7 +128,7 @@ unsafe fn main_0() -> i32 {
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut k_2))[(2) as usize]) == (4)))
             && (((*std::cell::LazyCell::force_mut(&mut *&raw mut k_2))[(7) as usize]) == (0)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const s_0);

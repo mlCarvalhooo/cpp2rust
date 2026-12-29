@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
@@ -64,22 +66,24 @@ fn main_0() -> i32 {
         }
         libcc2rs::c_free(((zeros).to_any()));
     }
-    let mut pmalloc: FnPtr<fn(usize) -> AnyPtr> = FnPtr::<fn(usize) -> AnyPtr>::new(c_malloc);
-    let mut pfree: FnPtr<fn(AnyPtr)> = FnPtr::<fn(AnyPtr)>::new(c_free);
-    let mut prealloc: FnPtr<fn(AnyPtr, usize) -> AnyPtr> =
-        FnPtr::<fn(AnyPtr, usize) -> AnyPtr>::new(c_realloc);
-    let mut pcalloc: FnPtr<fn(usize, usize) -> AnyPtr> =
-        FnPtr::<fn(usize, usize) -> AnyPtr>::new(c_calloc);
+    let mut pmalloc: FnPtr<fn(usize) -> Result<AnyPtr, Exc>> =
+        FnPtr::<fn(usize) -> Result<AnyPtr, Exc>>::new(__result_c_malloc);
+    let mut pfree: FnPtr<fn(AnyPtr) -> Result<(), Exc>> =
+        FnPtr::<fn(AnyPtr) -> Result<(), Exc>>::new(__result_c_free);
+    let mut prealloc: FnPtr<fn(AnyPtr, usize) -> Result<AnyPtr, Exc>> =
+        FnPtr::<fn(AnyPtr, usize) -> Result<AnyPtr, Exc>>::new(__result_c_realloc);
+    let mut pcalloc: FnPtr<fn(usize, usize) -> Result<AnyPtr, Exc>> =
+        FnPtr::<fn(usize, usize) -> Result<AnyPtr, Exc>>::new(__result_c_calloc);
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
         let mut p: Ptr<i32> =
-            ({ pmalloc.call(::std::mem::size_of::<i32>()) }).reinterpret_cast::<i32>();
+            ({ pmalloc.call(::std::mem::size_of::<i32>())? }).reinterpret_cast::<i32>();
         p.write(42);
         assert!(((p.read()) == 42));
-        ({ pfree.call((p).to_any()) });
+        ({ pfree.call((p).to_any())? });
         let mut arr: Ptr<i32> =
-            ({ pmalloc.call((4_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize))) })
+            ({ pmalloc.call((4_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)))? })
                 .reinterpret_cast::<i32>();
         {
             let mut i: i32 = 0;
@@ -92,9 +96,9 @@ fn main_0() -> i32 {
         }
         assert!(((elem!(arr, 0).read()) == 0));
         assert!(((elem!(arr, 3).read()) == 30));
-        ({ pfree.call((arr).to_any()) });
+        ({ pfree.call((arr).to_any())? });
         let mut grow: Ptr<i32> =
-            ({ pmalloc.call((2_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize))) })
+            ({ pmalloc.call((2_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)))? })
                 .reinterpret_cast::<i32>();
         elem!(grow, 0).write(1);
         elem!(grow, 1).write(2);
@@ -102,7 +106,7 @@ fn main_0() -> i32 {
             prealloc.call(
                 (grow).to_any(),
                 (4_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)),
-            )
+            )?
         })
         .reinterpret_cast::<i32>();
         elem!(grow, 2).write(3);
@@ -111,9 +115,9 @@ fn main_0() -> i32 {
         assert!(((elem!(grow, 1).read()) == 2));
         assert!(((elem!(grow, 2).read()) == 3));
         assert!(((elem!(grow, 3).read()) == 4));
-        ({ pfree.call((grow).to_any()) });
+        ({ pfree.call((grow).to_any())? });
         let mut zeros: Ptr<i32> =
-            ({ pcalloc.call(4_usize, ::std::mem::size_of::<i32>()) }).reinterpret_cast::<i32>();
+            ({ pcalloc.call(4_usize, ::std::mem::size_of::<i32>())? }).reinterpret_cast::<i32>();
         {
             let mut i: i32 = 0;
             'loop_: while (i < 4) {
@@ -123,8 +127,20 @@ fn main_0() -> i32 {
                 i.postfix_inc();
             }
         }
-        ({ pfree.call((zeros).to_any()) });
+        ({ pfree.call((zeros).to_any())? });
     }
-    return 0;
+    return Ok(0);
+}
+fn __result_c_calloc(a0: usize, a1: usize) -> Result<AnyPtr, Exc> {
+    Ok(c_calloc(a0, a1))
+}
+fn __result_c_free(a0: AnyPtr) -> Result<(), Exc> {
+    Ok(c_free(a0))
+}
+fn __result_c_malloc(a0: usize) -> Result<AnyPtr, Exc> {
+    Ok(c_malloc(a0))
+}
+fn __result_c_realloc(a0: AnyPtr, a1: usize) -> Result<AnyPtr, Exc> {
+    Ok(c_realloc(a0, a1))
 }
 pub fn __cpp2rust_init_globals() {}

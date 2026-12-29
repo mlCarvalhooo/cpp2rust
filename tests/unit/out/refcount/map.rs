@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,16 +8,19 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn foo_0(mut x: u32) {
+pub fn foo_0(mut x: u32) -> Result<(), Exc> {
     x = (x).wrapping_add(1_u32);
+    Ok(())
 }
-pub fn bar_1(x: LvalueRef<u32>) {
+pub fn bar_1(x: LvalueRef<u32>) -> Result<(), Exc> {
     let x = x.as_pointer();
     x.write((x.read()).wrapping_add(1_u32));
+    Ok(())
 }
-pub fn inc_2(x: LvalueRef<i32>) {
+pub fn inc_2(x: LvalueRef<i32>) -> Result<(), Exc> {
     let x = x.as_pointer();
     x.with_mut(|__v| __v.postfix_inc());
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -42,7 +47,7 @@ impl Default for Point {
         { Point { x: 0, y: 0 } }
     }
 }
-pub fn map_scalar_keys_3() {
+pub fn map_scalar_keys_3() -> Result<(), Exc> {
     let m: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
@@ -122,12 +127,13 @@ pub fn map_scalar_keys_3() {
             .read())
                 == 1))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let m: Value<Map<i16, (Value<i16>, Value<u32>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
@@ -223,7 +229,7 @@ fn main_0() -> i32 {
                     (__tmp_18,) => ({ (*m.borrow_mut()).subscript_move((__tmp_18), || 0_u32) }),
                 }
                 .read()),
-            )
+            )?
         })
     };
     assert!(
@@ -242,7 +248,7 @@ fn main_0() -> i32 {
                 match (temporary!(__tmp_22 = Rc::new(RefCell::new(2_i16))),) {
                     (__tmp_21,) => ({ (*m.borrow_mut()).subscript_move((__tmp_21), || 0_u32) }),
                 },
-            ))
+            ))?
         })
     };
     assert!(
@@ -470,7 +476,7 @@ fn main_0() -> i32 {
             ((Rc::new(RefCell::new(Map::end((m.as_pointer()))))).as_pointer()).bind_lvalue_const()
         ))
     );
-    {
+    _ = {
         temporary!(__tmp_37: Value<BidirectionalIterator<(Value<i16>, Value<u32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         Map::erase(
             ((r).clone()),
@@ -550,7 +556,7 @@ fn main_0() -> i32 {
                 .bind_lvalue_const()
         ))
     );
-    {
+    _ = {
         temporary!(__tmp_45: Value<BidirectionalIterator<(Value<i16>, Value<u32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         MoveAssignable::move_assign(
             (next.as_pointer()).bind_lvalue(),
@@ -811,7 +817,7 @@ fn main_0() -> i32 {
                 == 2)
         })
     );
-    {
+    _ = {
         temporary!(__tmp_54: Value<(Value<i32>, Value<i32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __entry = map_emplace_constructed::<
@@ -1011,7 +1017,7 @@ fn main_0() -> i32 {
         .with(|__s| __s.y)
             == 4)
     );
-    {
+    _ = {
         temporary!(__tmp_63: Value<Point > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __entry = map_emplace_constructed::<
@@ -1204,7 +1210,7 @@ fn main_0() -> i32 {
                     match (temporary!(__tmp_80 = Rc::new(RefCell::new(3_i64))),) {
                         (__tmp_79,) => ({ (*t.borrow_mut()).subscript_move((__tmp_79), || 0_i32) }),
                     },
-                ))
+                ))?
             })
         };
         swap(
@@ -1254,8 +1260,8 @@ fn main_0() -> i32 {
                     == 2))
         );
     }
-    ({ map_scalar_keys_3() });
-    return 0;
+    ({ map_scalar_keys_3()? });
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl
@@ -1274,7 +1280,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<(Value<i32>, Value<i32>)>();
             (__p.clone()).write((
                 Rc::new(RefCell::new((args_2.read()))),
@@ -1299,7 +1305,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<(Value<i32>, Value<i32>)>();
             Constructor::construct((__p.clone()), (((args).clone()).bind_rvalue(),));
             __p
@@ -1322,7 +1328,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<(Value<i32>, Value<Point>)>();
             (__p.clone()).write((
                 Rc::new(RefCell::new((args_2.read()))),

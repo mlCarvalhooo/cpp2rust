@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -48,17 +49,17 @@ impl Default for node_with_defaults {
         }
     }
 }
-pub unsafe fn init_0(mut l: *mut list_head) -> *mut list_head {
+pub unsafe fn init_0(mut l: *mut list_head) -> Result<*mut list_head, Exc> {
     (*l).next = std::ptr::null_mut();
-    return l;
+    return Ok(l);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut list: list_head = <list_head>::default();
     list = list_head {
         next: (&mut list as *mut list_head),
@@ -92,11 +93,11 @@ unsafe fn main_0() -> i32 {
     assert!(((d.value) == (3)));
     let mut called: list_head = <list_head>::default();
     called = list_head {
-        next: init_0((&mut called as *mut list_head)),
+        next: init_0((&mut called as *mut list_head))?,
     };
     assert!(((called.next) == (&mut called as *mut list_head)));
     let mut size: usize = ::std::mem::size_of::<usize>();
     assert!(((size) == (::std::mem::size_of::<usize>())));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

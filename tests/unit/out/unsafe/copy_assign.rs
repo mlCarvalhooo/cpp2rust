@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -66,20 +67,20 @@ impl NonConstAssign {
     pub unsafe fn operator_assign_2(
         this: LvalueRef<Self>,
         o: LvalueRef<NonConstAssign>,
-    ) -> LvalueRef<NonConstAssign> {
+    ) -> Result<LvalueRef<NonConstAssign>, Exc> {
         let this = (this.as_ptr() as *mut NonConstAssign);
         let o = (o.as_ptr() as *mut NonConstAssign);
         (*this).mark = (((*o).mark) + (1));
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
     pub unsafe fn operator_assign_3(
         this: LvalueRef<Self>,
         o: LvalueRef<Const<NonConstAssign>>,
-    ) -> LvalueRef<NonConstAssign> {
+    ) -> Result<LvalueRef<NonConstAssign>, Exc> {
         let this = (this.as_ptr() as *mut NonConstAssign);
         let o = (o.as_ptr() as *const NonConstAssign);
         (*this).mark = (((*o).mark) + (10));
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
 }
 impl Default for NonConstAssign {
@@ -216,7 +217,7 @@ impl CopyAssignable for ExplicitOperatorCall {
     ) -> LvalueRef<ExplicitOperatorCall> {
         let this = (this.as_ptr() as *mut ExplicitOperatorCall);
         let o = (o.as_ptr() as *const ExplicitOperatorCall);
-        CopyAssignable::copy_assign(
+        _ = CopyAssignable::copy_assign(
             (&mut (*this).w).bind_lvalue(),
             (&(*o).w).bind_lvalue_const(),
         )
@@ -244,13 +245,13 @@ impl Swapped {
     pub unsafe fn copy_assign(
         this: LvalueRef<Self>,
         o: ParameterObject<Swapped>,
-    ) -> LvalueRef<Swapped> {
+    ) -> Result<LvalueRef<Swapped>, Exc> {
         let o = (o.as_ptr() as *mut Swapped);
         let this = (this.as_ptr() as *mut Swapped);
         let mut t: i32 = (*this).v;
         (*this).v = (*o).v;
         (*o).v = t;
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
 }
 impl CopyAssignable for Swapped {
@@ -259,7 +260,8 @@ impl CopyAssignable for Swapped {
             __o,
             Swapped::constructor_2(LvalueRef::bind((src.as_ptr() as *const Swapped)))
         );
-        Swapped::copy_assign(this, ParameterObject::bind(&raw mut __o));
+        Swapped::copy_assign(this, ParameterObject::bind(&raw mut __o))
+            .expect("unsupported exception");
         this
     }
 }
@@ -269,7 +271,8 @@ impl MoveAssignable for Swapped {
             __o,
             Swapped::constructor_2(LvalueRef::bind((src.as_ptr() as *mut Swapped)))
         );
-        Swapped::copy_assign(this, ParameterObject::bind(&raw mut __o));
+        Swapped::copy_assign(this, ParameterObject::bind(&raw mut __o))
+            .expect("unsupported exception");
         this
     }
 }
@@ -303,21 +306,27 @@ impl VoidAssign {
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
     }
-    pub unsafe fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<VoidAssign>>) {
+    pub unsafe fn copy_assign(
+        this: LvalueRef<Self>,
+        o: LvalueRef<Const<VoidAssign>>,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut VoidAssign);
         let o = (o.as_ptr() as *const VoidAssign);
         (*this).x = (((*o).x) + (5));
+        Ok(())
     }
 }
 impl CopyAssignable for VoidAssign {
     unsafe fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
-        VoidAssign::copy_assign(this, LvalueRef::bind((src.as_ptr() as *const VoidAssign)));
+        VoidAssign::copy_assign(this, LvalueRef::bind((src.as_ptr() as *const VoidAssign)))
+            .expect("unsupported exception");
         this
     }
 }
 impl MoveAssignable for VoidAssign {
     unsafe fn move_assign(this: LvalueRef<Self>, src: RvalueRef<Self>) -> LvalueRef<Self> {
-        VoidAssign::copy_assign(this, LvalueRef::bind((src.as_ptr() as *mut VoidAssign)));
+        VoidAssign::copy_assign(this, LvalueRef::bind((src.as_ptr() as *mut VoidAssign)))
+            .expect("unsupported exception");
         this
     }
 }
@@ -354,10 +363,10 @@ impl Default for HoldsVoidAssign {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, Partial::constructor_1(1, 100));
     object!(b, Partial::constructor_1(2, 200));
     object!(c, Partial::constructor_1(3, 300));
@@ -375,7 +384,7 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_4: Partial = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_4, Partial::constructor_1(&raw mut __tmp_4, 9, 900));
+            _ = temporary!(__tmp_4, Partial::constructor_1(&raw mut __tmp_4, 9, 900));
             assign!(a = __tmp_4)
         })
     };
@@ -404,8 +413,8 @@ unsafe fn main_0() -> i32 {
     let mut n1: NonConstAssign = <NonConstAssign>::default();
     let mut n2: NonConstAssign = <NonConstAssign>::default();
     let cn: NonConstAssign = <NonConstAssign>::default();
-    NonConstAssign::operator_assign_2(LvalueRef::bind(&raw mut n1), LvalueRef::bind(&mut n));
-    NonConstAssign::operator_assign_3(LvalueRef::bind(&raw mut n2), LvalueRef::bind(&cn));
+    NonConstAssign::operator_assign_2(LvalueRef::bind(&raw mut n1), LvalueRef::bind(&mut n))?;
+    NonConstAssign::operator_assign_3(LvalueRef::bind(&raw mut n2), LvalueRef::bind(&cn))?;
     assert!(((n1.mark) == (1)));
     assert!(((n2.mark) == (10)));
     let mut r: RefQualified = <RefQualified>::default();
@@ -460,14 +469,14 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_5: Swapped = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_5,
                 Swapped::constructor_2(&raw mut __tmp_5, LvalueRef::bind(&sw2))
             );
             Swapped::copy_assign(
                 LvalueRef::bind(&raw mut sw1),
                 ParameterObject::bind(&mut __tmp_5),
-            )
+            )?
         })
     };
     assert!(
@@ -489,7 +498,7 @@ unsafe fn main_0() -> i32 {
     let mut hv2: HoldsVoidAssign = <HoldsVoidAssign>::default();
     assign!(hv1 = hv2);
     assert!(((hv1.v.x) == (5)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const assigns_0);

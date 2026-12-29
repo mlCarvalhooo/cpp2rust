@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,9 +8,9 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
+pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) -> Result<(), Exc> {
     let full: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
-    {
+    _ = {
         let mut __tmp_0 = { (full.as_pointer()).to_any() };
         (__tmp_0).memset((165) as u8, (128usize));
         ((__tmp_0).clone())
@@ -60,7 +62,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
             })
         );
     }
-    printf!(
+    _ = printf!(
         b"%s: length %u\n",
         if !(path).is_null() {
             Ptr::<i8>::from_string_literal(b"named")
@@ -86,7 +88,7 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
             'for_body: {
                 let out: Value<Box<[u8]>> =
                     Rc::new(RefCell::new((0..136).map(|_| 0_u8).collect::<Box<[u8]>>()));
-                {
+                _ = {
                     let mut __tmp_3 = { (out.decay()).to_any() };
                     (__tmp_3).memset((165) as u8, (::std::mem::size_of::<[u8; 136]>()));
                     ((__tmp_3).clone())
@@ -134,12 +136,13 @@ pub fn check_name_0(mut fd: i32, mut path: Ptr<i8>) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut fd: i32 = {
         let __family = match (1) {
             ::libc::AF_INET => nix::sys::socket::AddressFamily::Inet,
@@ -168,9 +171,9 @@ fn main_0() -> i32 {
         }
     };
     assert!((fd >= 0));
-    ({ check_name_0(fd, Ptr::<i8>::null()) });
+    ({ check_name_0(fd, Ptr::<i8>::null())? });
     let addr: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
-    {
+    _ = {
         let mut __tmp_6 = { (addr.as_pointer()).to_any() };
         (__tmp_6).memset((0) as u8, (128usize));
         ((__tmp_6).clone())
@@ -194,7 +197,7 @@ fn main_0() -> i32 {
     );
     let mut un: Ptr<libcc2rs::SockaddrUn> =
         (addr.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>();
-    {
+    _ = {
         let mut __tmp_9 = { (array_field_ptr!(un, sun_path)).to_any() };
         (__tmp_9).memcpy(
             &((Ptr::<i8>::from_string_literal(b"socket-unix-name")).to_any()),
@@ -224,7 +227,7 @@ fn main_0() -> i32 {
             }
         } == 0)
     );
-    ({ check_name_0(fd, array_field_ptr!(un, sun_path)) });
+    ({ check_name_0(fd, array_field_ptr!(un, sun_path))? });
     assert!((FdRegistry::close((fd)) == 0));
     assert!(
         (match (array_field_ptr!(un, sun_path)).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
@@ -235,6 +238,6 @@ fn main_0() -> i32 {
             }
         } == 0)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

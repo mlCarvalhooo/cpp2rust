@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -49,11 +51,12 @@ pub struct Counter {
     pub n: i32,
 }
 impl Counter {
-    pub fn inc(this: LvalueRef<Self>) {
+    pub fn inc(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = this.as_pointer();
         field!(this, n).with_mut(|__v| {
             __v.prefix_inc();
         });
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         this.write(<Self as Default>::default());
@@ -64,17 +67,18 @@ impl Default for Counter {
         { Counter { n: 0 } }
     }
 }
-pub fn set_0(mut p: Ptr<i32>, mut v: i32) {
+pub fn set_0(mut p: Ptr<i32>, mut v: i32) -> Result<(), Exc> {
     p.write(v);
+    Ok(())
 }
-pub fn get_1(c: LvalueRef<Const<Cookie>>) -> i32 {
+pub fn get_1(c: LvalueRef<Const<Cookie>>) -> Result<i32, Exc> {
     let c = c.const_cast();
-    return c.with(|__s| __s.x);
+    return Ok(c.with(|__s| __s.x));
 }
-pub fn first_2(mut p: Ptr<i32>) -> i32 {
-    return (elem!(p, 0).read());
+pub fn first_2(mut p: Ptr<i32>) -> Result<i32, Exc> {
+    return Ok((elem!(p, 0).read()));
 }
-pub fn consume_3(cookie: LvalueRef<Const<Cookie>>) -> i32 {
+pub fn consume_3(cookie: LvalueRef<Const<Cookie>>) -> Result<i32, Exc> {
     let cookie = cookie.const_cast();
     let mut c: Cookie = cookie.read();
     let mut sum: i32 = 0;
@@ -91,16 +95,21 @@ pub fn consume_3(cookie: LvalueRef<Const<Cookie>>) -> i32 {
     c.x = sum;
     c.inner.a += c.x;
     c.arr[(1) as usize] = c.inner.a;
-    let __rhs = ({ c.arr[(1) as usize] } + { ({ first_2((c.in_).clone()) }) });
+    let __rhs = ({ c.arr[(1) as usize] } + { ({ first_2((c.in_).clone())? }) });
     c.data.write(__rhs);
-    ({ set_0(c.data.offset((1) as isize), ({ first_2((c.data).clone()) })) });
-    return (c.x + c.inner.b);
+    ({
+        set_0(
+            c.data.offset((1) as isize),
+            ({ first_2((c.data).clone())? }),
+        )?
+    });
+    return Ok((c.x + c.inner.b));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let data: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([0, 0, 0, 0])));
     let in_: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3, 4])));
     let cookie: Value<Cookie> = Rc::new(RefCell::new(<Cookie>::default()));
@@ -109,25 +118,25 @@ fn main_0() -> i32 {
     (*cookie.borrow_mut()).in_ = in_.decay();
     (*cookie.borrow_mut()).inner.a = 1;
     (*cookie.borrow_mut()).inner.b = 3;
-    assert!((({ consume_3(LvalueRef::bind(cookie.as_pointer()),) }) == 23));
+    assert!((({ consume_3(LvalueRef::bind(cookie.as_pointer()),)? }) == 23));
     assert!(
         ({
             (((*data.borrow())[(0) as usize] == 22) && ((*data.borrow())[(1) as usize] == 22))
                 && ((*data.borrow())[(3) as usize] == 8)
         })
     );
-    assert!((({ get_1(LvalueRef::bind(cookie.as_pointer()),) }) == 2));
+    assert!((({ get_1(LvalueRef::bind(cookie.as_pointer()),)? }) == 2));
     let mut local: Inner = <Inner>::default();
     local.a = 4;
     local.b = (local.a * 2);
     local.a.postfix_inc();
     assert!(((local.a + local.b) == 13));
     let field_addr: Value<Inner> = Rc::new(RefCell::new(Inner { a: 0, b: 0 }));
-    ({ set_0((field_ptr!(field_addr.as_pointer(), b)), 7) });
+    ({ set_0((field_ptr!(field_addr.as_pointer(), b)), 7)? });
     assert!(({ (*field_addr.borrow()).b } == 7));
     let counter: Value<Counter> = Rc::new(RefCell::new(<Counter>::default()));
-    ({ Counter::inc(LvalueRef::bind(counter.as_pointer())) });
+    ({ Counter::inc(LvalueRef::bind(counter.as_pointer()))? });
     assert!(({ (*counter.borrow()).n } == 1));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

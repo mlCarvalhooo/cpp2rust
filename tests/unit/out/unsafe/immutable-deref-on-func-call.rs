@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,18 +17,19 @@ pub struct Item {
     pub value: i32,
 }
 impl Item {
-    pub unsafe fn foo(this: LvalueRef<Self>, mut other: *mut Item) {
+    pub unsafe fn foo(this: LvalueRef<Self>, mut other: *mut Item) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Item);
         (*other).value = 10;
+        Ok(())
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut arr: *mut Item = Box::leak(
         (0..2_usize)
             .map(|_| <Item>::default())
@@ -41,7 +43,7 @@ unsafe fn main_0() -> i32 {
         Item::foo(
             LvalueRef::bind(&raw mut (*arr.offset((0) as isize))),
             _other,
-        )
+        )?
     });
     let mut result: i32 =
         (((*arr.offset((0) as isize)).value) + ((*arr.offset((1) as isize)).value));
@@ -56,6 +58,6 @@ unsafe fn main_0() -> i32 {
         }
     };
     assert!(((result) == (11)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

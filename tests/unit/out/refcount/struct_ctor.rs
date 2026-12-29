@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,18 +30,18 @@ impl StructWithCtor {
             __v.prefix_dec();
         });
     }
-    pub fn x1(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
+    pub fn x1(this: LvalueRef<Const<Self>>) -> Result<LvalueRef<Const<i32>>, Exc> {
         let this = this.const_cast();
-        return LvalueRef::bind(field_ptr!(this, x1_));
+        return Ok(LvalueRef::bind(field_ptr!(this, x1_)));
     }
-    pub fn x2(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
+    pub fn x2(this: LvalueRef<Const<Self>>) -> Result<LvalueRef<Const<i32>>, Exc> {
         let this = this.const_cast();
-        return LvalueRef::bind(field_ptr!(this, x2_));
+        return Ok(LvalueRef::bind(field_ptr!(this, x2_)));
     }
 }
-pub fn foo_0(x: LvalueRef<i32>) -> LvalueRef<i32> {
+pub fn foo_0(x: LvalueRef<i32>) -> Result<LvalueRef<i32>, Exc> {
     let x = x.as_pointer();
-    return LvalueRef::bind((x).clone());
+    return Ok(LvalueRef::bind((x).clone()));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -76,21 +78,21 @@ impl Ptr_ {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(struct_with_ctor, StructWithCtor::constructor_1(1, 2));
     let x: Value<i32> = Rc::new(RefCell::new(3));
     assert!(
-        ((((({ foo_0(LvalueRef::bind(x.as_pointer()),) })
+        ((((({ foo_0(LvalueRef::bind(x.as_pointer()),)? })
             .as_pointer()
             .read())
             == 3)
-            && ((({ StructWithCtor::x1(LvalueRef::bind(struct_with_ctor.as_pointer()),) })
+            && ((({ StructWithCtor::x1(LvalueRef::bind(struct_with_ctor.as_pointer()),)? })
                 .const_cast()
                 .read())
                 == 2))
-            && ((({ StructWithCtor::x2(LvalueRef::bind(struct_with_ctor.as_pointer()),) })
+            && ((({ StructWithCtor::x2(LvalueRef::bind(struct_with_ctor.as_pointer()),)? })
                 .const_cast()
                 .read())
                 == 1))
@@ -98,6 +100,6 @@ fn main_0() -> i32 {
     object!(p, Ptr_::constructor_1());
     assert!(({ (*p.borrow()).v1.v } == 11));
     assert!(({ (*p.borrow()).v2.v } == 22));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

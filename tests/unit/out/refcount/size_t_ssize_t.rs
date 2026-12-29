@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,16 +8,16 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn add_sizes_0(mut a: usize, mut b: usize) -> usize {
-    return (a).wrapping_add(b);
+pub fn add_sizes_0(mut a: usize, mut b: usize) -> Result<usize, Exc> {
+    return Ok((a).wrapping_add(b));
 }
-pub fn take_ulong_1(mut x: u64) -> u64 {
-    return x;
+pub fn take_ulong_1(mut x: u64) -> Result<u64, Exc> {
+    return Ok(x);
 }
-pub fn sub_signed_2(mut a: isize, mut b: isize) -> isize {
-    return (a - b);
+pub fn sub_signed_2(mut a: isize, mut b: isize) -> Result<isize, Exc> {
+    return Ok((a - b));
 }
-pub fn size_t_in_rules_3() {
+pub fn size_t_in_rules_3() -> Result<(), Exc> {
     let s: Value<Box<[usize]>> = Rc::new(RefCell::new(Box::<[_]>::from([1_usize, 2_usize])));
     swap(
         ((s.decay().offset(0)).reinterpret_cast::<u64>()).bind_lvalue(),
@@ -72,7 +74,7 @@ pub fn size_t_in_rules_3() {
             );
         }
     });
-    {
+    _ = {
         for __i in 0..3 {
             assign!(*(ar2.as_pointer()).decay().offset(__i) = *(ar.decay()).offset(__i));
         }
@@ -85,7 +87,7 @@ pub fn size_t_in_rules_3() {
             Constructor::construct(__p.offset(__i), ((ar2.decay()).offset(__i).bind_rvalue(),));
         }
     });
-    {
+    _ = {
         for __i in 0..3 {
             assign!(*(ar3.as_pointer()).decay().offset(__i) = RvalueRef(*(ar.decay()).offset(__i)));
         }
@@ -157,12 +159,12 @@ pub fn size_t_in_rules_3() {
         (p3.clone()),
         ((pi.as_pointer()).bind_lvalue_const(),)
     ));
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (p.as_pointer()).bind_lvalue(),
         (pi.as_pointer()).bind_lvalue_const(),
     )
     .as_pointer();
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (p.as_pointer()).bind_lvalue(),
         ((Rc::new(RefCell::new((
             Rc::new(RefCell::new((7))),
@@ -194,7 +196,7 @@ pub fn size_t_in_rules_3() {
         ((3_usize),)
     ));
     CxxVector::resize((v.as_pointer()).bind_lvalue(), (5_usize));
-    {
+    _ = {
         temporary!(__tmp_7: Value<RandomAccessIterator<u64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::erase(
             (v.as_pointer()).bind_lvalue(),
@@ -221,7 +223,7 @@ pub fn size_t_in_rules_3() {
     assert!(({ ((*v.borrow()).size() == 4_usize) && (((v2).element((1_usize)).read()) == 2_u64) }));
     let k: Value<usize> = Rc::new(RefCell::new(9_usize));
     CxxVector::push_back((v.as_pointer()).bind_lvalue(), ({ ((*k.borrow()) as u64) }));
-    CxxVector::emplace_back((v.as_pointer()).bind_lvalue(), { ((*k.borrow()) as u64) });
+    _ = CxxVector::emplace_back((v.as_pointer()).bind_lvalue(), { ((*k.borrow()) as u64) });
     {
         temporary!(__tmp_8: Value<RandomAccessIterator<u64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_9: Value<RandomAccessIterator<u64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -255,7 +257,7 @@ pub fn size_t_in_rules_3() {
     elem.write({ (*k.borrow()) });
     let __rhs = ((({ (*v.borrow()).back() }).read()) as usize);
     (*k.borrow_mut()) = __rhs;
-    {
+    _ = {
         let __entry = map_emplace_constructed::<
             (Value<u64>, Value<u64>),
             CxxAllocator<(Value<u64>, Value<u64>)>,
@@ -321,7 +323,7 @@ pub fn size_t_in_rules_3() {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    {
+    _ = {
         temporary!(__tmp_11: Value<RandomAccessIterator<u64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert(
             (v3.as_pointer()).bind_lvalue(),
@@ -401,12 +403,13 @@ pub fn size_t_in_rules_3() {
             .read())
             == 9_u64)
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut n: usize = (::std::mem::size_of::<i32>() as usize).wrapping_add(4_usize);
     assert!((n == (::std::mem::size_of::<i32>() as usize).wrapping_add(4_usize)));
     let mut ul: u64 = 10_u64;
@@ -436,13 +439,13 @@ fn main_0() -> i32 {
         add_sizes_0(
             ((::std::mem::size_of::<i32>() as u64).wrapping_add((sz as u64)) as usize),
             (ul as usize),
-        )
+        )?
     });
     assert!(
         (fr == ((::std::mem::size_of::<i32>() as usize).wrapping_add(21_usize) as usize)
             .wrapping_add(10_usize))
     );
-    let mut fr2: u64 = ({ take_ulong_1((sz as u64)) });
+    let mut fr2: u64 = ({ take_ulong_1((sz as u64))? });
     assert!((fr2 == 21_u64));
     let mut lo: usize = ((libcc2rs::min(
         (sz as u64),
@@ -494,7 +497,7 @@ fn main_0() -> i32 {
     assert!((arr[(idx) as usize] == 2_usize));
     let mut s1: isize = 5_isize;
     let mut s2: isize = 12_isize;
-    let mut sd: isize = ({ sub_signed_2(s1, s2) });
+    let mut sd: isize = ({ sub_signed_2(s1, s2)? });
     assert!((sd == (-7_i32 as isize)));
     assert!((sd < 0_isize));
     let mut l: i64 = 3_i64;
@@ -550,8 +553,8 @@ fn main_0() -> i32 {
     libcc2rs::cpp2rust_errno().write(42);
     assert!(((libcc2rs::cpp2rust_errno().read()) == 42));
     assert!((u32::from_be((u32::to_be((7_u32)))) == 7_u32));
-    ({ size_t_in_rules_3() });
-    return 0;
+    ({ size_t_in_rules_3()? });
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl
@@ -570,7 +573,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<(Value<u64>, Value<u64>)>();
             (__p.clone()).write((
                 Rc::new(RefCell::new((args_2.read()))),

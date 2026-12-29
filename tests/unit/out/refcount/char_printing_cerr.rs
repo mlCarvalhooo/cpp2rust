@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut vec_, (CxxVector<u8>), |vec_| CxxVector::construct(
         (vec_),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -27,8 +29,8 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_str = DestroyGuard::new(&str);
-    write!(libcc2rs::cerr(), "{:} a", i,);
-    libcc2rs::cerr().write_all(
+    _ = write!(libcc2rs::cerr(), "{:} a", i,);
+    _ = libcc2rs::cerr().write_all(
         &([
             (&[((vec_).element((0_usize)).read()) as u8] as &[u8]),
             (&[((vec_).element((1_usize)).read()) as u8] as &[u8]),
@@ -44,8 +46,8 @@ fn main_0() -> i32 {
         ]
         .concat()),
     );
-    write!(libcc2rs::cerr(), "0x{:x}", 27,);
-    libcc2rs::cerr().write_all(
+    _ = write!(libcc2rs::cerr(), "0x{:x}", 27,);
+    _ = libcc2rs::cerr().write_all(
         &([
             (b" a\xc3\xa7ordas?" as &[u8]),
             (&[('\n' as i8) as u8] as &[u8]),
@@ -53,9 +55,9 @@ fn main_0() -> i32 {
         ]
         .concat()),
     );
-    write!(libcc2rs::cerr(), "{:x}.\n", i,);
-    write!(libcc2rs::cerr(), "Hello, World!\n",);
-    libcc2rs::cerr().write_all(
+    _ = write!(libcc2rs::cerr(), "{:x}.\n", i,);
+    _ = write!(libcc2rs::cerr(), "Hello, World!\n",);
+    _ = libcc2rs::cerr().write_all(
         &([
             (&[((vec_).element((0_usize)).read()) as u8] as &[u8]),
             (&[('\n' as i8) as u8] as &[u8]),
@@ -64,6 +66,6 @@ fn main_0() -> i32 {
         ]
         .concat()),
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

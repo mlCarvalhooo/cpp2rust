@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -43,10 +44,10 @@ pub struct array {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut buf: [u8; 64] = [0_u8; 64];
     let mut p: [packed; 2] = [
         packed {
@@ -62,7 +63,7 @@ unsafe fn main_0() -> i32 {
             d: 8_i16,
         },
     ];
-    {
+    _ = {
         let mut __tmp_0 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_1 = { (p.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[packed; 2]>()) != 0 {
@@ -78,7 +79,7 @@ unsafe fn main_0() -> i32 {
         ((buf[((::std::mem::size_of::<packed>() as usize).wrapping_add(4_usize))] as i32) == (6))
     );
     let mut p2: [packed; 2] = [<packed>::default(); 2];
-    {
+    _ = {
         let mut __tmp_2 = { (p2.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_3 = { (buf.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[packed; 2]>()) != 0 {
@@ -107,7 +108,7 @@ unsafe fn main_0() -> i32 {
             c: (6 as libc::c_char),
         },
     ];
-    {
+    _ = {
         let mut __tmp_4 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_5 = { (r.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[reordered; 2]>()) != 0 {
@@ -124,7 +125,7 @@ unsafe fn main_0() -> i32 {
             == (6))
     );
     let mut r2: [reordered; 2] = [<reordered>::default(); 2];
-    {
+    _ = {
         let mut __tmp_6 = { (r2.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_7 = { (buf.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[reordered; 2]>()) != 0 {
@@ -156,7 +157,7 @@ unsafe fn main_0() -> i32 {
             c: (6 as libc::c_char),
         },
     ];
-    {
+    _ = {
         let mut __tmp_8 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_9 = { (n.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[nested; 2]>()) != 0 {
@@ -172,7 +173,7 @@ unsafe fn main_0() -> i32 {
         ((buf[((::std::mem::size_of::<nested>() as usize).wrapping_add(16_usize))] as i32) == (6))
     );
     let mut n2: [nested; 2] = [<nested>::default(); 2];
-    {
+    _ = {
         let mut __tmp_10 = { (n2.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_11 = { (buf.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[nested; 2]>()) != 0 {
@@ -198,7 +199,7 @@ unsafe fn main_0() -> i32 {
             x: 2,
         },
     ];
-    {
+    _ = {
         let mut __tmp_12 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_13 = { (a.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[array; 2]>()) != 0 {
@@ -215,7 +216,7 @@ unsafe fn main_0() -> i32 {
             == ('d' as i32))
     );
     let mut a2: [array; 2] = [<array>::default(); 2];
-    {
+    _ = {
         let mut __tmp_14 = { (a2.as_mut_ptr() as *mut ::libc::c_void) };
         let mut __tmp_15 = { (buf.as_mut_ptr() as *const ::libc::c_void) };
         if (::std::mem::size_of::<[array; 2]>()) != 0 {
@@ -232,6 +233,6 @@ unsafe fn main_0() -> i32 {
             && ((a2[(1) as usize].name[(2) as usize] as i32) == (0)))
             && ((a2[(1) as usize].x) == (2)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

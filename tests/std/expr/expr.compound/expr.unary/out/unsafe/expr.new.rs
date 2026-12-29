@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -46,7 +47,7 @@ pub struct Pod {
     pub a: i32,
     pub b: i32,
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut constructed_0)) = {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_1)) = 0;
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_1))
@@ -80,8 +81,9 @@ pub unsafe fn test_2() {
     <Counted as Destructible>::destroy(LvalueRef::bind(&raw mut (*q)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_1)) == (2)));
     c_free((storage));
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut constructed_0)) = {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_1)) = 0;
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_1))
@@ -109,8 +111,9 @@ pub unsafe fn test_3() {
         __p
     };
     assert!((((y) == (1)) && ((x) == (2))));
+    Ok(())
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     object!(object, Counted::constructor_2(3));
     let mut p: *mut Counted = {
         let __p: *mut Counted = ((&mut object as *mut Counted) as *mut ::libc::c_void).cast();
@@ -118,8 +121,9 @@ pub unsafe fn test_4() {
         __p
     };
     assert!(((((*p).v) == (10)) && (((*p).w) == (7))));
+    Ok(())
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     let mut storage: *mut ::libc::c_void = c_malloc((::std::mem::size_of::<Pod>()));
     let mut i: *mut i32 = {
         let __p: *mut i32 = (storage).cast();
@@ -146,19 +150,20 @@ pub unsafe fn test_5() {
     };
     assert!(((((*pod).a) == (0)) && (((*pod).b) == (0))));
     c_free((storage));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_2();
-    test_3();
-    test_4();
-    test_5();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_2()?;
+    test_3()?;
+    test_4()?;
+    test_5()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const constructed_0);

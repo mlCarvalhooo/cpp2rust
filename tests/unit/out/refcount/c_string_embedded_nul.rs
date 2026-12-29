@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         ('a' as i8),
         ('b' as i8),
@@ -19,20 +21,20 @@ fn main_0() -> i32 {
         ('d' as i8),
         ('\0' as i8),
     ])));
-    match (buf.decay()).with_c_bytes(|__bytes| {
+    _ = match (buf.decay()).with_c_bytes(|__bytes| {
         (libcc2rs::c_stdout()).with_mut(|__f| __f.write(__bytes)) == __bytes.len()
     }) {
         true => 0,
         false => -1,
     };
-    {
+    _ = {
         let __c = (('|' as i8) as i32) as u8;
         match (libcc2rs::c_stdout()).with_mut(|__f| __f.write(&[__c])) {
             1 => __c as i32,
             _ => -1,
         }
     };
-    {
+    _ = {
         let mut __bytes = (buf.decay()).to_c_u8_bytes();
         __bytes.push(b'\n');
         match libcc2rs::c_stdout().with_mut(|__f| __f.write(&__bytes)) == __bytes.len() {
@@ -46,8 +48,8 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_s = DestroyGuard::new(&s);
-    printf!(b"%zu\n", ((*s.borrow()).len() - 1));
-    printf!(
+    _ = printf!(b"%zu\n", ((*s.borrow()).len() - 1));
+    _ = printf!(
         b"%zu %zu\n",
         (buf.decay()).to_c_string_iterator().count(),
         (buf.decay()).with_c_str(|__lookup| {
@@ -65,7 +67,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_t = DestroyGuard::new(&t);
-    printf!(b"%zu\n", ((*t.borrow()).len() - 1));
-    return 0;
+    _ = printf!(b"%zu\n", ((*t.borrow()).len() - 1));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

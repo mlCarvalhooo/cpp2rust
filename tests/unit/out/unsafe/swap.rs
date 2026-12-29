@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,22 +8,24 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn identity_0(mut x: i32) -> i32 {
-    return x;
+pub unsafe fn identity_0(mut x: i32) -> Result<i32, Exc> {
+    return Ok(x);
 }
-pub unsafe fn swap_by_ptr_1(mut a: *mut i32, mut b: *mut i32) {
+pub unsafe fn swap_by_ptr_1(mut a: *mut i32, mut b: *mut i32) -> Result<(), Exc> {
     let mut tmp: i32 = (*a);
     (*a) = (*b);
     (*b) = tmp;
+    Ok(())
 }
-pub unsafe fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) {
+pub unsafe fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) -> Result<(), Exc> {
     let a = (a.as_ptr() as *mut i32);
     let b = (b.as_ptr() as *mut i32);
     let mut tmp: i32 = (*a);
     (*a) = (*b);
     (*b) = tmp;
+    Ok(())
 }
-pub unsafe fn swap_scalars_3() {
+pub unsafe fn swap_scalars_3() -> Result<(), Exc> {
     let mut a: i32 = 1;
     let mut b: i32 = 2;
     swap((&mut a).bind_lvalue(), (&mut b).bind_lvalue());
@@ -34,16 +37,17 @@ pub unsafe fn swap_scalars_3() {
     swap((&mut p).bind_lvalue(), (&mut q).bind_lvalue());
     swap((p).bind_lvalue(), (q).bind_lvalue());
     assert!((((*p) == (2)) && ((a) == (1))));
-    let mut captured: FnPtr<fn()> = lambda!(
+    let mut captured: FnPtr<fn() -> Result<(), Exc>> = lambda!(
         {
             let a: *mut i32 = &mut a;
             let b: *mut i32 = &mut b;
         },
-        || {
+        || -> Result<(), Exc> {
             swap((a).bind_lvalue(), (b).bind_lvalue());
+            Ok(())
         }
     );
-    captured.call();
+    captured.call()?;
     assert!((((a) == (2)) && ((b) == (1))));
     let mut array: [i32; 3] = [5, 6, 7];
     swap(
@@ -59,25 +63,26 @@ pub unsafe fn swap_scalars_3() {
             && ((array[(2) as usize]) == (5)))
             && ((a) == (6)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut local: i32 = 0;
     let mut a: i32 = 1;
     let mut b: i32 = 2;
-    let mut c: i32 = identity_0(local);
+    let mut c: i32 = identity_0(local)?;
     let mut p: *mut i32 = (&mut a as *mut i32);
     p = (&mut (b) as *mut i32);
     p = (&mut a as *mut i32);
-    swap_by_ptr_1(p, (&mut b as *mut i32));
-    swap_by_ref_2(LvalueRef::bind(&mut a), LvalueRef::bind(&mut c));
+    swap_by_ptr_1(p, (&mut b as *mut i32))?;
+    swap_by_ref_2(LvalueRef::bind(&mut a), LvalueRef::bind(&mut c))?;
     assert!(((c) == (2)));
-    swap_scalars_3();
-    return 0;
+    swap_scalars_3()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

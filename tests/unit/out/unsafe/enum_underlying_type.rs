@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -47,10 +48,10 @@ impl Default for HoldsEmpty {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut flag: Flag = Flag_FLAG_ON;
     assert!((flag));
     assert!((!(Flag_FLAG_OFF)));
@@ -81,6 +82,6 @@ unsafe fn main_0() -> i32 {
     assert!((!(he.e)));
     let mut ev: Empty = false;
     assert!(((ev as i32) == (he.e as i32)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

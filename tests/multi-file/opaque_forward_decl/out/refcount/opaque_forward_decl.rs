@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,19 +19,21 @@ pub struct container {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let c: Value<container> = Rc::new(RefCell::new(container {
         p: Ptr::<opaque>::null(),
         x: 42,
     }));
-    ({ touch_0((c.as_pointer())) });
+    ({ touch_0((c.as_pointer()))? });
     assert!(({ (*c.borrow()).x } == 42));
     assert!((({ (*c.borrow()).p.clone() }).is_null()));
-    return 0;
+    return Ok(0);
 }
-pub fn touch_0(mut c: Ptr<container>) {}
+pub fn touch_0(mut c: Ptr<container>) -> Result<(), Exc> {
+    Ok(())
+}
 #[derive(
     Clone,
     Copy,

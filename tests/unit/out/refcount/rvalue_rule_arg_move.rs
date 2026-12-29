@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -38,9 +40,9 @@ impl Elem {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<Elem>), |v| CxxVector::construct(
         (v.clone()),
         ()
@@ -48,7 +50,7 @@ fn main_0() -> i32 {
     CxxVector::reserve((v.as_pointer()).bind_lvalue(), (4_usize));
     object!(a, Elem::constructor_1(1));
     object!(b, Elem::constructor_1(2));
-    {
+    _ = {
         temporary!(__tmp_0: Value<RandomAccessIterator<Elem> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert(
             (v.as_pointer()).bind_lvalue(),
@@ -66,7 +68,7 @@ fn main_0() -> i32 {
             (a.as_pointer()).bind_rvalue(),
         )
     };
-    {
+    _ = {
         temporary!(__tmp_1: Value<RandomAccessIterator<Elem> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert(
             (v.as_pointer()).bind_lvalue(),
@@ -89,13 +91,13 @@ fn main_0() -> i32 {
         && (({ (*v.borrow()).element((0_usize)) }).with(|__s| __s.v) == 1))
         && (({ (*v.borrow()).element((1_usize)) }).with(|__s| __s.v) == 2);
     let mut pa: Ptr<Elem> = (a.as_pointer());
-    printf!(
+    _ = printf!(
         b"%d %d %d\n",
         copies_0.with(|rc| *rc.borrow()),
         moves_1.with(|rc| *rc.borrow()),
         pa.with(|__s| __s.v)
     );
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 impl Constructor<(RvalueRef<Self>,)> for Elem {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

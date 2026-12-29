@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -27,13 +28,17 @@ impl Alloc_int_ {
     pub unsafe fn constructor_2(this: *mut Self, mut id: i32) {
         (&raw mut (*this).id).write(id);
     }
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut i32 {
+    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr() as *mut Alloc_int_);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut allocations_0))[((*this).id) as usize]
             .prefix_inc();
-        return Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr();
+        return Ok(Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr());
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
+    pub unsafe fn deallocate(
+        this: LvalueRef<Self>,
+        mut p: *mut i32,
+        mut n: usize,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Alloc_int_);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut deallocations_1))[((*this).id) as usize]
             .prefix_inc();
@@ -47,6 +52,7 @@ impl Alloc_int_ {
                 )))
             }
         };
+        Ok(())
     }
 }
 impl Default for Alloc_int_ {
@@ -61,12 +67,12 @@ impl Default for Alloc_int_ {
 pub unsafe fn operator_eq_3(
     a: LvalueRef<Const<Alloc_int_>>,
     b: LvalueRef<Const<Alloc_int_>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Alloc_int_);
     let b = (b.as_ptr() as *const Alloc_int_);
-    return (((*a).id) == ((*b).id));
+    return Ok((((*a).id) == ((*b).id)));
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut next_id_2)) = 5;
     object!(t, (CxxVector<i32, Alloc_int_>), |t| Constructor::construct(
         (t),
@@ -91,8 +97,9 @@ pub unsafe fn test_4() {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut allocations_0))[(6) as usize]) == (1))
     );
+    Ok(())
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut next_id_2)) = 7;
     object!(rv, (CxxVector<i32, Alloc_int_>), |rv| {
         Constructor::construct((rv), ())
@@ -115,8 +122,9 @@ pub unsafe fn test_5() {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut allocations_0))[(7) as usize]) == (1))
     );
+    Ok(())
 }
-pub unsafe fn test_6() {
+pub unsafe fn test_6() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut next_id_2)) = 8;
     object!(rv, (CxxVector<i32, Alloc_int_>), |rv| {
         Constructor::construct((rv), ())
@@ -146,8 +154,9 @@ pub unsafe fn test_6() {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut allocations_0))[(9) as usize]) == (1))
     );
+    Ok(())
 }
-pub unsafe fn test_7() {
+pub unsafe fn test_7() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut next_id_2)) = 1;
     object!(a, (CxxVector<i32, Alloc_int_>), |a| Constructor::construct(
         (a),
@@ -162,7 +171,7 @@ pub unsafe fn test_7() {
     CxxVector::push_back((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     CxxVector::push_back((&mut b).bind_lvalue(), (&mut (3)).bind_rvalue());
     let mut p: *mut i32 = (b).data();
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
+    _ = MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
     assert!((((a).data()) != (p)));
     assert!((((a).size()) == (2_usize)));
     assert!((((*(a).element((0_usize))) == (2)) && ((*(a).element((1_usize))) == (3))));
@@ -178,8 +187,9 @@ pub unsafe fn test_7() {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut deallocations_1))[(2) as usize]) == (1))
     );
+    Ok(())
 }
-pub unsafe fn test_8() {
+pub unsafe fn test_8() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut next_id_2)) = 3;
     object!(a, (CxxVector<i32, Alloc_int_>), |a| Constructor::construct(
         (a),
@@ -192,7 +202,7 @@ pub unsafe fn test_8() {
     ));
     CxxVector::push_back((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     let mut p: *mut i32 = (b).data();
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
+    _ = MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
     assert!((((a).data()) == (p)));
     assert!(((*(a).element((0_usize))) == (2)));
     assert!(
@@ -201,6 +211,7 @@ pub unsafe fn test_8() {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut deallocations_1))[(3) as usize]) == (1))
     );
+    Ok(())
 }
 pub static mut always_equal_allocations_9: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -213,12 +224,16 @@ pub struct p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
     pub id: i32,
 }
 impl p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut i32 {
+    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr() as *mut p90_move_assignment_always_equal_AlwaysEqualAlloc_int_);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut always_equal_allocations_9)).prefix_inc();
-        return Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr();
+        return Ok(Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr());
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
+    pub unsafe fn deallocate(
+        this: LvalueRef<Self>,
+        mut p: *mut i32,
+        mut n: usize,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut p90_move_assignment_always_equal_AlwaysEqualAlloc_int_);
         {
             let __p = p;
@@ -230,6 +245,7 @@ impl p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
                 )))
             }
         };
+        Ok(())
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -243,12 +259,12 @@ impl Default for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
 pub unsafe fn operator_eq_10(
     _a0: LvalueRef<Const<p90_move_assignment_always_equal_AlwaysEqualAlloc_int_>>,
     _a1: LvalueRef<Const<p90_move_assignment_always_equal_AlwaysEqualAlloc_int_>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let _a0 = (_a0.as_ptr() as *const p90_move_assignment_always_equal_AlwaysEqualAlloc_int_);
     let _a1 = (_a1.as_ptr() as *const p90_move_assignment_always_equal_AlwaysEqualAlloc_int_);
-    return true;
+    return Ok(true);
 }
-pub unsafe fn test_11() {
+pub unsafe fn test_11() -> Result<(), Exc> {
     object!(
         a,
         (CxxVector<i32, p90_move_assignment_always_equal_AlwaysEqualAlloc_int_>),
@@ -262,10 +278,11 @@ pub unsafe fn test_11() {
     );
     CxxVector::push_back((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     let mut p: *mut i32 = (b).data();
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
+    _ = MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
     assert!((((a).data()) == (p)));
     assert!(((*(a).element((0_usize))) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut always_equal_allocations_9)) == (2)));
+    Ok(())
 }
 pub static mut empty_allocations_12: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -278,12 +295,16 @@ pub struct p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
     __empty: u8,
 }
 impl p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut i32 {
+    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr() as *mut p91_move_assignment_empty_allocator_EmptyAlloc_int_);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut empty_allocations_12)).prefix_inc();
-        return Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr();
+        return Ok(Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr());
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
+    pub unsafe fn deallocate(
+        this: LvalueRef<Self>,
+        mut p: *mut i32,
+        mut n: usize,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut p91_move_assignment_empty_allocator_EmptyAlloc_int_);
         {
             let __p = p;
@@ -295,17 +316,18 @@ impl p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
                 )))
             }
         };
+        Ok(())
     }
 }
 pub unsafe fn operator_eq_13(
     _a0: LvalueRef<Const<p91_move_assignment_empty_allocator_EmptyAlloc_int_>>,
     _a1: LvalueRef<Const<p91_move_assignment_empty_allocator_EmptyAlloc_int_>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let _a0 = (_a0.as_ptr() as *const p91_move_assignment_empty_allocator_EmptyAlloc_int_);
     let _a1 = (_a1.as_ptr() as *const p91_move_assignment_empty_allocator_EmptyAlloc_int_);
-    return true;
+    return Ok(true);
 }
-pub unsafe fn test_14() {
+pub unsafe fn test_14() -> Result<(), Exc> {
     object!(
         a,
         (CxxVector<i32, p91_move_assignment_empty_allocator_EmptyAlloc_int_>),
@@ -319,12 +341,13 @@ pub unsafe fn test_14() {
     );
     CxxVector::push_back((&mut b).bind_lvalue(), (&mut (2)).bind_rvalue());
     let mut p: *mut i32 = (b).data();
-    MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
+    _ = MoveAssignable::move_assign((&mut a).bind_lvalue(), (&mut b).bind_rvalue()).as_ptr();
     assert!((((a).data()) == (p)));
     assert!(((*(a).element((0_usize))) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut empty_allocations_12)) == (2)));
+    Ok(())
 }
-pub unsafe fn test_15() {
+pub unsafe fn test_15() -> Result<(), Exc> {
     object!(u, (CxxVector<i32, Alloc_int_>), |u| {
         temporary!(__tmp_3: Alloc_int_ = ZeroInitialization::zero_init());
         Constructor::construct(
@@ -350,32 +373,33 @@ pub unsafe fn test_15() {
         temporary!(__tmp_6: Alloc_int_ = ZeroInitialization::zero_init());
         assert!(
             ({
-                temporary!(
+                _ = temporary!(
                     __tmp_5,
                     Constructor::construct((&raw mut __tmp_5), ((u).get_allocator(),))
                 );
-                temporary!(__tmp_6, Alloc_int_::constructor_2(&raw mut __tmp_6, 7));
-                operator_eq_3(LvalueRef::bind(&mut __tmp_5), LvalueRef::bind(&mut __tmp_6))
+                _ = temporary!(__tmp_6, Alloc_int_::constructor_2(&raw mut __tmp_6, 7));
+                operator_eq_3(LvalueRef::bind(&mut __tmp_5), LvalueRef::bind(&mut __tmp_6))?
             })
         )
     };
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_4();
-    test_5();
-    test_6();
-    test_7();
-    test_8();
-    test_11();
-    test_14();
-    test_15();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_4()?;
+    test_5()?;
+    test_6()?;
+    test_7()?;
+    test_8()?;
+    test_11()?;
+    test_14()?;
+    test_15()?;
+    return Ok(0);
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Alloc_int_ {
     type EqualResult = bool;
@@ -386,6 +410,7 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
             ({
                 let _a: *const Self = a;
                 operator_eq_3(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -401,6 +426,7 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
             ({
                 let _arg0: *const Self = a;
                 operator_eq_10(LvalueRef::bind(_arg0), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -416,6 +442,7 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
             ({
                 let _arg0: *const Self = a;
                 operator_eq_13(LvalueRef::bind(_arg0), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }
@@ -431,11 +458,12 @@ impl Cpp17Allocator for Alloc_int_ {
     type IsAlwaysEqual = FalseType;
     unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
         let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+        Self::allocate(LvalueRef::bind(&raw mut (*a)), n).expect("unsupported exception")
     }
     unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
         let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+        _ = &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n)
+            .expect("unsupported exception"));
     }
 }
 impl Constructor<()> for Alloc_int_ {
@@ -482,11 +510,12 @@ impl Cpp17Allocator for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
     type IsAlwaysEqual = TrueType;
     unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
         let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+        Self::allocate(LvalueRef::bind(&raw mut (*a)), n).expect("unsupported exception")
     }
     unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
         let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+        _ = &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n)
+            .expect("unsupported exception"));
     }
 }
 impl Constructor<()> for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
@@ -516,11 +545,12 @@ impl Cpp17Allocator for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
     type IsAlwaysEqual = TrueType;
     unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
         let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+        Self::allocate(LvalueRef::bind(&raw mut (*a)), n).expect("unsupported exception")
     }
     unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
         let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+        _ = &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n)
+            .expect("unsupported exception"));
     }
 }
 impl Constructor<()> for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {

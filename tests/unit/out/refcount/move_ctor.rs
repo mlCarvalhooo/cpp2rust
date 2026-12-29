@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -111,20 +113,20 @@ impl NoexceptMove {
         field!(o, v).write(0);
     }
 }
-pub fn by_value_0(m: ParameterObject<MoveOnly>) -> i32 {
+pub fn by_value_0(m: ParameterObject<MoveOnly>) -> Result<i32, Exc> {
     let m = m.as_pointer();
-    return m.with(|__s| __s.v);
+    return Ok(m.with(|__s| __s.v));
 }
-pub fn make_1(__return: Ptr<MoveOnly>, mut v: i32) {
+pub fn make_1(__return: Ptr<MoveOnly>, mut v: i32) -> Result<(), Exc> {
     object!(m, MoveOnly::constructor_1(v));
     MoveOnly::constructor_3(__return.clone(), RvalueRef::bind(m.as_pointer()));
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, MoveOnly::constructor_1(1));
     object!(b, MoveOnly::constructor_3(RvalueRef::bind(a.as_pointer())));
     assert!(({ (*b.borrow()).v } == 1));
@@ -135,14 +137,14 @@ fn main_0() -> i32 {
     object!(d, MoveOnly::constructor_3(RvalueRef::bind(c.as_pointer())));
     assert!(({ (*d.borrow()).v } == 1));
     assert!(({ (*c.borrow()).v } == 0));
-    object!(e, (MoveOnly), |e| ({ make_1(e.clone(), 5,) }));
+    object!(e, (MoveOnly), |e| ({ make_1(e.clone(), 5,)? }));
     assert!(({ (*e.borrow()).v } == 5));
     {
         temporary!(__tmp_0: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(__tmp_0, MoveOnly::constructor_1(__tmp_0.as_pointer(), 6));
-                by_value_0(ParameterObject::bind(__tmp_0.as_pointer()))
+                _ = temporary!(__tmp_0, MoveOnly::constructor_1(__tmp_0.as_pointer(), 6));
+                by_value_0(ParameterObject::bind(__tmp_0.as_pointer()))?
             }) == 6)
         )
     };
@@ -150,11 +152,11 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_1,
                     MoveOnly::constructor_3(__tmp_1.as_pointer(), RvalueRef::bind(e.as_pointer()))
                 );
-                by_value_0(ParameterObject::bind(__tmp_1.as_pointer()))
+                by_value_0(ParameterObject::bind(__tmp_1.as_pointer()))?
             }) == 5)
         )
     };
@@ -233,7 +235,7 @@ fn main_0() -> i32 {
             && ((nv).element((0_usize)).with(|__s| __s.moves) == 1))
             && ((nv).element((0_usize)).with(|__s| __s.copies) == 0))
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

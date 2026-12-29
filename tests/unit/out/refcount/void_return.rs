@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,7 +11,7 @@ use std::rc::{Rc, Weak};
 pub fn f1_0(
     first: ParameterObject<RandomAccessIterator<i32>>,
     last: ParameterObject<RandomAccessIterator<i32>>,
-) {
+) -> Result<(), Exc> {
     let first = first.as_pointer();
     let last = last.as_pointer();
     {
@@ -51,10 +53,10 @@ pub fn f1_0(
             __order.sort_by(|&__x, &__y| cpp_cmp(&__at(__x).into(), &__at(__y).into()));
             reorder(__order, __at);
         };
-        return;
+        return Ok(());
     };
 }
-pub fn f1_1(mut first: Ptr<i32>, mut last: Ptr<i32>) {
+pub fn f1_1(mut first: Ptr<i32>, mut last: Ptr<i32>) -> Result<(), Exc> {
     {
         temporary!(__tmp_2: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_3: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -82,14 +84,14 @@ pub fn f1_1(mut first: Ptr<i32>, mut last: Ptr<i32>) {
             __order.sort_by(|&__x, &__y| cpp_cmp(&__at(__x).into(), &__at(__y).into()));
             reorder(__order, __at);
         };
-        return;
+        return Ok(());
     };
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut v, (CxxVector<i32>), |v| CxxVector::construct(
         (v),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -103,16 +105,16 @@ fn main_0() -> i32 {
         temporary!(__tmp_4: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_5: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(__tmp_4 = Rc::new(RefCell::new((v).begin())));
-            temporary!(__tmp_5 = Rc::new(RefCell::new((v).end())));
+            _ = temporary!(__tmp_4 = Rc::new(RefCell::new((v).begin())));
+            _ = temporary!(__tmp_5 = Rc::new(RefCell::new((v).end())));
             f1_0(
                 ParameterObject::bind(__tmp_4.as_pointer()),
                 ParameterObject::bind(__tmp_5.as_pointer()),
-            )
+            )?
         })
     };
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    ({ f1_1(a.decay(), a.decay().offset((2) as isize)) });
-    return 0;
+    ({ f1_1(a.decay(), a.decay().offset((2) as isize))? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

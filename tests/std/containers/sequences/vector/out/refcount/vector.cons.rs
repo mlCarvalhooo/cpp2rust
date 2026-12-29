@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,7 +29,7 @@ impl Default for Foo {
         { Foo { v: 0_i32, w: 7 } }
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(mut v, (CxxVector<Foo>), |v| CxxVector::construct(
         (v),
         ((2_usize),)
@@ -40,14 +42,15 @@ pub fn test_0() {
         (((v).element((1_usize)).with(|__s| __s.v) == 0)
             && ((v).element((1_usize)).with(|__s| __s.w) == 7))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    return Ok(0);
 }
 impl Constructor<()> for Foo {
     fn construct(__return: Ptr<Self>, __args: ()) {

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,7 +30,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub fn reset() {
+    pub fn reset() -> Result<(), Exc> {
         ctorCount_0.with(|rc| {
             *rc.borrow_mut() = {
                 copyCount_1.with(|rc| {
@@ -45,6 +47,7 @@ impl LifetimeTracked {
                 copyCount_1.with(|rc| *rc.borrow())
             }
         });
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, uses).write(0);
@@ -55,12 +58,13 @@ impl LifetimeTracked {
         field!(this, uses).write(0);
         (*copyCount_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn use_(this: LvalueRef<Const<Self>>) {
+    pub fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = this.const_cast();
         field!(this, uses).with_mut(|__v| {
             __v.prefix_inc();
         });
         (*useCount_3.with(Value::clone).borrow_mut()).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -85,14 +89,14 @@ impl Destructible for AssertsDtorCountAtExit {
         assert!((dtorCount_2.with(|rc| *rc.borrow()) == this.with(|__s| __s.expected)));
     }
 }
-pub fn count_4() -> i32 {
-    return (*(*n_6.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn count_4() -> Result<i32, Exc> {
+    return Ok((*(*n_6.with(Value::clone).borrow_mut()).prefix_inc()));
 }
-pub fn count_7() -> i32 {
-    return (*(*n_9.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn count_7() -> Result<i32, Exc> {
+    return Ok((*(*n_9.with(Value::clone).borrow_mut()).prefix_inc()));
 }
-pub fn count_10() -> i32 {
-    return (*(*n_12.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn count_10() -> Result<i32, Exc> {
+    return Ok((*(*n_12.with(Value::clone).borrow_mut()).prefix_inc()));
 }
 thread_local!(
     static t_5: Value<LifetimeTracked> = {
@@ -165,21 +169,21 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 0));
-    assert!((({ count_4() }) == 1));
-    assert!((({ b_count_local_15() }) == 1));
-    assert!((({ count_4() }) == 2));
-    assert!((({ count_7() }) == 1));
-    assert!((({ b_count_int_16() }) == 2));
-    assert!((({ count_7() }) == 3));
+    assert!((({ count_4()? }) == 1));
+    assert!((({ b_count_local_15()? }) == 1));
+    assert!((({ count_4()? }) == 2));
+    assert!((({ count_7()? }) == 1));
+    assert!((({ b_count_int_16()? }) == 2));
+    assert!((({ count_7()? }) == 3));
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 3));
-    assert!((({ count_10() }) == 1));
-    assert!((({ b_count_long_17() }) == 2));
+    assert!((({ count_10()? }) == 1));
+    assert!((({ b_count_long_17()? }) == 2));
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 4));
-    return 0;
+    return Ok(0);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -187,8 +191,8 @@ fn main_0() -> i32 {
 #[derive(Copy, Clone, CppRecord, VaArg, Trivial)]
 #[byte_size(1)]
 pub struct S_14 {}
-pub fn count_18() -> i32 {
-    return (*(*n_20.with(Value::clone).borrow_mut()).prefix_inc());
+pub fn count_18() -> Result<i32, Exc> {
+    return Ok((*(*n_20.with(Value::clone).borrow_mut()).prefix_inc()));
 }
 thread_local!(
     static t_19: Value<LifetimeTracked> = {
@@ -209,14 +213,14 @@ thread_local!(
 thread_local!(
     static n_20: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn b_count_int_16() -> i32 {
-    return ({ count_7() });
+pub fn b_count_int_16() -> Result<i32, Exc> {
+    return Ok(({ count_7()? }));
 }
-pub fn b_count_long_17() -> i32 {
-    return ({ count_10() });
+pub fn b_count_long_17() -> Result<i32, Exc> {
+    return Ok(({ count_10()? }));
 }
-pub fn b_count_local_15() -> i32 {
-    return ({ count_18() });
+pub fn b_count_local_15() -> Result<i32, Exc> {
+    return Ok(({ count_18()? }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]

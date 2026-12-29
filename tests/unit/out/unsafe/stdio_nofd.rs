@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_fputc_fputs_0() {
+pub unsafe fn test_fputc_fputs_0() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_puts.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -78,11 +79,13 @@ pub unsafe fn test_fputc_fputs_0() {
     );
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_puts_1() {
+pub unsafe fn test_puts_1() -> Result<(), Exc> {
     assert!(((libc::puts(((c"hello from puts".as_ptr().cast_mut()).cast_const()))) >= (0)));
+    Ok(())
 }
-pub unsafe fn test_fgets_getc_2() {
+pub unsafe fn test_fgets_getc_2() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_gets.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -180,8 +183,9 @@ pub unsafe fn test_fgets_getc_2() {
     assert!(((libc::fgetc((fp))) == (255)));
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_fgets_size_one_and_error_flag_3() {
+pub unsafe fn test_fgets_size_one_and_error_flag_3() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_gets_flag.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -220,8 +224,9 @@ pub unsafe fn test_fgets_size_one_and_error_flag_3() {
     assert!(((libc::ferror((fp))) != (0)));
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_freopen_4() {
+pub unsafe fn test_freopen_4() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_reopen.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -261,8 +266,9 @@ pub unsafe fn test_freopen_4() {
     );
     assert!(((libc::fclose((fp2))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_fseeko_5() {
+pub unsafe fn test_fseeko_5() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_seek.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -325,8 +331,9 @@ pub unsafe fn test_fseeko_5() {
     assert!(((libc::fgetc((fp))) == ('r' as i32)));
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_rename_6() {
+pub unsafe fn test_rename_6() -> Result<(), Exc> {
     let mut from: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_from.tmp".as_ptr().cast_mut()).cast_const();
     let mut to: *const libc::c_char =
@@ -342,8 +349,9 @@ pub unsafe fn test_rename_6() {
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::rename((from), (to))) == (-1_i32)));
     assert!(((libc::unlink((to))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_setvbuf_7() {
+pub unsafe fn test_setvbuf_7() -> Result<(), Exc> {
     let mut path: *const libc::c_char =
         (c"cpp2rust_stdio_nofd_vbuf.tmp".as_ptr().cast_mut()).cast_const();
     let mut fp: *mut ::libc::FILE = libc::fopen((path), ((c"wb".as_ptr().cast_mut()).cast_const()));
@@ -352,22 +360,23 @@ pub unsafe fn test_setvbuf_7() {
     assert!(((libc::fputs(((c"x".as_ptr().cast_mut()).cast_const()), (fp))) >= (0)));
     assert!(((libc::fclose((fp))) == (0)));
     assert!(((libc::unlink((path))) == (0)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_fputc_fputs_0();
-    test_puts_1();
-    test_fgets_getc_2();
-    test_fgets_size_one_and_error_flag_3();
-    test_freopen_4();
-    test_fseeko_5();
-    test_rename_6();
-    test_setvbuf_7();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_fputc_fputs_0()?;
+    test_puts_1()?;
+    test_fgets_getc_2()?;
+    test_fgets_size_one_and_error_flag_3()?;
+    test_freopen_4()?;
+    test_fseeko_5()?;
+    test_rename_6()?;
+    test_setvbuf_7()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

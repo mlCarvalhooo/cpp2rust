@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -20,7 +21,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub unsafe fn reset() {
+    pub unsafe fn reset() -> Result<(), Exc> {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) = {
             (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1)) = {
                 (*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_2)) = {
@@ -31,6 +32,7 @@ impl LifetimeTracked {
             };
             (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1))
         };
+        Ok(())
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).uses).write(0);
@@ -41,10 +43,11 @@ impl LifetimeTracked {
         (&raw mut (*this).uses).write(0);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1)).prefix_inc();
     }
-    pub unsafe fn use_(this: LvalueRef<Const<Self>>) {
+    pub unsafe fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *const LifetimeTracked);
         (*(&raw const (*this).uses).cast_mut()).prefix_inc();
         (*std::cell::LazyCell::force_mut(&mut *&raw mut useCount_3)).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -79,21 +82,29 @@ pub struct X {
     __empty: u8,
 }
 impl X {
-    pub unsafe fn h(this: LvalueRef<Self>, mut cond: bool, mut p: Option<unsafe fn()>) {
+    pub unsafe fn h(
+        this: LvalueRef<Self>,
+        mut cond: bool,
+        mut p: Option<unsafe fn() -> Result<(), Exc>>,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut X);
         if cond {
             X::h(
                 LvalueRef::bind(this),
                 false,
-                Some(|| unsafe {
-                    LifetimeTracked::use_(LvalueRef::bind(
-                        &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut local_4)),
-                    ));
+                Some(|| -> Result<(), Exc> {
+                    unsafe {
+                        LifetimeTracked::use_(LvalueRef::bind(
+                            &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut local_4)),
+                        ))?;
+                        Ok(())
+                    }
                 }),
-            );
+            )?;
         } else {
-            (p).unwrap()();
+            (p).unwrap()()?;
         }
+        Ok(())
     }
 }
 static mut local_4: std::cell::LazyCell<LifetimeTracked> = std::cell::LazyCell::new(|| unsafe {
@@ -126,39 +137,46 @@ pub static mut check_5: std::cell::LazyCell<AssertsDtorCountAtExit> =
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) == (0)));
     let mut x: X = <X>::default();
     X::h(
         LvalueRef::bind(&raw mut x),
         true,
-        Some(|| unsafe {
-            LifetimeTracked::use_(LvalueRef::bind(
-                &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut local_4)),
-            ));
+        Some(|| -> Result<(), Exc> {
+            unsafe {
+                LifetimeTracked::use_(LvalueRef::bind(
+                    &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut local_4)),
+                ))?;
+                Ok(())
+            }
         }),
-    );
+    )?;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut useCount_3)) == (1)));
-    b_call_6();
+    b_call_6()?;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut useCount_3)) == (2)));
-    return 0;
+    return Ok(0);
 }
-pub unsafe fn b_call_6() {
+pub unsafe fn b_call_6() -> Result<(), Exc> {
     let mut x: X = <X>::default();
     X::h(
         LvalueRef::bind(&raw mut x),
         true,
-        Some(|| unsafe {
-            LifetimeTracked::use_(LvalueRef::bind(
-                &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut local_4)),
-            ));
+        Some(|| -> Result<(), Exc> {
+            unsafe {
+                LifetimeTracked::use_(LvalueRef::bind(
+                    &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut local_4)),
+                ))?;
+                Ok(())
+            }
         }),
-    );
+    )?;
+    Ok(())
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const ctorCount_0);

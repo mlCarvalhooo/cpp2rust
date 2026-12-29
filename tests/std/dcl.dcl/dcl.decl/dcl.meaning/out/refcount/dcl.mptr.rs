@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,7 +21,7 @@ pub struct p2_pointer_to_array_member_HasIntArray {
     #[array_len(3)]
     pub elements: Box<[i32]>,
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(offset_of_field!(
         p2_pointer_to_array_member_HasIntArray,
         elements
@@ -34,6 +36,7 @@ pub fn test_0() {
     index!((obj.as_pointer()).member::<Box<[i32]>>(pm), 1).write(7);
     assert!(((array_elem!(obj.as_pointer(), elements, 1).read()) == 7));
     assert!(({ (*obj.borrow()).before } == 1));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -46,7 +49,7 @@ pub struct p2_pointer_to_data_member_HasTwoInts {
     #[offset(4)]
     pub second: i32,
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(offset_of_field!(
         p2_pointer_to_data_member_HasTwoInts,
         first
@@ -68,6 +71,7 @@ pub fn test_1() {
     (obj.as_pointer()).member::<i32>(pm).write(6);
     assert!(({ (*obj.borrow()).first } == 5));
     assert!(({ (*obj.borrow()).second } == 6));
+    Ok(())
 }
 thread_local!(
     pub static pm_2: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::null()));
@@ -83,7 +87,7 @@ pub struct p2_pointer_to_member_of_incomplete_class_CompletedLater {
     #[offset(4)]
     pub second: i32,
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     assert!(((pm_2.with(|rc| *rc.borrow())).is_null()));
     pm_2.with(|rc| {
         *rc.borrow_mut() = DataMemberPointer::from_offset(offset_of_field!(
@@ -103,6 +107,7 @@ pub fn test_3() {
             .read())
             == 4)
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -125,7 +130,7 @@ pub struct p2_pointer_to_member_of_pointer_to_member_type_HoldsSelector {
     #[byte_size(8)]
     pub selector: DataMemberPointer,
 }
-pub fn test_4() {
+pub fn test_4() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(offset_of_field!(
         p2_pointer_to_member_of_pointer_to_member_type_HoldsSelector,
         selector
@@ -163,17 +168,18 @@ pub fn test_4() {
             .read())
             == 3)
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_3() });
-    ({ test_4() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_3()? });
+    ({ test_4()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = pm_2.with(|_| ());

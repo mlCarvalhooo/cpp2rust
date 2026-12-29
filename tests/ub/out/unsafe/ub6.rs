@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,16 +17,19 @@ pub struct Pair {
     pub x1: *mut i32,
     pub x2: *mut i32,
 }
-pub unsafe fn mkPair_0(x1: LvalueRef<i32>, x2: LvalueRef<i32>) -> Pair {
+pub unsafe fn mkPair_0(x1: LvalueRef<i32>, x2: LvalueRef<i32>) -> Result<Pair, Exc> {
     let x1 = (x1.as_ptr() as *mut i32);
     let x2 = (x2.as_ptr() as *mut i32);
-    return Pair { x1: x1, x2: x2 };
+    return Ok(Pair { x1: x1, x2: x2 });
 }
-pub unsafe fn fill_1(arr: LvalueRef<Option<Box<[*mut i32]>>>, n1: LvalueRef<i32>) {
+pub unsafe fn fill_1(
+    arr: LvalueRef<Option<Box<[*mut i32]>>>,
+    n1: LvalueRef<i32>,
+) -> Result<(), Exc> {
     let arr = (arr.as_ptr() as *mut Option<Box<[*mut i32]>>);
     let n1 = (n1.as_ptr() as *mut i32);
     let mut n2: i32 = (*n1);
-    let mut pair: Pair = mkPair_0(LvalueRef::bind(n1), LvalueRef::bind(&mut n2));
+    let mut pair: Pair = mkPair_0(LvalueRef::bind(n1), LvalueRef::bind(&mut n2))?;
     (*(*arr)
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut *mut i32)
@@ -34,8 +38,12 @@ pub unsafe fn fill_1(arr: LvalueRef<Option<Box<[*mut i32]>>>, n1: LvalueRef<i32>
         .as_deref()
         .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut *mut i32)
         .add((1_usize))) = (pair.x2);
+    Ok(())
 }
-pub unsafe fn any_2(arr: LvalueRef<Option<Box<[*mut i32]>>>, n1: LvalueRef<i32>) -> bool {
+pub unsafe fn any_2(
+    arr: LvalueRef<Option<Box<[*mut i32]>>>,
+    n1: LvalueRef<i32>,
+) -> Result<bool, Exc> {
     let arr = (arr.as_ptr() as *mut Option<Box<[*mut i32]>>);
     let n1 = (n1.as_ptr() as *mut i32);
     let mut out: bool = false;
@@ -53,15 +61,15 @@ pub unsafe fn any_2(arr: LvalueRef<Option<Box<[*mut i32]>>>, n1: LvalueRef<i32>)
             i.prefix_inc();
         }
     }
-    return out;
+    return Ok(out);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut n: i32 = 2;
     let mut arr: Option<Box<[*mut i32]>> = Some(
         (0..(n as usize))
@@ -69,7 +77,7 @@ unsafe fn main_0() -> i32 {
             .collect::<Box<[_]>>(),
     );
     let _dtor_arr = DestroyGuard::new(&raw mut arr);
-    fill_1(LvalueRef::bind(&mut arr), LvalueRef::bind(&mut n));
-    return (any_2(LvalueRef::bind(&mut arr), LvalueRef::bind(&mut n)) as i32);
+    fill_1(LvalueRef::bind(&mut arr), LvalueRef::bind(&mut n))?;
+    return Ok((any_2(LvalueRef::bind(&mut arr), LvalueRef::bind(&mut n))? as i32));
 }
 pub unsafe fn __cpp2rust_init_globals() {}

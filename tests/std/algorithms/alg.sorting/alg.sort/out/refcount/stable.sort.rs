@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,12 +22,12 @@ pub struct p4_function_pointer_Item {
 pub fn by_key_0(
     a: LvalueRef<Const<p4_function_pointer_Item>>,
     b: LvalueRef<Const<p4_function_pointer_Item>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.key) } < { b.with(|__s| __s.key) });
+    return Ok(({ a.with(|__s| __s.key) } < { b.with(|__s| __s.key) }));
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(mut v, (CxxVector<p4_function_pointer_Item>), |v| {
         CxxVector::construct(
             (v),
@@ -51,11 +53,11 @@ pub fn test_1() {
             fn(
                 LvalueRef<Const<p4_function_pointer_Item>>,
                 LvalueRef<Const<p4_function_pointer_Item>>,
-            ) -> bool,
+            ) -> Result<bool, Exc>,
         >::new(by_key_0))))
         .as_pointer())
         .bind_parameter_object(),
-    );
+    )?;
     assert!(
         (((v).element((0_usize)).with(|__s| __s.key) == 1)
             && ((v).element((0_usize)).with(|__s| __s.payload) == 1))
@@ -76,6 +78,7 @@ pub fn test_1() {
         (((v).element((4_usize)).with(|__s| __s.key) == 3)
             && ((v).element((4_usize)).with(|__s| __s.payload) == 2))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -88,14 +91,14 @@ impl p4_function_object_Descending {
         this: LvalueRef<Const<Self>>,
         a: LvalueRef<Const<i32>>,
         b: LvalueRef<Const<i32>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let a = a.const_cast();
         let b = b.const_cast();
-        return ({ (a.read()) } > { (b.read()) });
+        return Ok(({ (a.read()) } > { (b.read()) }));
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     object!(mut v, (CxxVector<i32>), |v| CxxVector::construct(
         (v),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -110,13 +113,14 @@ pub fn test_2() {
         ((Rc::new(RefCell::new((v).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(<p4_function_object_Descending>::default()))).as_pointer())
             .bind_parameter_object(),
-    );
+    )?;
     assert!(
         (((((((v).element((0_usize)).read()) == 5) && (((v).element((1_usize)).read()) == 4))
             && (((v).element((2_usize)).read()) == 3))
             && (((v).element((3_usize)).read()) == 2))
             && (((v).element((4_usize)).read()) == 1))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -132,16 +136,18 @@ impl p4_int_result_ByRemainder {
         this: LvalueRef<Const<Self>>,
         a: LvalueRef<Const<i32>>,
         b: LvalueRef<Const<i32>>,
-    ) -> i32 {
+    ) -> Result<i32, Exc> {
         let this = this.const_cast();
         let a = a.const_cast();
         let b = b.const_cast();
-        return (({ ({ (a.read()) } % { this.with(|__s| __s.divisor) }) } < {
-            ({ (b.read()) } % { this.with(|__s| __s.divisor) })
-        }) as i32);
+        return Ok(
+            (({ ({ (a.read()) } % { this.with(|__s| __s.divisor) }) } < {
+                ({ (b.read()) } % { this.with(|__s| __s.divisor) })
+            }) as i32),
+        );
     }
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     object!(mut v, (CxxVector<i32>), |v| CxxVector::construct(
         (v),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -156,54 +162,55 @@ pub fn test_3() {
         ((Rc::new(RefCell::new((v).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(p4_int_result_ByRemainder { divisor: 3 }))).as_pointer())
             .bind_parameter_object(),
-    );
+    )?;
     assert!(
         (((((((v).element((0_usize)).read()) == 3) && (((v).element((1_usize)).read()) == 6))
             && (((v).element((2_usize)).read()) == 4))
             && (((v).element((3_usize)).read()) == 7))
             && (((v).element((4_usize)).read()) == 5))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    return Ok(0);
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_function_object_Descending {
     type InvocableResult = bool;
-    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
+    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> Result<bool, Exc> {
         let (args_1, args_2) = __args;
         let f = f.as_pointer();
         let args_1 = args_1.as_pointer();
         let args_2 = args_2.as_pointer();
-        ({
+        Ok(({
             Self::operator_call(
                 LvalueRef::bind((f).clone()),
                 LvalueRef::bind((args_1).clone()),
                 LvalueRef::bind((args_2).clone()),
-            )
-        })
+            )?
+        }))
     }
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
     type InvocableResult = i32;
-    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
+    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> Result<i32, Exc> {
         let (args_1, args_2) = __args;
         let f = f.as_pointer();
         let args_1 = args_1.as_pointer();
         let args_2 = args_2.as_pointer();
-        ({
+        Ok(({
             Self::operator_call(
                 LvalueRef::bind((f).clone()),
                 LvalueRef::bind((args_1).clone()),
                 LvalueRef::bind((args_2).clone()),
-            )
-        })
+            )?
+        }))
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_function_pointer_Item {

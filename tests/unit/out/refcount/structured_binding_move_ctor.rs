@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -57,7 +59,7 @@ pub struct Holder {
     pub ys: CxxVector<i32>,
 }
 impl Holder {
-    pub fn extract(this: RvalueRef<Self>, __return: Ptr<Holder>) {
+    pub fn extract(this: RvalueRef<Self>, __return: Ptr<Holder>) -> Result<(), Exc> {
         let this = this.as_pointer();
         {
             CxxVector::construct(
@@ -69,7 +71,7 @@ impl Holder {
                 ((field_ptr!(this, ys)).bind_rvalue(),),
             );
         };
-        return;
+        return Ok(());
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Holder>) {
         let _a0 = _a0.as_pointer();
@@ -89,9 +91,9 @@ impl Holder {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(m, Movable::constructor_1(3, 4));
     object!(
         __decomp_2,
@@ -124,7 +126,7 @@ fn main_0() -> i32 {
         );
     });
     object!(__decomp_3, (Holder), |__decomp_3| ({
-        Holder::extract(RvalueRef::bind(h.as_pointer()), __decomp_3.clone())
+        Holder::extract(RvalueRef::bind(h.as_pointer()), __decomp_3.clone())?
     }));
     assert!(({ (((*__decomp_3.borrow()).xs).size() == 3_usize) }));
     assert!(({ (((*__decomp_3.borrow()).ys).size() == 2_usize) }));
@@ -132,7 +134,7 @@ fn main_0() -> i32 {
     assert!(((({ ((*__decomp_3.borrow()).ys).element((0_usize)) }).read()) == 4));
     assert!(({ ((*h.borrow()).xs).empty() }));
     assert!(({ ((*h.borrow()).ys).empty() }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = copies_0.with(|_| ());

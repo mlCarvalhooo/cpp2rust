@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,23 +17,26 @@ pub struct Item {
     pub key: i32,
     pub value: i32,
 }
-pub unsafe fn Compare_0(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
+pub unsafe fn Compare_0(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Item);
     let b = (b.as_ptr() as *const Item);
-    return (((*a).key) < ((*b).key));
+    return Ok((((*a).key) < ((*b).key)));
 }
-pub unsafe fn CompareDesc_1(a: LvalueRef<Const<Item>>, b: LvalueRef<Const<Item>>) -> bool {
+pub unsafe fn CompareDesc_1(
+    a: LvalueRef<Const<Item>>,
+    b: LvalueRef<Const<Item>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Item);
     let b = (b.as_ptr() as *const Item);
-    return (((*a).key) > ((*b).key));
+    return Ok((((*a).key) > ((*b).key)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<Item>), |v| Constructor::construct((v), ()));
     CxxVector::push_back((&mut v).bind_lvalue(), (Item { key: 3, value: 30 }));
     CxxVector::push_back((&mut v).bind_lvalue(), (Item { key: 1, value: 10 }));
@@ -41,10 +45,11 @@ unsafe fn main_0() -> i32 {
         (&mut ((v).begin())).bind_parameter_object(),
         (&mut ((v).end())).bind_parameter_object(),
         (&mut (Some(
-            Compare_0 as unsafe fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> bool,
+            Compare_0
+                as unsafe fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> Result<bool, Exc>,
         )))
             .bind_parameter_object(),
-    );
+    )?;
     assert!((((*(v).element((0_usize))).key) == (1)));
     assert!((((*(v).element((1_usize))).key) == (2)));
     assert!((((*(v).element((2_usize))).key) == (3)));
@@ -52,10 +57,11 @@ unsafe fn main_0() -> i32 {
         (&mut ((v).begin())).bind_parameter_object(),
         (&mut ((v).end())).bind_parameter_object(),
         (&mut (Some(
-            CompareDesc_1 as unsafe fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> bool,
+            CompareDesc_1
+                as unsafe fn(LvalueRef<Const<Item>>, LvalueRef<Const<Item>>) -> Result<bool, Exc>,
         )))
             .bind_parameter_object(),
-    );
+    )?;
     assert!((((*(v).element((0_usize))).key) == (3)));
     assert!((((*(v).element((1_usize))).key) == (2)));
     assert!((((*(v).element((2_usize))).key) == (1)));
@@ -63,10 +69,10 @@ unsafe fn main_0() -> i32 {
         ({
             let _a: *const Item = &(*(v).element((2_usize)));
             let _b: *const Item = &(*(v).element((0_usize)));
-            (Compare_0)(LvalueRef::bind(_a), LvalueRef::bind(_b))
+            (Compare_0)(LvalueRef::bind(_a), LvalueRef::bind(_b))?
         })
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for Item {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

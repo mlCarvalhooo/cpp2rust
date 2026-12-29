@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| CxxVector::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -21,7 +23,7 @@ fn main_0() -> i32 {
         .bind_parameter_object(),)
     ));
     let it: Value<RandomAccessIterator<i32>> = Rc::new(RefCell::new((*v.borrow()).begin()));
-    PrefixIncrement::prefix_increment((it.as_pointer()).bind_lvalue()).as_pointer();
+    _ = PrefixIncrement::prefix_increment((it.as_pointer()).bind_lvalue()).as_pointer();
     let r: Value<RandomAccessIterator<i32>> = Rc::new(RefCell::new({
         temporary!(__tmp_1: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_0: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -52,7 +54,7 @@ fn main_0() -> i32 {
     );
     assert!(({ ((*v.borrow()).size() == 3_usize) }));
     let it2: Value<RandomAccessIterator<i32>> = Rc::new(RefCell::new((*v.borrow()).begin()));
-    {
+    _ = {
         temporary!(__tmp_3: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_2: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         MoveAssignable::move_assign(
@@ -94,7 +96,7 @@ fn main_0() -> i32 {
     let c: Ptr<CxxVector<i32>> = v.as_pointer();
     let mut i: i32 = 1;
     assert!(
-        (((({ (*c.upgrade().deref()).at((i.postfix_inc() as usize)) }).read()) == 1) && (i == 2))
+        (((({ (*c.upgrade().deref()).at((i.postfix_inc() as usize))? }).read()) == 1) && (i == 2))
     );
     object!(mut w, (CxxVector<i32>), |w| CxxVector::construct(
         (w),
@@ -169,7 +171,7 @@ fn main_0() -> i32 {
                 .bind_lvalue_const(),
         )
     ));
-    PrefixIncrement::prefix_increment((k.as_pointer()).bind_lvalue()).as_pointer();
+    _ = PrefixIncrement::prefix_increment((k.as_pointer()).bind_lvalue()).as_pointer();
     assert!(
         ((((Indirection::indirection((k.as_pointer()).bind_lvalue_const()))
             .as_pointer()
@@ -180,6 +182,6 @@ fn main_0() -> i32 {
                 .read())
                 == 30))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,46 +18,49 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) }));
     }
-    pub fn operator_ne(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_ne(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } != { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } != { o.with(|__s| __s.v) }));
     }
-    pub fn operator_lt_3(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_lt_3(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) }));
     }
-    pub fn operator_gt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_gt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } > { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } > { o.with(|__s| __s.v) }));
     }
-    pub fn operator_le(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_le(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } <= { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } <= { o.with(|__s| __s.v) }));
     }
-    pub fn operator_ge(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_ge(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } >= { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } >= { o.with(|__s| __s.v) }));
     }
-    pub fn operator_lt_7(this: LvalueRef<Const<Self>>, mut o: i32) -> bool {
+    pub fn operator_lt_7(this: LvalueRef<Const<Self>>, mut o: i32) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.v) < o);
+        return Ok((this.with(|__s| __s.v) < o));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<S> = Rc::new(RefCell::new(S { v: 1 }));
     let b: Value<S> = Rc::new(RefCell::new(S { v: 2 }));
     let c: Value<S> = Rc::new(RefCell::new(S { v: 1 }));
@@ -64,7 +69,7 @@ fn main_0() -> i32 {
             S::operator_eq(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(c.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -72,7 +77,7 @@ fn main_0() -> i32 {
             S::operator_ne(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(b.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -80,7 +85,7 @@ fn main_0() -> i32 {
             S::operator_lt_3(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(b.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -88,7 +93,7 @@ fn main_0() -> i32 {
             S::operator_gt(
                 LvalueRef::bind(b.as_pointer()),
                 LvalueRef::bind(a.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -96,7 +101,7 @@ fn main_0() -> i32 {
             S::operator_le(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(c.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -104,7 +109,7 @@ fn main_0() -> i32 {
             S::operator_ge(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(c.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -112,10 +117,10 @@ fn main_0() -> i32 {
             S::operator_lt_3(
                 LvalueRef::bind(b.as_pointer()),
                 LvalueRef::bind(a.as_pointer()),
-            )
+            )?
         }))
     );
-    assert!(({ S::operator_lt_7(LvalueRef::bind(a.as_pointer()), 5,) }));
-    return 0;
+    assert!(({ S::operator_lt_7(LvalueRef::bind(a.as_pointer()), 5,)? }));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

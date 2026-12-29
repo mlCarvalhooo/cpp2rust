@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -62,20 +64,21 @@ impl Default for p2_reference_does_not_instantiate_Holder {
         }
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut holder: p2_reference_does_not_instantiate_Holder =
         <p2_reference_does_not_instantiate_Holder>::default();
     assert!((holder.member.value == 1));
     holder.member.value = 3;
     assert!((holder.member.value == 3));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    return Ok(0);
 }
 #[derive(
     Clone,

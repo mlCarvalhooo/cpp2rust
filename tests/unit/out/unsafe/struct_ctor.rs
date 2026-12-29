@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -23,18 +24,18 @@ impl StructWithCtor {
         (*this).x1_.prefix_inc();
         (*this).x2_.prefix_dec();
     }
-    pub unsafe fn x1(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
+    pub unsafe fn x1(this: LvalueRef<Const<Self>>) -> Result<LvalueRef<Const<i32>>, Exc> {
         let this = (this.as_ptr() as *const StructWithCtor);
-        return LvalueRef::bind(&(*this).x1_);
+        return Ok(LvalueRef::bind(&(*this).x1_));
     }
-    pub unsafe fn x2(this: LvalueRef<Const<Self>>) -> LvalueRef<Const<i32>> {
+    pub unsafe fn x2(this: LvalueRef<Const<Self>>) -> Result<LvalueRef<Const<i32>>, Exc> {
         let this = (this.as_ptr() as *const StructWithCtor);
-        return LvalueRef::bind(&(*this).x2_);
+        return Ok(LvalueRef::bind(&(*this).x2_));
     }
 }
-pub unsafe fn foo_0(x: LvalueRef<i32>) -> LvalueRef<i32> {
+pub unsafe fn foo_0(x: LvalueRef<i32>) -> Result<LvalueRef<i32>, Exc> {
     let x = (x.as_ptr() as *mut i32);
-    return LvalueRef::bind(x);
+    return Ok(LvalueRef::bind(x));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -67,24 +68,24 @@ impl Ptr_ {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(struct_with_ctor, StructWithCtor::constructor_1(1, 2));
     let mut x: i32 = 3;
     assert!(
-        ((((*((foo_0(LvalueRef::bind(&mut x),)).as_ptr() as *mut i32)) == (3))
-            && ((*((StructWithCtor::x1(LvalueRef::bind(&raw const struct_with_ctor),)).as_ptr()
+        ((((*((foo_0(LvalueRef::bind(&mut x),)?).as_ptr() as *mut i32)) == (3))
+            && ((*((StructWithCtor::x1(LvalueRef::bind(&raw const struct_with_ctor),)?).as_ptr()
                 as *const i32))
                 == (2)))
-            && ((*((StructWithCtor::x2(LvalueRef::bind(&raw const struct_with_ctor),)).as_ptr()
+            && ((*((StructWithCtor::x2(LvalueRef::bind(&raw const struct_with_ctor),)?).as_ptr()
                 as *const i32))
                 == (1)))
     );
     object!(p, Ptr_::constructor_1());
     assert!(((p.v1.v) == (11)));
     assert!(((p.v2.v) == (22)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -57,15 +59,18 @@ impl Default for Tracked {
         { Tracked { v: 0 } }
     }
 }
-pub fn operator_lt_1(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
+pub fn operator_lt_1(
+    a: LvalueRef<Const<Tracked>>,
+    b: LvalueRef<Const<Tracked>>,
+) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
+    return Ok(({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) }));
 }
-pub fn greater_2(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> bool {
+pub fn greater_2(a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) });
+    return Ok(({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -85,10 +90,13 @@ impl MoveOnly {
         field!(this, v).write({ (*_a0.upgrade().deref()).v });
     }
 }
-pub fn operator_lt_3(a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>) -> bool {
+pub fn operator_lt_3(
+    a: LvalueRef<Const<MoveOnly>>,
+    b: LvalueRef<Const<MoveOnly>>,
+) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
+    return Ok(({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -120,23 +128,25 @@ impl Bag {
         CxxVector::construct((field_ptr!(this, items)), ());
     }
 }
-pub fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
+pub fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ ((*a.upgrade().deref()).items).size() } < { ((*b.upgrade().deref()).items).size() });
-}
-pub fn operator_eq_5(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
-    let a = a.const_cast();
-    let b = b.const_cast();
-    return ({ ((*a.upgrade().deref()).items).size() } == {
+    return Ok(({ ((*a.upgrade().deref()).items).size() } < {
         ((*b.upgrade().deref()).items).size()
-    });
+    }));
+}
+pub fn operator_eq_5(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> Result<bool, Exc> {
+    let a = a.const_cast();
+    let b = b.const_cast();
+    return Ok(({ ((*a.upgrade().deref()).items).size() } == {
+        ((*b.upgrade().deref()).items).size()
+    }));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let arr: Value<Box<[Tracked]>> = Rc::new(RefCell::new(
         (0..5).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
@@ -189,25 +199,25 @@ fn main_0() -> i32 {
         ()
     ));
     CxxVector::reserve((&mut vec_), (4_usize));
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (&mut vec_),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(2))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (&mut vec_),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(7))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (&mut vec_),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(1))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (&mut vec_),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(8))).as_pointer(),
@@ -252,11 +262,11 @@ fn main_0() -> i32 {
         ((Rc::new(RefCell::new((vec_).begin()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new((vec_).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(FnPtr::<
-            fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> bool,
+            fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> Result<bool, Exc>,
         >::new(greater_2))))
         .as_pointer())
         .bind_parameter_object(),
-    );
+    )?;
     assert!(
         (((vec_).element((0_usize)).with(|__s| __s.v) == 8)
             && ((vec_).element((3_usize)).with(|__s| __s.v) == 1))
@@ -266,19 +276,19 @@ fn main_0() -> i32 {
         ((Rc::new(RefCell::new((vec_).begin()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new((vec_).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(FnPtr::<
-            fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> bool,
+            fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> Result<bool, Exc>,
         >::new(
-            |a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>| -> bool {
+            |a: LvalueRef<Const<Tracked>>, b: LvalueRef<Const<Tracked>>| -> Result<bool, Exc> {
                 {
                     let a = a.const_cast();
                     let b = b.const_cast();
-                    return ({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) });
+                    return Ok(({ a.with(|__s| __s.v) } < { b.with(|__s| __s.v) }));
                 }
             },
         ))))
         .as_pointer())
         .bind_parameter_object(),
-    );
+    )?;
     assert!(
         (((vec_).element((0_usize)).with(|__s| __s.v) == 1)
             && ((vec_).element((3_usize)).with(|__s| __s.v) == 8))
@@ -300,11 +310,11 @@ fn main_0() -> i32 {
             .bind_parameter_object(),
             ((Rc::new(RefCell::new((vec_).end()))).as_pointer()).bind_parameter_object(),
             ((Rc::new(RefCell::new(FnPtr::<
-                fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> bool,
+                fn(LvalueRef<Const<Tracked>>, LvalueRef<Const<Tracked>>) -> Result<bool, Exc>,
             >::new(greater_2))))
             .as_pointer())
             .bind_parameter_object(),
-        )
+        )?
     };
     assert!(
         ((((vec_).element((0_usize)).with(|__s| __s.v) == 1)
@@ -319,19 +329,19 @@ fn main_0() -> i32 {
         Bag::constructor_1(bags.as_pointer().decay().offset(__tmp_6));
     }
     let _dtor_bags = DestroyGuard::new(&bags);
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (field_ptr!(bags.decay().offset(0), items)).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(1))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (field_ptr!(bags.decay().offset(0), items)).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(2))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (field_ptr!(bags.decay().offset(2), items)).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(3))).as_pointer(),
@@ -377,19 +387,19 @@ fn main_0() -> i32 {
     object!(mut bag_vec, (CxxVector<Bag>), |bag_vec| {
         CxxVector::construct((bag_vec), ((3_usize),))
     });
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (field_ptr!((bag_vec).element((1_usize)), items)).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(4))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (field_ptr!((bag_vec).element((1_usize)), items)).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(5))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (field_ptr!((bag_vec).element((2_usize)), items)).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(6))).as_pointer(),
@@ -597,17 +607,17 @@ fn main_0() -> i32 {
     object!(mut moves, (CxxVector<MoveOnly>), |moves| {
         CxxVector::construct((moves), ())
     });
-    CxxVector::emplace_back((&mut moves), {
+    _ = CxxVector::emplace_back((&mut moves), {
         let __v: Value<MoveOnly> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         MoveOnly::constructor_1(__v.as_pointer(), 3);
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
     });
-    CxxVector::emplace_back((&mut moves), {
+    _ = CxxVector::emplace_back((&mut moves), {
         let __v: Value<MoveOnly> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         MoveOnly::constructor_1(__v.as_pointer(), 1);
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
     });
-    CxxVector::emplace_back((&mut moves), {
+    _ = CxxVector::emplace_back((&mut moves), {
         let __v: Value<MoveOnly> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         MoveOnly::constructor_1(__v.as_pointer(), 2);
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
@@ -649,33 +659,37 @@ fn main_0() -> i32 {
         ((Rc::new(RefCell::new((moves).begin()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new((moves).end()))).as_pointer()).bind_parameter_object(),
         ((Rc::new(RefCell::new(FnPtr::<
-            fn(LvalueRef<Const<MoveOnly>>, LvalueRef<Const<MoveOnly>>) -> bool,
+            fn(LvalueRef<Const<MoveOnly>>, LvalueRef<Const<MoveOnly>>) -> Result<bool, Exc>,
         >::new(
-            |a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>| -> bool {
+            |a: LvalueRef<Const<MoveOnly>>, b: LvalueRef<Const<MoveOnly>>| -> Result<bool, Exc> {
                 {
                     let a = a.const_cast();
                     let b = b.const_cast();
-                    return ({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) });
+                    return Ok(({ a.with(|__s| __s.v) } > { b.with(|__s| __s.v) }));
                 }
             },
         ))))
         .as_pointer())
         .bind_parameter_object(),
-    );
+    )?;
     assert!(
         ((((moves).element((0_usize)).with(|__s| __s.v) == 3)
             && ((moves).element((1_usize)).with(|__s| __s.v) == 2))
             && ((moves).element((2_usize)).with(|__s| __s.v) == 1))
     );
-    return copies_0.with(|rc| *rc.borrow());
+    return Ok(copies_0.with(|rc| *rc.borrow()));
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Tracked {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = a.const_cast();
         let b = b.const_cast();
-        __return
-            .write(({ operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 pub struct OrphanRuleMarker;
@@ -690,7 +704,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Tracked::constructor_2(__p.clone(), (args.read()));
             __p
@@ -702,8 +716,12 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = a.const_cast();
         let b = b.const_cast();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for Bag {
@@ -711,8 +729,12 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for 
     fn equal(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Const<Self>>) {
         let a = a.as_pointer();
         let b = b.const_cast();
-        __return
-            .write(({ operator_eq_5(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_eq_5(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>> for Bag {
@@ -720,8 +742,12 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>> for Bag {
     fn less(__return: Ptr<bool>, a: LvalueRef<Self>, b: LvalueRef<Self>) {
         let a = a.as_pointer();
         let b = b.as_pointer();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for MoveOnly {
@@ -729,8 +755,12 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = a.const_cast();
         let b = b.const_cast();
-        __return
-            .write(({ operator_lt_3(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_3(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Bag {

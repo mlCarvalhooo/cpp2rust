@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut val: u64 = 578437695752307201_u64;
     let mut view1: *mut u32 = ((&mut val as *mut u64) as *mut u32);
     let mut view2: *mut u32 = ((&mut val as *mut u64) as *mut u32);
@@ -23,6 +24,6 @@ unsafe fn main_0() -> i32 {
     (*view2.offset((1) as isize)) = 4293844428_u32;
     assert!(((*view1.offset((1) as isize)) == (4293844428_u32)));
     assert!(((val) == (18441921396093008810_u64)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

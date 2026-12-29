@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -127,16 +129,16 @@ impl MoveAssignable for Buffer {
         return LvalueRef::bind((this).clone());
     }
 }
-pub fn make_3(__return: Ptr<Buffer>, mut size: i32) {
+pub fn make_3(__return: Ptr<Buffer>, mut size: i32) -> Result<(), Exc> {
     object!(b, Buffer::constructor_1(size));
     Buffer::constructor_3(__return.clone(), RvalueRef::bind(b.as_pointer()));
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     {
         object!(a, Buffer::constructor_1(4));
         object!(b, Buffer::constructor_2(LvalueRef::bind(a.as_pointer())));
@@ -155,7 +157,7 @@ fn main_0() -> i32 {
         assert!(
             (({ (*c.borrow()).size } == 4) && ((array_elem!(c.as_pointer(), data, 3).read()) == 3))
         );
-        object!(d, (Buffer), |d| ({ make_3(d.clone(), 2,) }));
+        object!(d, (Buffer), |d| ({ make_3(d.clone(), 2,)? }));
         assert!((({ (*d.borrow()).size } == 2) && (moves_2.with(|rc| *rc.borrow()) == 2)));
         assign!(d = b);
         assert!(
@@ -173,7 +175,7 @@ fn main_0() -> i32 {
         assert!((({ (*d.borrow()).size } == 4) && (moves_2.with(|rc| *rc.borrow()) == 3)));
     }
     assert!((alive_0.with(|rc| *rc.borrow()) == 0));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = alive_0.with(|_| ());

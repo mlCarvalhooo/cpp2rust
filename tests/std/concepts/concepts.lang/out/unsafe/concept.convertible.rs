@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -44,29 +45,31 @@ pub struct p1_convertible_to_Ratio {
     pub denominator: i32,
 }
 impl p1_convertible_to_Ratio {
-    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p1_convertible_to_Ratio);
-        return (((*this).numerator) / ((*this).denominator));
+        return Ok((((*this).numerator) / ((*this).denominator)));
     }
 }
 const _: () = assert!(true, "std::convertible_to<int, Meters>");
 const _: () = assert!(!(false), "!std::convertible_to<int, Celsius>");
 const _: () = assert!(true, "std::convertible_to<const Ratio &, int>");
-pub unsafe fn to_meters_0(mut meters: p1_convertible_to_Meters) -> p1_convertible_to_Meters {
-    return meters;
+pub unsafe fn to_meters_0(
+    mut meters: p1_convertible_to_Meters,
+) -> Result<p1_convertible_to_Meters, Exc> {
+    return Ok(meters);
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut meters: p1_convertible_to_Meters = to_meters_0({
         let mut __v: p1_convertible_to_Meters = ZeroInitialization::zero_init();
         p1_convertible_to_Meters::constructor_1(&raw mut __v, 7);
         __v
-    });
+    })?;
     assert!(((meters.value) == (7)));
     let mut ratio: p1_convertible_to_Ratio = p1_convertible_to_Ratio {
         numerator: 8,
         denominator: 4,
     };
-    let mut value: i32 = p1_convertible_to_Ratio::to_i32(LvalueRef::bind(&raw const ratio));
+    let mut value: i32 = p1_convertible_to_Ratio::to_i32(LvalueRef::bind(&raw const ratio))?;
     assert!(((value) == (2)));
     object!(converted, ((p1_convertible_to_Meters, i32)), |converted| {
         Constructor::construct(
@@ -82,8 +85,9 @@ pub unsafe fn test_1() {
         )
     });
     assert!(((((converted).0.value) == (3)) && (((converted).1) == (2))));
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut source: (i32, i16) = ((1), (2 as i16));
     object!(converted, ((i64, i32)), |converted| Constructor::construct(
         (converted),
@@ -95,17 +99,18 @@ pub unsafe fn test_2() {
         ((&mut (((3), (4)))).bind_rvalue(),)
     ));
     assert!((((flags).0) && (((flags).1) == (4_f64))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<i32>,)> for p1_convertible_to_Meters {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<i32>,)) {
@@ -117,7 +122,7 @@ impl Constructor<(RvalueRef<i32>,)> for p1_convertible_to_Meters {
 impl ConversionFunction<i32> for p1_convertible_to_Ratio {
     unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {
         let from = (from.as_ptr() as *mut Self);
-        __return.write(Self::to_i32(LvalueRef::bind(&(*from))));
+        __return.write(Self::to_i32(LvalueRef::bind(&(*from))).expect("unsupported exception"));
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

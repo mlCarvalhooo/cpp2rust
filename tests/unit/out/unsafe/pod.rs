@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,19 +18,20 @@ pub struct POD {
     pub x2: i32,
     pub x3: i32,
 }
-pub unsafe fn PODIncrement_0(pod: LvalueRef<POD>) {
+pub unsafe fn PODIncrement_0(pod: LvalueRef<POD>) -> Result<(), Exc> {
     let pod = (pod.as_ptr() as *mut POD);
     (*pod).x1 += 1;
     (*pod).x2 += 2;
     (*pod).x3 += 3;
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut p1: POD = POD {
         x1: 10,
         x2: 11,
@@ -40,8 +42,8 @@ unsafe fn main_0() -> i32 {
         x2: p1.x2,
         x3: p1.x3,
     };
-    PODIncrement_0(LvalueRef::bind(&mut p2));
+    PODIncrement_0(LvalueRef::bind(&mut p2))?;
     assert!(((((p2.x1) + (p2.x2)) + (p2.x3)) == (39)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

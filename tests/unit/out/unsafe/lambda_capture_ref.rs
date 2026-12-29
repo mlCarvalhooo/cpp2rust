@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -19,82 +20,86 @@ pub struct S {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut base: i32 = 10;
-    let mut add_base: FnPtr<fn(i32) -> i32> = lambda!(
+    let mut add_base: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let base: *mut i32 = &mut base;
         },
-        |mut x: i32| -> i32 {
-            return ((x) + (*base));
+        |mut x: i32| -> Result<i32, Exc> {
+            return Ok(((x) + (*base)));
         }
     );
-    assert!(((add_base.call(5,)) == (15)));
+    assert!(((add_base.call(5,)?) == (15)));
     base = 100;
-    assert!(((add_base.call(5,)) == (105)));
+    assert!(((add_base.call(5,)?) == (105)));
     let mut s: S = S { x: 1, y: 2 };
-    let mut sum: FnPtr<fn() -> i32> = lambda!(
+    let mut sum: FnPtr<fn() -> Result<i32, Exc>> = lambda!(
         {
             let s: *mut S = &mut s;
         },
-        || -> i32 {
-            return (((*s).x) + ((*s).y));
+        || -> Result<i32, Exc> {
+            return Ok((((*s).x) + ((*s).y)));
         }
     );
-    assert!(((sum.call()) == (3)));
+    assert!(((sum.call()?) == (3)));
     s.x = 50;
-    assert!(((sum.call()) == (52)));
+    assert!(((sum.call()?) == (52)));
     let mut counter: i32 = 0;
-    let mut bump: FnPtr<fn()> = lambda!(
+    let mut bump: FnPtr<fn() -> Result<(), Exc>> = lambda!(
         {
             let counter: *mut i32 = &mut counter;
         },
-        || {
+        || -> Result<(), Exc> {
             (*counter).postfix_inc();
+            Ok(())
         }
     );
-    bump.call();
-    bump.call();
+    bump.call()?;
+    bump.call()?;
     assert!(((counter) == (2)));
     let mut arr: [u16; 4] = [3_u16, 1_u16, 2_u16, 0_u16];
-    let mut swap: FnPtr<fn(usize, usize)> = lambda!(
+    let mut swap: FnPtr<fn(usize, usize) -> Result<(), Exc>> = lambda!(
         {
             let arr: *mut [u16; 4] = &mut arr;
         },
-        |mut i: usize, mut j: usize| {
+        |mut i: usize, mut j: usize| -> Result<(), Exc> {
             let mut t: u16 = (*arr)[(j)];
             (*arr)[(j)] = (*arr)[(i)];
             (*arr)[(i)] = t;
+            Ok(())
         }
     );
-    swap.call(0_usize, 3_usize);
+    swap.call(0_usize, 3_usize)?;
     assert!(((arr[(0) as usize] as i32) == (0)));
     assert!(((arr[(3) as usize] as i32) == (3)));
     let mut total: i32 = 0;
-    let mut add: FnPtr<fn(i32)> = lambda!(
+    let mut add: FnPtr<fn(i32) -> Result<(), Exc>> = lambda!(
         {
             let t: *mut i32 = &mut total;
         },
-        |mut x: i32| {
+        |mut x: i32| -> Result<(), Exc> {
             (*t) += x;
+            Ok(())
         }
     );
-    add.call(2);
-    add.call(3);
+    add.call(2)?;
+    add.call(3)?;
     assert!(((total) == (5)));
-    let mut set_y: FnPtr<fn(i32)> = lambda!(
+    let mut set_y: FnPtr<fn(i32) -> Result<(), Exc>> = lambda!(
         {
             let y: *mut i32 = &mut s.y;
         },
-        |mut v: i32| {
+        |mut v: i32| -> Result<(), Exc> {
             (*y) = v;
+            Ok(())
         }
     );
-    set_y.call(9);
+    set_y.call(9)?;
     assert!(((s.y) == (9)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

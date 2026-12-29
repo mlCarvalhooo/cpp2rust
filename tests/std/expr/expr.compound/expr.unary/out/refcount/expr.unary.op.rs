@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,19 +21,23 @@ thread_local!(
 #[byte_size(1)]
 pub struct p3_2_static_member_is_ordinary_pointer_HasStaticMembers {}
 impl p3_2_static_member_is_ordinary_pointer_HasStaticMembers {
-    pub fn run() {
+    pub fn run() -> Result<(), Exc> {
         (*calls_1.with(Value::clone).borrow_mut()).prefix_inc();
+        Ok(())
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let mut object_pointer: Ptr<i32> = (shared_0.with(|v| v.as_pointer()));
     assert!(((object_pointer.read()) == 3));
     object_pointer.write(4);
     assert!((shared_0.with(|rc| *rc.borrow()) == 4));
-    let mut function_pointer: FnPtr<fn()> =
-        (FnPtr::<fn()>::new(p3_2_static_member_is_ordinary_pointer_HasStaticMembers::run));
-    ({ function_pointer.call() });
+    let mut function_pointer: FnPtr<fn() -> Result<(), Exc>> =
+        (FnPtr::<fn() -> Result<(), Exc>>::new(
+            p3_2_static_member_is_ordinary_pointer_HasStaticMembers::run,
+        ));
+    ({ function_pointer.call()? });
     assert!((calls_1.with(|rc| *rc.borrow()) == 1));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -48,34 +54,35 @@ impl p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember {
             Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
         >,
         mut amount: i32,
-    ) -> i32 {
+    ) -> Result<i32, Exc> {
         let self_ = self_.const_cast();
-        return ({ self_.with(|__s| __s.base) } + { amount });
+        return Ok(({ self_.with(|__s| __s.base) } + { amount }));
     }
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     let mut function_pointer: FnPtr<
         fn(
             LvalueRef<
                 Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
             >,
             i32,
-        ) -> i32,
+        ) -> Result<i32, Exc>,
     > = (FnPtr::<
         fn(
             LvalueRef<
                 Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
             >,
             i32,
-        ) -> i32,
+        ) -> Result<i32, Exc>,
     >::new(p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember::add));
     let object: Value<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember> =
         Rc::new(RefCell::new(
             p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember { base: 3 },
         ));
-    assert!((({ function_pointer.call(LvalueRef::bind(object.as_pointer()), 4,) }) == 7));
+    assert!((({ function_pointer.call(LvalueRef::bind(object.as_pointer()), 4,)? }) == 7));
     (*object.borrow_mut()).base = 5;
-    assert!((({ function_pointer.call(LvalueRef::bind(object.as_pointer()), 1,) }) == 6));
+    assert!((({ function_pointer.call(LvalueRef::bind(object.as_pointer()), 1,)? }) == 6));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -87,16 +94,16 @@ pub struct p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMemb
     pub value: i32,
 }
 impl p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember {
-    pub fn parenthesized(this: LvalueRef<Self>) -> Ptr<i32> {
+    pub fn parenthesized(this: LvalueRef<Self>) -> Result<Ptr<i32>, Exc> {
         let this = this.as_pointer();
-        return (field_ptr!(this, value));
+        return Ok((field_ptr!(this, value)));
     }
-    pub fn unqualified(this: LvalueRef<Self>) -> Ptr<i32> {
+    pub fn unqualified(this: LvalueRef<Self>) -> Result<Ptr<i32>, Exc> {
         let this = this.as_pointer();
-        return (field_ptr!(this, value));
+        return Ok((field_ptr!(this, value)));
     }
 }
-pub fn test_4() {
+pub fn test_4() -> Result<(), Exc> {
     let first: Value<p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember> =
         Rc::new(RefCell::new(
             p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember { value: 3 },
@@ -108,7 +115,7 @@ pub fn test_4() {
     let mut p: Ptr<i32> = ({
         p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember::parenthesized(
             LvalueRef::bind(first.as_pointer()),
-        )
+        )?
     });
     assert!(({ (p).clone() } == { (field_ptr!(first.as_pointer(), value)) }));
     p.write(5);
@@ -117,22 +124,23 @@ pub fn test_4() {
     let mut q: Ptr<i32> = ({
         p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember::unqualified(
             LvalueRef::bind(second.as_pointer()),
-        )
+        )?
     });
     assert!(({ (q).clone() } == { (field_ptr!(second.as_pointer(), value)) }));
     q.write(6);
     assert!(({ (*first.borrow()).value } == 5));
     assert!(({ (*second.borrow()).value } == 6));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_2() });
-    ({ test_3() });
-    ({ test_4() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_2()? });
+    ({ test_3()? });
+    ({ test_4()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = shared_0.with(|_| ());

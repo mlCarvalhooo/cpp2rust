@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -58,20 +60,23 @@ pub struct Outer {
     pub buf: Box<[i32]>,
 }
 impl Outer {
-    pub fn next(this: LvalueRef<Self>) -> i32 {
+    pub fn next(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return (array_elem!(this, buf, field!(this, x).with_mut(|__v| __v.postfix_inc())).read());
+        return Ok(
+            (array_elem!(this, buf, field!(this, x).with_mut(|__v| __v.postfix_inc())).read()),
+        );
     }
-    pub fn sum(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn sum(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.x) + this.with(|__s| __s.inner.a));
+        return Ok((this.with(|__s| __s.x) + this.with(|__s| __s.inner.a)));
     }
-    pub fn push(this: LvalueRef<Self>, mut k: i32) {
+    pub fn push(this: LvalueRef<Self>, mut k: i32) -> Result<(), Exc> {
         let this = this.as_pointer();
         CxxVector::push_back(
             (field_ptr!(this, v)).bind_lvalue(),
             (k + this.with(|__s| __s.x)),
         );
+        Ok(())
     }
     pub fn constructor_3(this: Ptr<Self>, _a0: RvalueRef<Outer>) {
         let _a0 = _a0.as_pointer();
@@ -95,18 +100,19 @@ impl Outer {
         field!(this, buf).write((0..4).map(|_| 0_i32).collect::<Box<[i32]>>());
     }
 }
-pub fn set_0(mut p: Ptr<i32>, mut value: i32) {
+pub fn set_0(mut p: Ptr<i32>, mut value: i32) -> Result<(), Exc> {
     p.write(value);
+    Ok(())
 }
-pub fn bump_1(mut o: Ptr<Outer>) -> i32 {
+pub fn bump_1(mut o: Ptr<Outer>) -> Result<i32, Exc> {
     field!(o, x).with_mut(|__v| __v.postfix_inc());
-    return 1;
+    return Ok(1);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(o, (Outer), |o| {
         (field_ptr!(o.clone(), x)).write(0_i32);
         (field_ptr!(o.clone(), inner)).write(<Inner>::default());
@@ -124,7 +130,7 @@ fn main_0() -> i32 {
     px.write(2);
     assert!(({ (*o.borrow()).x } == 2));
     let mut pa: Ptr<i32> = (field_ptr!(field_ptr!(o.as_pointer(), inner), a));
-    ({ set_0((pa).clone(), 3) });
+    ({ set_0((pa).clone(), 3)? });
     assert!(({ (*o.borrow()).inner.a } == 3));
     let mut pi: Ptr<i32> = (field_ptr!(
         array_field_ptr!(o.as_pointer(), items).offset((1) as isize),
@@ -173,21 +179,21 @@ fn main_0() -> i32 {
             }))
     );
     (*o.borrow_mut()).x = 0;
-    let mut first: i32 = ({ Outer::next(LvalueRef::bind(o.as_pointer())) });
+    let mut first: i32 = ({ Outer::next(LvalueRef::bind(o.as_pointer()))? });
     assert!(((first == 0) && ({ (*o.borrow()).x } == 1)));
-    let __rhs = ({ (*o.borrow()).inner.a } + ({ bump_1((o.as_pointer())) }));
+    let __rhs = ({ (*o.borrow()).inner.a } + ({ bump_1((o.as_pointer()))? }));
     (*o.borrow_mut()).x = __rhs;
     assert!(({ (*o.borrow()).x } == 4));
-    ({ Outer::push(LvalueRef::bind(o.as_pointer()), { (*o.borrow()).inner.a }) });
+    ({ Outer::push(LvalueRef::bind(o.as_pointer()), { (*o.borrow()).inner.a })? });
     assert!(
         ({
             (((*o.borrow()).v).size() == 1_usize)
                 && ((({ ((*o.borrow()).v).element((0_usize)) }).read()) == 7)
         })
     );
-    assert!((({ Outer::sum(LvalueRef::bind(o.as_pointer()),) }) == 7));
+    assert!((({ Outer::sum(LvalueRef::bind(o.as_pointer()),)? }) == 7));
     let y: Value<i32> = Rc::new(RefCell::new(0));
-    {
+    _ = {
         let mut __tmp_0 = {
             (field_ptr!(
                 array_field_ptr!(o.as_pointer(), items).offset((2) as isize),
@@ -205,7 +211,7 @@ fn main_0() -> i32 {
         );
         ((__tmp_0).clone())
     };
-    {
+    _ = {
         let mut __tmp_1 = { (y.as_pointer()).to_any() };
         (__tmp_1).memcpy(
             &((field_ptr!(
@@ -227,7 +233,7 @@ fn main_0() -> i32 {
                 || (((*bytes.borrow())[(3) as usize] as i32) == 4)
         })
     );
-    ({ set_0((field_ptr!(view, tag)), 0) });
+    ({ set_0((field_ptr!(view, tag)), 0)? });
     assert!(
         ({
             (((*bytes.borrow())[(0) as usize] as i32) == 0)
@@ -241,6 +247,6 @@ fn main_0() -> i32 {
                 == 1)
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

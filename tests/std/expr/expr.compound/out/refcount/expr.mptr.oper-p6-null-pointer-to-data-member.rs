@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,14 +21,14 @@ pub struct HasTwoInts {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::null();
     let obj: Value<HasTwoInts> = Rc::new(RefCell::new(HasTwoInts {
         first: 3,
         second: 4,
     }));
-    return ((obj.as_pointer()).member::<i32>(pm).read());
+    return Ok(((obj.as_pointer()).member::<i32>(pm).read()));
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,7 +19,7 @@ pub struct StackArray {
     #[array_len(3)]
     pub arr: Box<[Ptr<i32>]>,
 }
-pub fn IncrementAll_0(s: LvalueRef<StackArray>) {
+pub fn IncrementAll_0(s: LvalueRef<StackArray>) -> Result<(), Exc> {
     let s = s.as_pointer();
     {
         let mut i: i32 = 0;
@@ -30,18 +32,19 @@ pub fn IncrementAll_0(s: LvalueRef<StackArray>) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(0));
     let s: Value<StackArray> = Rc::new(RefCell::new(StackArray {
         arr: Box::<[_]>::from([(x.as_pointer()), (x.as_pointer()), (x.as_pointer())]),
     }));
-    ({ IncrementAll_0(LvalueRef::bind(s.as_pointer())) });
+    ({ IncrementAll_0(LvalueRef::bind(s.as_pointer()))? });
     assert!(({ ((*x.borrow()) == 3) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

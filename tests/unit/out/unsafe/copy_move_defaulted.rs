@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -215,12 +216,17 @@ impl Holder {
         (&raw mut (*this).p).write(((*_a0).p).take());
     }
 }
-pub unsafe fn same_0(a: LvalueRef<Const<Explicit>>, b: LvalueRef<Const<Explicit>>) -> bool {
+pub unsafe fn same_0(
+    a: LvalueRef<Const<Explicit>>,
+    b: LvalueRef<Const<Explicit>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Explicit);
     let b = (b.as_ptr() as *const Explicit);
-    return (((((*a).v) == ((*b).v)) && (((*a).inner.x) == ((*b).inner.x)))
-        && (((*a).arr[(0) as usize]) == ((*b).arr[(0) as usize])))
-        && (((*a).arr[(1) as usize]) == ((*b).arr[(1) as usize]));
+    return Ok(
+        (((((*a).v) == ((*b).v)) && (((*a).inner.x) == ((*b).inner.x)))
+            && (((*a).arr[(0) as usize]) == ((*b).arr[(0) as usize])))
+            && (((*a).arr[(1) as usize]) == ((*b).arr[(1) as usize])),
+    );
 }
 #[repr(C)]
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
@@ -470,7 +476,7 @@ impl CopyAssignable for OutOfLineAssign {
             assign!((*this).s = *_arg0)
         });
         (*this).v = (*_a0).v;
-        CopyAssignable::copy_assign(
+        _ = CopyAssignable::copy_assign(
             (&mut (*this).w).bind_lvalue(),
             (&(*_a0).w).bind_lvalue_const(),
         )
@@ -490,7 +496,7 @@ impl MoveAssignable for OutOfLineAssign {
             assign!((*this).s = RvalueRef(*_arg0))
         });
         (*this).v = (*_a0).v;
-        MoveAssignable::move_assign(
+        _ = MoveAssignable::move_assign(
             (&mut (*this).w).bind_lvalue(),
             (&mut (*_a0).w).bind_rvalue(),
         )
@@ -501,10 +507,10 @@ impl MoveAssignable for OutOfLineAssign {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, Explicit::constructor_1(1));
     let mut b: Explicit = a.clone();
     let _dtor_b = DestroyGuard::new(&raw mut b);
@@ -513,23 +519,23 @@ unsafe fn main_0() -> i32 {
     let mut d: Explicit = a.clone();
     let _dtor_d = DestroyGuard::new(&raw mut d);
     assert!(
-        (((same_0(LvalueRef::bind(&b), LvalueRef::bind(&a),))
-            && (same_0(LvalueRef::bind(&c), LvalueRef::bind(&a),)))
-            && (same_0(LvalueRef::bind(&d), LvalueRef::bind(&a),)))
+        (((same_0(LvalueRef::bind(&b), LvalueRef::bind(&a),)?)
+            && (same_0(LvalueRef::bind(&c), LvalueRef::bind(&a),)?))
+            && (same_0(LvalueRef::bind(&d), LvalueRef::bind(&a),)?))
     );
     object!(e, Explicit::constructor_1(2));
     object!(f, Explicit::constructor_1(3));
     assign!(e = b);
     assign!(f = RvalueRef(c));
     assert!(
-        ((same_0(LvalueRef::bind(&e), LvalueRef::bind(&b),))
-            && (same_0(LvalueRef::bind(&f), LvalueRef::bind(&c),)))
+        ((same_0(LvalueRef::bind(&e), LvalueRef::bind(&b),)?)
+            && (same_0(LvalueRef::bind(&f), LvalueRef::bind(&c),)?))
     );
     object!(g, Explicit::constructor_1(4));
     assign!(g = (*((assign!(e = f)).as_ptr() as *mut Explicit)));
     assert!(
-        ((same_0(LvalueRef::bind(&g), LvalueRef::bind(&f),))
-            && (same_0(LvalueRef::bind(&e), LvalueRef::bind(&f),)))
+        ((same_0(LvalueRef::bind(&g), LvalueRef::bind(&f),)?)
+            && (same_0(LvalueRef::bind(&e), LvalueRef::bind(&f),)?))
     );
     let mut i: Implicit = Implicit {
         v: 5,
@@ -609,7 +615,7 @@ unsafe fn main_0() -> i32 {
         ()
     ));
     CxxVector::push_back((&mut bufs).bind_lvalue(), (&mut r).bind_rvalue());
-    &mut *CxxVector::emplace_back(
+    _ = &mut *CxxVector::emplace_back(
         (&mut bufs).bind_lvalue(),
         (<RvalueRef<Buffer>>::bind(&mut (*(bufs).element((0_usize)))),),
     );
@@ -783,7 +789,7 @@ unsafe fn main_0() -> i32 {
         let r: *mut OutOfLineAssign = &mut (*((assign!(a1 = a3)).as_ptr() as *mut OutOfLineAssign));
         assert!(((r) == (&mut a1 as *mut OutOfLineAssign)));
     }
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<Self>,), OrphanRuleMarker>
@@ -797,7 +803,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<Self>,), OrphanRul
         let (args,) = __args;
         let a = (a.as_ptr() as *mut CxxAllocator<Self>);
         let args = (args.as_ptr() as *mut Self);
-        &({
+        _ = &({
             let __p: *mut Self = (p as *mut ::libc::c_void).cast();
             Buffer::constructor_3(__p, RvalueRef::bind(args));
             __p

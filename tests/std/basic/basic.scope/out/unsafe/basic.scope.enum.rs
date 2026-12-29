@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,11 +17,12 @@ pub const p1_enumerator_initializer_finds_earlier_enumerator_Step_second:
 pub type p1_enumerator_initializer_finds_earlier_enumerator_Stride = i32;
 pub const p1_enumerator_initializer_finds_earlier_enumerator_Stride_single:
     p1_enumerator_initializer_finds_earlier_enumerator_Stride = 101;
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     assert!(((p1_enumerator_initializer_finds_earlier_enumerator_Step_first as i32) == (2)));
     assert!(((p1_enumerator_initializer_finds_earlier_enumerator_Step_second as i32) == (10)));
     assert!(((p1_enumerator_initializer_finds_earlier_enumerator_Stride_single as i32) == (101)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut first_0)) == (100)));
+    Ok(())
 }
 pub type p1_scoped_enumerator_does_not_hide_outer_name_Power = i32;
 pub const p1_scoped_enumerator_does_not_hide_outer_name_Power_off:
@@ -28,24 +30,25 @@ pub const p1_scoped_enumerator_does_not_hide_outer_name_Power_off:
 pub const p1_scoped_enumerator_does_not_hide_outer_name_Power_on:
     p1_scoped_enumerator_does_not_hide_outer_name_Power = 8;
 pub static mut off_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 40 });
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut off_2)) == (40)));
     assert!(((p1_scoped_enumerator_does_not_hide_outer_name_Power_off as i32) == (3)));
     (*std::cell::LazyCell::force_mut(&mut *&raw mut off_2)) +=
         (p1_scoped_enumerator_does_not_hide_outer_name_Power_on as i32);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut off_2)) == (48)));
     assert!(((p1_scoped_enumerator_does_not_hide_outer_name_Power_off as i32) == (3)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_3();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_3()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const first_0);

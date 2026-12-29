@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,7 +30,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub fn reset() {
+    pub fn reset() -> Result<(), Exc> {
         ctorCount_0.with(|rc| {
             *rc.borrow_mut() = {
                 copyCount_1.with(|rc| {
@@ -45,6 +47,7 @@ impl LifetimeTracked {
                 copyCount_1.with(|rc| *rc.borrow())
             }
         });
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, uses).write(0);
@@ -55,12 +58,13 @@ impl LifetimeTracked {
         field!(this, uses).write(0);
         (*copyCount_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn use_(this: LvalueRef<Const<Self>>) {
+    pub fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = this.const_cast();
         field!(this, uses).with_mut(|__v| {
             __v.prefix_inc();
         });
         (*useCount_3.with(Value::clone).borrow_mut()).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -89,9 +93,9 @@ pub struct p1_1_condition_variable_visible_in_else_ConvertsToBool {
     pub value: i32,
 }
 impl p1_1_condition_variable_visible_in_else_ConvertsToBool {
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.value) != 0);
+        return Ok((this.with(|__s| __s.value) != 0));
     }
 }
 impl Destructible for p1_1_condition_variable_visible_in_else_ConvertsToBool {
@@ -100,7 +104,7 @@ impl Destructible for p1_1_condition_variable_visible_in_else_ConvertsToBool {
         (*dtorCount_6.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-pub fn test_7() {
+pub fn test_7() -> Result<(), Exc> {
     {
         let condition: Value<p1_1_condition_variable_visible_in_else_ConvertsToBool> = Rc::new(
             RefCell::new(p1_1_condition_variable_visible_in_else_ConvertsToBool { value: 0 }),
@@ -109,7 +113,7 @@ pub fn test_7() {
         if ({
             p1_1_condition_variable_visible_in_else_ConvertsToBool::to_bool(LvalueRef::bind(
                 condition.as_pointer(),
-            ))
+            ))?
         }) {
             (*then_runs_4.with(Value::clone).borrow_mut()).prefix_inc();
         } else {
@@ -129,7 +133,7 @@ pub fn test_7() {
         if ({
             p1_1_condition_variable_visible_in_else_ConvertsToBool::to_bool(LvalueRef::bind(
                 condition.as_pointer(),
-            ))
+            ))?
         }) {
             (*then_runs_4.with(Value::clone).borrow_mut()).prefix_inc();
             assert!(({ (*condition.borrow()).value } == 6));
@@ -141,8 +145,9 @@ pub fn test_7() {
     assert!((then_runs_4.with(|rc| *rc.borrow()) == 1));
     assert!((else_runs_5.with(|rc| *rc.borrow()) == 1));
     assert!((dtorCount_6.with(|rc| *rc.borrow()) == 2));
+    Ok(())
 }
-pub fn test_8() {
+pub fn test_8() -> Result<(), Exc> {
     let mut index: i32 = 42;
     let mut iterations: i32 = 0;
     let mut sum: i32 = 0;
@@ -159,9 +164,10 @@ pub fn test_8() {
     assert!((iterations == 3));
     assert!((sum == 3));
     assert!((index == 42));
+    Ok(())
 }
-pub fn test_9() {
-    ({ LifetimeTracked::reset() });
+pub fn test_9() -> Result<(), Exc> {
+    ({ LifetimeTracked::reset()? });
     object!(scoped, LifetimeTracked::constructor_1());
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 1));
     {
@@ -186,10 +192,11 @@ pub fn test_9() {
     }
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 6));
     assert!((dtorCount_2.with(|rc| *rc.borrow()) == 5));
-    ({ LifetimeTracked::use_(LvalueRef::bind(scoped.as_pointer())) });
+    ({ LifetimeTracked::use_(LvalueRef::bind(scoped.as_pointer()))? });
     assert!(({ (*scoped.borrow()).uses } == 1));
+    Ok(())
 }
-pub fn test_10() {
+pub fn test_10() -> Result<(), Exc> {
     let depth: Value<i32> = Rc::new(RefCell::new(1));
     let mut outermost: Ptr<i32> = (depth.as_pointer());
     {
@@ -208,24 +215,26 @@ pub fn test_10() {
         assert!((depth == 2));
     }
     assert!(({ ((*depth.borrow()) == 111) }));
+    Ok(())
 }
-pub fn test_11() {
-    ({ LifetimeTracked::reset() });
+pub fn test_11() -> Result<(), Exc> {
+    ({ LifetimeTracked::reset()? });
     object!(tracked, LifetimeTracked::constructor_1());
     {
         object!(tracked, LifetimeTracked::constructor_1());
         assert!((ctorCount_0.with(|rc| *rc.borrow()) == 2));
-        ({ LifetimeTracked::use_(LvalueRef::bind(tracked.as_pointer())) });
+        ({ LifetimeTracked::use_(LvalueRef::bind(tracked.as_pointer()))? });
         assert!(({ (*tracked.borrow()).uses } == 1));
         assert!((dtorCount_2.with(|rc| *rc.borrow()) == 0));
     }
     assert!((dtorCount_2.with(|rc| *rc.borrow()) == 1));
     assert!(({ (*tracked.borrow()).uses } == 0));
-    ({ LifetimeTracked::use_(LvalueRef::bind(tracked.as_pointer())) });
+    ({ LifetimeTracked::use_(LvalueRef::bind(tracked.as_pointer()))? });
     assert!(({ (*tracked.borrow()).uses } == 1));
     assert!((useCount_3.with(|rc| *rc.borrow()) == 2));
+    Ok(())
 }
-pub fn test_12() {
+pub fn test_12() -> Result<(), Exc> {
     let mut outer_iterations: i32 = 0;
     let mut inner_iterations: i32 = 0;
     let mut sum: i32 = 0;
@@ -253,6 +262,7 @@ pub fn test_12() {
     assert!((outer_iterations == 2));
     assert!((inner_iterations == 6));
     assert!((sum == 66));
+    Ok(())
 }
 thread_local!(
     pub static inner_then_runs_13: Value<i32> = Rc::new(RefCell::new(0_i32));
@@ -263,7 +273,7 @@ thread_local!(
 thread_local!(
     pub static outer_else_runs_15: Value<i32> = Rc::new(RefCell::new(0_i32));
 );
-pub fn test_16() {
+pub fn test_16() -> Result<(), Exc> {
     {
         let mut choice: i32 = 4;
         if (choice != 0) {
@@ -284,20 +294,21 @@ pub fn test_16() {
     assert!((inner_then_runs_13.with(|rc| *rc.borrow()) == 0));
     assert!((inner_else_runs_14.with(|rc| *rc.borrow()) == 1));
     assert!((outer_else_runs_15.with(|rc| *rc.borrow()) == 0));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_7() });
-    ({ test_8() });
-    ({ test_9() });
-    ({ test_10() });
-    ({ test_11() });
-    ({ test_12() });
-    ({ test_16() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_7()? });
+    ({ test_8()? });
+    ({ test_9()? });
+    ({ test_10()? });
+    ({ test_11()? });
+    ({ test_12()? });
+    ({ test_16()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = ctorCount_0.with(|_| ());

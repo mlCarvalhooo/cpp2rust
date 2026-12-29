@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,7 +22,7 @@ impl p1_defaulted_three_way_Version {
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         _a0: LvalueRef<Const<p1_defaulted_three_way_Version>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = (this.as_ptr() as *const p1_defaulted_three_way_Version);
         let _a0 = (_a0.as_ptr() as *const p1_defaulted_three_way_Version);
         {
@@ -29,7 +30,7 @@ impl p1_defaulted_three_way_Version {
                 std::cmp::Ord::cmp(&((*this).major), &((*_a0).major)),
             );
             if !(libcc2rs::is_eq((cmp))) {
-                return cmp;
+                return Ok(cmp);
             }
         }
         {
@@ -37,10 +38,10 @@ impl p1_defaulted_three_way_Version {
                 std::cmp::Ord::cmp(&((*this).minor), &((*_a0).minor)),
             );
             if !(libcc2rs::is_eq((cmp))) {
-                return cmp;
+                return Ok(cmp);
             }
         }
-        return (libcc2rs::STRONG_ORDERING_EQUAL);
+        return Ok((libcc2rs::STRONG_ORDERING_EQUAL));
     }
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
@@ -56,7 +57,7 @@ const _: () = assert!(
     true,
     "std::three_way_comparable<Version, std::strong_ordering>"
 );
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut old_version: p1_defaulted_three_way_Version =
         p1_defaulted_three_way_Version { major: 1, minor: 9 };
     let mut new_version: p1_defaulted_three_way_Version =
@@ -64,14 +65,14 @@ pub unsafe fn test_0() {
     let mut order: libcc2rs::StrongOrdering = p1_defaulted_three_way_Version::operator_cmp(
         LvalueRef::bind(&raw const old_version),
         LvalueRef::bind(&new_version),
-    );
+    )?;
     assert!((libcc2rs::is_lt((order))));
     assert!(
         (libcc2rs::is_gt(
             (p1_defaulted_three_way_Version::operator_cmp(
                 LvalueRef::bind(&raw const new_version),
                 LvalueRef::bind(&old_version),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -81,7 +82,7 @@ pub unsafe fn test_0() {
                 p1_defaulted_three_way_Version::operator_cmp(
                     LvalueRef::bind(&raw const old_version),
                     LvalueRef::bind(_arg0),
-                )
+                )?
             })
         ))
     );
@@ -99,7 +100,7 @@ pub unsafe fn test_0() {
             (p1_defaulted_three_way_Version::operator_cmp(
                 LvalueRef::bind(&raw const old_version),
                 LvalueRef::bind(&new_version),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -107,9 +108,10 @@ pub unsafe fn test_0() {
             (p1_defaulted_three_way_Version::operator_cmp(
                 LvalueRef::bind(&raw const new_version),
                 LvalueRef::bind(&old_version),
-            ))
+            )?)
         ))
     );
+    Ok(())
 }
 pub static mut three_way_calls_1: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0 });
@@ -126,26 +128,26 @@ impl p1_user_written_three_way_Money {
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_user_written_three_way_Money>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_user_written_three_way_Money);
         let other = (other.as_ptr() as *const p1_user_written_three_way_Money);
-        return (((*this).cents) == ((*other).cents));
+        return Ok((((*this).cents) == ((*other).cents)));
     }
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_user_written_three_way_Money>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = (this.as_ptr() as *const p1_user_written_three_way_Money);
         let other = (other.as_ptr() as *const p1_user_written_three_way_Money);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut three_way_calls_1)).prefix_inc();
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &((*this).cents),
             &((*other).cents),
-        ));
+        )));
     }
 }
 const _: () = assert!(true, "std::three_way_comparable<Money>");
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut small: p1_user_written_three_way_Money = p1_user_written_three_way_Money { cents: 150 };
     let mut large: p1_user_written_three_way_Money = p1_user_written_three_way_Money { cents: 900 };
     assert!(
@@ -153,7 +155,7 @@ pub unsafe fn test_2() {
             (p1_user_written_three_way_Money::operator_cmp(
                 LvalueRef::bind(&raw const small),
                 LvalueRef::bind(&large),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -161,7 +163,7 @@ pub unsafe fn test_2() {
             (p1_user_written_three_way_Money::operator_cmp(
                 LvalueRef::bind(&raw const small),
                 LvalueRef::bind(&large),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -169,7 +171,7 @@ pub unsafe fn test_2() {
             (p1_user_written_three_way_Money::operator_cmp(
                 LvalueRef::bind(&raw const large),
                 LvalueRef::bind(&small),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -179,7 +181,7 @@ pub unsafe fn test_2() {
                 p1_user_written_three_way_Money::operator_cmp(
                     LvalueRef::bind(&raw const small),
                     LvalueRef::bind(_other),
-                )
+                )?
             })
         ))
     );
@@ -188,7 +190,7 @@ pub unsafe fn test_2() {
             (p1_user_written_three_way_Money::operator_cmp(
                 LvalueRef::bind(&raw const large),
                 LvalueRef::bind(&small),
-            ))
+            )?)
         ))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut three_way_calls_1)) == (5)));
@@ -198,10 +200,11 @@ pub unsafe fn test_2() {
             p1_user_written_three_way_Money::operator_eq(
                 LvalueRef::bind(&raw const small),
                 LvalueRef::bind(_other),
-            )
+            )?
         })
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut three_way_calls_1)) == (5)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -216,20 +219,19 @@ impl p1_weaker_category_Temperature {
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_weaker_category_Temperature>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_weaker_category_Temperature);
         let other = (other.as_ptr() as *const p1_weaker_category_Temperature);
-        return (((*this).degrees) == ((*other).degrees));
+        return Ok((((*this).degrees) == ((*other).degrees)));
     }
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_weaker_category_Temperature>>,
-    ) -> libcc2rs::PartialOrdering {
+    ) -> Result<libcc2rs::PartialOrdering, Exc> {
         let this = (this.as_ptr() as *const p1_weaker_category_Temperature);
         let other = (other.as_ptr() as *const p1_weaker_category_Temperature);
-        return libcc2rs::PartialOrdering::from(std::cmp::PartialOrd::partial_cmp(
-            &((*this).degrees),
-            &((*other).degrees),
+        return Ok(libcc2rs::PartialOrdering::from(
+            std::cmp::PartialOrd::partial_cmp(&((*this).degrees), &((*other).degrees)),
         ));
     }
 }
@@ -238,7 +240,7 @@ const _: () = assert!(
     !(false),
     "!std::three_way_comparable<Temperature, std::strong_ordering>"
 );
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut cold: p1_weaker_category_Temperature =
         p1_weaker_category_Temperature { degrees: -5_f64 };
     let mut warm: p1_weaker_category_Temperature =
@@ -246,14 +248,14 @@ pub unsafe fn test_3() {
     let mut order: libcc2rs::PartialOrdering = p1_weaker_category_Temperature::operator_cmp(
         LvalueRef::bind(&raw const cold),
         LvalueRef::bind(&warm),
-    );
+    )?;
     assert!((libcc2rs::is_lt((order))));
     assert!(
         (libcc2rs::is_lt(
             (p1_weaker_category_Temperature::operator_cmp(
                 LvalueRef::bind(&raw const cold),
                 LvalueRef::bind(&warm),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -261,9 +263,10 @@ pub unsafe fn test_3() {
             (p1_weaker_category_Temperature::operator_cmp(
                 LvalueRef::bind(&raw const warm),
                 LvalueRef::bind(&cold),
-            ))
+            )?)
         ))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -277,17 +280,17 @@ impl p1_three_way_without_equality_Rank {
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_three_way_without_equality_Rank>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = (this.as_ptr() as *const p1_three_way_without_equality_Rank);
         let other = (other.as_ptr() as *const p1_three_way_without_equality_Rank);
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &((*this).value),
             &((*other).value),
-        ));
+        )));
     }
 }
 const _: () = assert!(!(false), "!std::three_way_comparable<Rank>");
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     let mut low: p1_three_way_without_equality_Rank =
         p1_three_way_without_equality_Rank { value: 1 };
     let mut high: p1_three_way_without_equality_Rank =
@@ -297,7 +300,7 @@ pub unsafe fn test_4() {
             (p1_three_way_without_equality_Rank::operator_cmp(
                 LvalueRef::bind(&raw const low),
                 LvalueRef::bind(&high),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -305,7 +308,7 @@ pub unsafe fn test_4() {
             (p1_three_way_without_equality_Rank::operator_cmp(
                 LvalueRef::bind(&raw const low),
                 LvalueRef::bind(&high),
-            ))
+            )?)
         ))
     );
     assert!(
@@ -313,22 +316,23 @@ pub unsafe fn test_4() {
             (p1_three_way_without_equality_Rank::operator_cmp(
                 LvalueRef::bind(&raw const high),
                 LvalueRef::bind(&low),
-            ))
+            )?)
         ))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_2();
-    test_3();
-    test_4();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_2()?;
+    test_3()?;
+    test_4()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const three_way_calls_1);

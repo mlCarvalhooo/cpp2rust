@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut empty_buf: [i8; 256] = [0i8; 256];
     assert!(((empty_buf[(0) as usize] as i32) == ('\0' as i32)));
     assert!(((empty_buf[(255) as usize] as i32) == ('\0' as i32)));
@@ -32,6 +34,6 @@ fn main_0() -> i32 {
     assert!(((::std::mem::size_of::<[i8; 6]>() as usize).wrapping_sub(1_usize) == 5_usize));
     assert!((::std::mem::size_of::<[i8; 1]>() == 1_usize));
     assert!(((::std::mem::size_of::<[i8; 16]>() as usize).wrapping_sub(1_usize) == 15_usize));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

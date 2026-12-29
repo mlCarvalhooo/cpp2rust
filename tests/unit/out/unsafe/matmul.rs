@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -12,7 +13,7 @@ pub unsafe fn matalloc_0(
     mut n: i32,
     mut p: i32,
     mut e: i32,
-) {
+) -> Result<(), Exc> {
     let mut m: Option<Box<[Option<Box<[i32]>>]>> =
         Some((0..(n as usize)).map(|_| None).collect::<Box<[_]>>());
     let _dtor_m = DestroyGuard::new(&raw mut m);
@@ -20,7 +21,7 @@ pub unsafe fn matalloc_0(
         let mut i: i32 = 0;
         'loop_: while ((i) < (n)) {
             'for_body: {
-                {
+                _ = {
                     temporary!(__tmp_2: Option<Box<[i32]>> = ZeroInitialization::zero_init());
                     match (
                         ((m).as_deref()
@@ -59,7 +60,7 @@ pub unsafe fn matalloc_0(
         }
     }
     __return.write((m).take());
-    return;
+    return Ok(());
 }
 pub unsafe fn matmul_1(
     __return: *mut Option<Box<[Option<Box<[i32]>>]>>,
@@ -69,12 +70,12 @@ pub unsafe fn matmul_1(
     m2: ParameterObject<Option<Box<[Option<Box<[i32]>>]>>>,
     mut n2: i32,
     mut p2: i32,
-) {
+) -> Result<(), Exc> {
     let m1 = (m1.as_ptr() as *mut Option<Box<[Option<Box<[i32]>>]>>);
     let m2 = (m2.as_ptr() as *mut Option<Box<[Option<Box<[i32]>>]>>);
     object!(m3, (Option<Box<[Option<Box<[i32]>>]>>), |m3| matalloc_0(
         m3, n1, p2, 0,
-    ));
+    )?);
     {
         let mut i: i32 = 0;
         'loop_: while ((i) < (n1)) {
@@ -130,31 +131,31 @@ pub unsafe fn matmul_1(
         }
     }
     __return.write((m3).take());
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut n: i32 = 1;
     let mut p: i32 = 10;
     object!(m1, (Option<Box<[Option<Box<[i32]>>]>>), |m1| matalloc_0(
         m1, n, p, 1,
-    ));
+    )?);
     object!(m2, (Option<Box<[Option<Box<[i32]>>]>>), |m2| matalloc_0(
         m2, p, n, 2,
-    ));
+    )?);
     object!(m3, (Option<Box<[Option<Box<[i32]>>]>>), |m3| {
         temporary!(__tmp_3: Option<Box<[Option<Box<[i32]>>]>> = ZeroInitialization::zero_init());
         temporary!(__tmp_4: Option<Box<[Option<Box<[i32]>>]>> = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_3 = (m1).take());
+            _ = temporary!(__tmp_3 = (m1).take());
             let _n1: i32 = n;
             let _p1: i32 = p;
-            temporary!(__tmp_4 = (m2).take());
+            _ = temporary!(__tmp_4 = (m2).take());
             let _n2: i32 = p;
             let _p2: i32 = n;
             matmul_1(
@@ -165,7 +166,7 @@ unsafe fn main_0() -> i32 {
                 ParameterObject::bind(&mut __tmp_4),
                 _n2,
                 _p2,
-            )
+            )?
         })
     });
     assert!(
@@ -179,6 +180,6 @@ unsafe fn main_0() -> i32 {
         .add((0_usize)))
             == (20))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

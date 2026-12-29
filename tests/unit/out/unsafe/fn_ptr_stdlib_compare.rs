@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -12,57 +13,107 @@ pub unsafe fn my_alternative_fread_0(
     mut n: usize,
     mut m: usize,
     mut f: *mut ::libc::c_void,
-) -> usize {
-    return 22_usize;
+) -> Result<usize, Exc> {
+    return Ok(22_usize);
 }
 pub unsafe fn my_alternative_fwrite_1(
     mut p: *const libc::c_char,
     mut n: usize,
     mut m: usize,
     mut f: *mut ::libc::c_void,
-) -> usize {
-    return 33_usize;
+) -> Result<usize, Exc> {
+    return Ok(33_usize);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    let mut fn1: Option<unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize> =
-        Some(c_fread as unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize);
+unsafe fn main_0() -> Result<i32, Exc> {
+    let mut fn1: Option<
+        unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+    > = Some(
+        __result_c_fread
+            as unsafe fn(
+                *mut ::libc::c_void,
+                usize,
+                usize,
+                *mut ::libc::FILE,
+            ) -> Result<usize, Exc>,
+    );
     assert!(
         ((fn1)
             == (Some(
-                c_fread as unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize
+                __result_c_fread
+                    as unsafe fn(
+                        *mut ::libc::c_void,
+                        usize,
+                        usize,
+                        *mut ::libc::FILE,
+                    ) -> Result<usize, Exc>
             )))
     );
     assert!((!((fn1).is_none())));
-    let mut fn2: Option<unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> usize> =
-        std::mem::transmute::<
-            Option<unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize>,
-            Option<unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> usize>,
-        >(Some(
-            c_fread as unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize,
-        ));
+    let mut fn2: Option<
+        unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> Result<usize, Exc>,
+    > = std::mem::transmute::<
+        Option<
+            unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+        >,
+        Option<
+            unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> Result<usize, Exc>,
+        >,
+    >(Some(
+        __result_c_fread
+            as unsafe fn(
+                *mut ::libc::c_void,
+                usize,
+                usize,
+                *mut ::libc::FILE,
+            ) -> Result<usize, Exc>,
+    ));
     assert!(
         ((fn1)
             == (std::mem::transmute::<
-                Option<unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> usize>,
-                Option<unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize>,
+                Option<
+                    unsafe fn(
+                        *mut libc::c_char,
+                        usize,
+                        usize,
+                        *mut ::libc::c_void,
+                    ) -> Result<usize, Exc>,
+                >,
+                Option<
+                    unsafe fn(
+                        *mut ::libc::c_void,
+                        usize,
+                        usize,
+                        *mut ::libc::FILE,
+                    ) -> Result<usize, Exc>,
+                >,
             >(fn2)))
     );
-    let mut f3: Option<unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize> =
-        std::mem::transmute::<
-            Option<unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> usize>,
-            Option<unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize>,
-        >(Some(
-            my_alternative_fread_0
-                as unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> usize,
-        ));
+    let mut f3: Option<
+        unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+    > = std::mem::transmute::<
+        Option<
+            unsafe fn(*mut libc::c_char, usize, usize, *mut ::libc::c_void) -> Result<usize, Exc>,
+        >,
+        Option<
+            unsafe fn(*mut ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+        >,
+    >(Some(
+        my_alternative_fread_0
+            as unsafe fn(
+                *mut libc::c_char,
+                usize,
+                usize,
+                *mut ::libc::c_void,
+            ) -> Result<usize, Exc>,
+    ));
     assert!(
-        (((f3).unwrap()(std::ptr::null_mut(), 0_usize, 0_usize, std::ptr::null_mut(),))
+        (((f3).unwrap()(std::ptr::null_mut(), 0_usize, 0_usize, std::ptr::null_mut(),)?)
             == (22_usize))
     );
     let mut __do_while = true;
@@ -71,7 +122,7 @@ unsafe fn main_0() -> i32 {
         let mut stream: *mut ::libc::FILE = libc::fopen((c"/dev/zero".as_ptr()), (c"rb".as_ptr()));
         assert!((!((stream).is_null())));
         let mut buf: [libc::c_char; 16] = [(0 as libc::c_char); 16];
-        {
+        _ = {
             let mut __tmp_0 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
             let byte_0 = (__tmp_0) as *mut u8;
             for offset in 0..(::std::mem::size_of::<[libc::c_char; 16]>()) {
@@ -104,7 +155,7 @@ unsafe fn main_0() -> i32 {
                 i.prefix_inc();
             }
         }
-        libc::fclose((stream));
+        _ = libc::fclose((stream));
     }
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
@@ -112,7 +163,7 @@ unsafe fn main_0() -> i32 {
         let mut stream: *mut ::libc::FILE = libc::fopen((c"/dev/zero".as_ptr()), (c"rb".as_ptr()));
         assert!((!((stream).is_null())));
         let mut buf: [libc::c_char; 16] = [(0 as libc::c_char); 16];
-        {
+        _ = {
             let mut __tmp_1 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
             let byte_0 = (__tmp_1) as *mut u8;
             for offset in 0..(::std::mem::size_of::<[libc::c_char; 16]>()) {
@@ -125,7 +176,7 @@ unsafe fn main_0() -> i32 {
             1_usize,
             10_usize,
             stream,
-        );
+        )?;
         assert!(((n) == (10_usize)));
         {
             let mut i: i32 = 0;
@@ -145,46 +196,91 @@ unsafe fn main_0() -> i32 {
                 i.prefix_inc();
             }
         }
-        libc::fclose((stream));
+        _ = libc::fclose((stream));
     }
     let mut gn1: Option<
-        unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize,
+        unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
     > = Some(
-        c_fwrite as unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize,
+        __result_c_fwrite
+            as unsafe fn(
+                *const ::libc::c_void,
+                usize,
+                usize,
+                *mut ::libc::FILE,
+            ) -> Result<usize, Exc>,
     );
     assert!(
         ((gn1)
             == (Some(
-                c_fwrite
-                    as unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize
+                __result_c_fwrite
+                    as unsafe fn(
+                        *const ::libc::c_void,
+                        usize,
+                        usize,
+                        *mut ::libc::FILE,
+                    ) -> Result<usize, Exc>
             )))
     );
     assert!((!((gn1).is_none())));
     let mut gn2: Option<
-        unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> usize,
+        unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> Result<usize, Exc>,
     > = std::mem::transmute::<
-        Option<unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize>,
-        Option<unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> usize>,
+        Option<
+            unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+        >,
+        Option<
+            unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> Result<usize, Exc>,
+        >,
     >(Some(
-        c_fwrite as unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize,
+        __result_c_fwrite
+            as unsafe fn(
+                *const ::libc::c_void,
+                usize,
+                usize,
+                *mut ::libc::FILE,
+            ) -> Result<usize, Exc>,
     ));
     assert!(
         ((gn1)
             == (std::mem::transmute::<
-                Option<unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> usize>,
-                Option<unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize>,
+                Option<
+                    unsafe fn(
+                        *const libc::c_char,
+                        usize,
+                        usize,
+                        *mut ::libc::c_void,
+                    ) -> Result<usize, Exc>,
+                >,
+                Option<
+                    unsafe fn(
+                        *const ::libc::c_void,
+                        usize,
+                        usize,
+                        *mut ::libc::FILE,
+                    ) -> Result<usize, Exc>,
+                >,
             >(gn2)))
     );
-    let mut g3: Option<unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize> =
-        std::mem::transmute::<
-            Option<unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> usize>,
-            Option<unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> usize>,
-        >(Some(
-            my_alternative_fwrite_1
-                as unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> usize,
-        ));
+    let mut g3: Option<
+        unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+    > = std::mem::transmute::<
+        Option<
+            unsafe fn(*const libc::c_char, usize, usize, *mut ::libc::c_void) -> Result<usize, Exc>,
+        >,
+        Option<
+            unsafe fn(*const ::libc::c_void, usize, usize, *mut ::libc::FILE) -> Result<usize, Exc>,
+        >,
+    >(Some(
+        my_alternative_fwrite_1
+            as unsafe fn(
+                *const libc::c_char,
+                usize,
+                usize,
+                *mut ::libc::c_void,
+            ) -> Result<usize, Exc>,
+    ));
     assert!(
-        (((g3).unwrap()(std::ptr::null(), 0_usize, 0_usize, std::ptr::null_mut(),)) == (33_usize))
+        (((g3).unwrap()(std::ptr::null(), 0_usize, 0_usize, std::ptr::null_mut(),)?) == (33_usize))
     );
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
@@ -192,7 +288,7 @@ unsafe fn main_0() -> i32 {
         let mut stream: *mut ::libc::FILE = libc::fopen((c"/dev/null".as_ptr()), (c"wb".as_ptr()));
         assert!((!((stream).is_null())));
         let mut buf: [libc::c_char; 10] = [(0 as libc::c_char); 10];
-        {
+        _ = {
             let mut __tmp_2 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
             let byte_0 = (__tmp_2) as *mut u8;
             for offset in 0..(::std::mem::size_of::<[libc::c_char; 10]>()) {
@@ -207,7 +303,7 @@ unsafe fn main_0() -> i32 {
             (stream),
         );
         assert!(((n) == (10_usize)));
-        libc::fclose((stream));
+        _ = libc::fclose((stream));
     }
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
@@ -215,7 +311,7 @@ unsafe fn main_0() -> i32 {
         let mut stream: *mut ::libc::FILE = libc::fopen((c"/dev/null".as_ptr()), (c"wb".as_ptr()));
         assert!((!((stream).is_null())));
         let mut buf: [libc::c_char; 10] = [(0 as libc::c_char); 10];
-        {
+        _ = {
             let mut __tmp_3 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
             let byte_0 = (__tmp_3) as *mut u8;
             for offset in 0..(::std::mem::size_of::<[libc::c_char; 10]>()) {
@@ -228,10 +324,26 @@ unsafe fn main_0() -> i32 {
             1_usize,
             10_usize,
             stream,
-        );
+        )?;
         assert!(((n) == (10_usize)));
-        libc::fclose((stream));
+        _ = libc::fclose((stream));
     }
-    return 0;
+    return Ok(0);
+}
+unsafe fn __result_c_fread(
+    a0: *mut ::libc::c_void,
+    a1: usize,
+    a2: usize,
+    a3: *mut ::libc::FILE,
+) -> Result<usize, Exc> {
+    Ok(c_fread(a0, a1, a2, a3))
+}
+unsafe fn __result_c_fwrite(
+    a0: *const ::libc::c_void,
+    a1: usize,
+    a2: usize,
+    a3: *mut ::libc::FILE,
+) -> Result<usize, Exc> {
+    Ok(c_fwrite(a0, a1, a2, a3))
 }
 pub unsafe fn __cpp2rust_init_globals() {}

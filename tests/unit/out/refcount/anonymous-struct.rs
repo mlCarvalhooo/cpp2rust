@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -107,9 +109,9 @@ pub struct Outer {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut o: Outer = <Outer>::default();
     o.named.a = 1;
     o.named.b = 2;
@@ -148,7 +150,7 @@ fn main_0() -> i32 {
             s.z
         } != 0)
     );
-    return 0;
+    return Ok(0);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]

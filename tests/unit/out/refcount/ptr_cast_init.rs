@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -22,9 +24,9 @@ pub struct view {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let text: Value<Box<[i8]>> = Rc::new(RefCell::new(i8::array_from_literal(b"hi\0")));
     let mut cp: Ptr<i8> = text.decay();
     let mut u: Ptr<u8> = cp.reinterpret_cast::<u8>();
@@ -53,6 +55,6 @@ fn main_0() -> i32 {
     }
     .reinterpret_cast::<i8>();
     assert!(((sel).is_null()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

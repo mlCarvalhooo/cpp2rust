@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -15,10 +16,10 @@ pub struct record {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut d: *mut libc::c_char = c_strdup(((c"hello".as_ptr().cast_mut()).cast_const()));
     assert!((!((d).is_null())));
     assert!(
@@ -56,6 +57,6 @@ unsafe fn main_0() -> i32 {
     assert!((!(((*r).name).is_null())));
     assert!(((libc::strcmp((((*r).name).cast_const()), (p))) == (0)));
     c_free(((*r).name as *mut ::libc::c_void));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

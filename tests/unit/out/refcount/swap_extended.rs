@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,84 +8,86 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn identity_0(mut x: i32) -> i32 {
-    return x;
+pub fn identity_0(mut x: i32) -> Result<i32, Exc> {
+    return Ok(x);
 }
-pub fn swap_by_ptr_1(mut a: Ptr<i32>, mut b: Ptr<i32>) {
+pub fn swap_by_ptr_1(mut a: Ptr<i32>, mut b: Ptr<i32>) -> Result<(), Exc> {
     let mut tmp: i32 = (a.read());
     a.write((b.read()));
     b.write(tmp);
+    Ok(())
 }
-pub fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) {
+pub fn swap_by_ref_2(a: LvalueRef<i32>, b: LvalueRef<i32>) -> Result<(), Exc> {
     let a = a.as_pointer();
     let b = b.as_pointer();
     let mut tmp: i32 = (a.read());
     a.write((b.read()));
     b.write(tmp);
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 0;
-    write!(libcc2rs::cout(), "{:}\n", x,);
+    _ = write!(libcc2rs::cout(), "{:}\n", x,);
     let mut a: i32 = 1;
-    let mut b: i32 = ({ identity_0(a) });
-    write!(libcc2rs::cout(), "{:}\n", b,);
+    let mut b: i32 = ({ identity_0(a)? });
+    _ = write!(libcc2rs::cout(), "{:}\n", b,);
     let c: Value<i32> = Rc::new(RefCell::new(2));
     let mut p: Ptr<i32> = (c.as_pointer());
-    write!(libcc2rs::cout(), "{:}\n", (p.read()),);
+    _ = write!(libcc2rs::cout(), "{:}\n", (p.read()),);
     let d: Value<i32> = Rc::new(RefCell::new(3));
     let e: Value<i32> = Rc::new(RefCell::new(4));
-    ({ swap_by_ptr_1((d.as_pointer()), (e.as_pointer())) });
+    ({ swap_by_ptr_1((d.as_pointer()), (e.as_pointer()))? });
     let f: Value<i32> = Rc::new(RefCell::new(4));
     let g: Value<i32> = Rc::new(RefCell::new(5));
     ({
         swap_by_ref_2(
             LvalueRef::bind(f.as_pointer()),
             LvalueRef::bind(g.as_pointer()),
-        )
+        )?
     });
     let mut h: Ptr<i32> = Ptr::alloc(6);
-    write!(libcc2rs::cout(), "{:}\n", (h.read()),);
+    _ = write!(libcc2rs::cout(), "{:}\n", (h.read()),);
     h.delete();
     let mut i: Ptr<i32> = Ptr::alloc_array(Box::<[_]>::from([7, 8, 0_i32]));
-    write!(
+    _ = write!(
         libcc2rs::cout(),
         "{:} {:}\n",
         (elem!(i, 0).read()),
         (elem!(i, 1).read()),
     );
     i.delete();
-    ({ swap_by_ptr_1(Ptr::alloc(7), Ptr::alloc(8)) });
+    ({ swap_by_ptr_1(Ptr::alloc(7), Ptr::alloc(8))? });
     ({
         swap_by_ptr_1(
             Ptr::alloc(7).offset((0) as isize),
             Ptr::alloc(8).offset((0) as isize),
-        )
+        )?
     });
     ({
         swap_by_ref_2(
             LvalueRef::bind(Ptr::alloc(9)),
             LvalueRef::bind(Ptr::alloc(10)),
-        )
+        )?
     });
     ({
         swap_by_ref_2(
             LvalueRef::bind((Ptr::alloc(9)).offset((0) as isize)),
             LvalueRef::bind((Ptr::alloc(10)).offset((0) as isize)),
-        )
+        )?
     });
     let j: Value<Option<Value<i32>>> = Rc::new(RefCell::new((Ptr::alloc(11)).to_owned_opt()));
     let _dtor_j = DestroyGuard::new(&j);
     let mut k: Ptr<i32> = ({ (*j.borrow()).as_pointer() });
-    write!(libcc2rs::cout(), "{:}\n", (k.read()),);
+    _ = write!(libcc2rs::cout(), "{:}\n", (k.read()),);
     let l: Value<Option<Value<i32>>> = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(11))));
     let _dtor_l = DestroyGuard::new(&l);
     let mut m: Ptr<i32> = ({ (*l.borrow()).as_pointer() });
-    write!(libcc2rs::cout(), "{:}\n", (m.read()),);
+    _ = write!(libcc2rs::cout(), "{:}\n", (m.read()),);
     assert!(({ ((*c.borrow()) == 2) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

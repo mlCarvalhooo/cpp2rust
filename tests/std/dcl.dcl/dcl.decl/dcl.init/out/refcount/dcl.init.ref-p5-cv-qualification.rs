@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(1));
     let read_only: Ptr<i32> = x.as_pointer();
     let unstable: Ptr<i32> = x.as_pointer();
@@ -17,40 +19,42 @@ pub fn test_0() {
     assert!(({ (read_only).clone() } == { (x.as_pointer()) }));
     assert!(({ (unstable).clone() } == { (x.as_pointer()) }));
     assert!(({ (read_only_unstable).clone() } == { (x.as_pointer()) }));
+    Ok(())
 }
-pub fn which_1(_a0: LvalueRef<i32>) -> i32 {
+pub fn which_1(_a0: LvalueRef<i32>) -> Result<i32, Exc> {
     let _a0 = _a0.as_pointer();
-    return 1;
+    return Ok(1);
 }
-pub fn which_2(_a0: LvalueRef<Const<i32>>) -> i32 {
+pub fn which_2(_a0: LvalueRef<Const<i32>>) -> Result<i32, Exc> {
     let _a0 = _a0.const_cast();
-    return 2;
+    return Ok(2);
 }
-pub fn which_3(_a0: LvalueRef<Volatile<i32>>) -> i32 {
+pub fn which_3(_a0: LvalueRef<Volatile<i32>>) -> Result<i32, Exc> {
     let _a0 = _a0.as_pointer();
-    return 3;
+    return Ok(3);
 }
-pub fn which_4(_a0: LvalueRef<Const<Volatile<i32>>>) -> i32 {
+pub fn which_4(_a0: LvalueRef<Const<Volatile<i32>>>) -> Result<i32, Exc> {
     let _a0 = _a0.const_cast();
-    return 4;
+    return Ok(4);
 }
-pub fn test_5() {
+pub fn test_5() -> Result<(), Exc> {
     let plain: Value<i32> = Rc::new(RefCell::new(0));
     let read_only: Value<i32> = Rc::new(RefCell::new(0));
     let unstable: Value<i32> = Rc::new(RefCell::new(0));
     let read_only_unstable: Value<i32> = Rc::new(RefCell::new(0));
-    assert!((({ which_1(LvalueRef::bind(plain.as_pointer()),) }) == 1));
-    assert!((({ which_2(LvalueRef::bind(read_only.as_pointer()),) }) == 2));
-    assert!((({ which_3(LvalueRef::bind(unstable.as_pointer()),) }) == 3));
-    assert!((({ which_4(LvalueRef::bind(read_only_unstable.as_pointer()),) }) == 4));
+    assert!((({ which_1(LvalueRef::bind(plain.as_pointer()),)? }) == 1));
+    assert!((({ which_2(LvalueRef::bind(read_only.as_pointer()),)? }) == 2));
+    assert!((({ which_3(LvalueRef::bind(unstable.as_pointer()),)? }) == 3));
+    assert!((({ which_4(LvalueRef::bind(read_only_unstable.as_pointer()),)? }) == 4));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_5() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_5()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

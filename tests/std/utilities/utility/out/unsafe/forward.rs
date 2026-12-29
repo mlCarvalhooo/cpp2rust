@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,11 +8,12 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut source: i32 = 1;
     let mut target: i32 = source;
     assert!(((target) == (1)));
     assert!(((source) == (1)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -22,7 +24,7 @@ pub struct p9_move_trivially_copyable_Point {
     pub x: i32,
     pub y: i32,
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut source: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 1, y: 2 };
     let mut target: p9_move_trivially_copyable_Point = source;
@@ -48,6 +50,7 @@ pub unsafe fn test_1() {
             && (((*(points).element((0_usize))).y) == (6)))
     );
     assert!((((element.x) == (5)) && ((element.y) == (6))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
@@ -64,7 +67,7 @@ impl p10_move_constructor_A {
         (*other).value = 0;
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     object!(source, p10_move_constructor_A::constructor_1(1));
     object!(
         target,
@@ -79,18 +82,19 @@ pub unsafe fn test_2() {
     CxxVector::push_back((&mut values).bind_lvalue(), (&mut element).bind_rvalue());
     assert!((((*(values).element((0_usize))).value) == (2)));
     assert!(((element.value) == (0)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for p9_move_trivially_copyable_Point {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

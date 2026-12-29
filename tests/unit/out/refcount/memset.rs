@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,13 +10,13 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut N: i32 = 3;
     let mut arr: Ptr<i32> =
         Ptr::alloc_array((0..(N as usize)).map(|_| 0_i32).collect::<Box<[i32]>>());
-    {
+    _ = {
         let mut __tmp_0 = { (arr).to_any() };
         (__tmp_0).memset(
             (1) as u8,
@@ -38,12 +40,12 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((0..4).map(|_| 0_u8).collect::<Box<[u8]>>()));
     let mut fill: u8 = 7_u8;
     let mut n: i32 = 2;
-    {
+    _ = {
         let mut __tmp_1 = { (bytes.decay().offset(0)).to_any() };
         (__tmp_1).memset(((fill as i32) + 1) as u8, (n as usize));
         ((__tmp_1).clone())
     };
-    {
+    _ = {
         let mut __tmp_2 = { (bytes.decay().offset(n)).to_any() };
         (__tmp_2).memset((fill as i32) as u8, ((4 - n) as usize));
         ((__tmp_2).clone())
@@ -56,6 +58,6 @@ fn main_0() -> i32 {
                 && (((*bytes.borrow())[(3) as usize] as i32) == 7)
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

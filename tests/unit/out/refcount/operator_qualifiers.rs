@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,55 +18,55 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub fn operator_add_1(this: LvalueRef<Self>, mut a: i32) -> i32 {
+    pub fn operator_add_1(this: LvalueRef<Self>, mut a: i32) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return (this.with(|__s| __s.v) + a);
+        return Ok((this.with(|__s| __s.v) + a));
     }
-    pub fn operator_add_2(this: LvalueRef<Const<Self>>, mut a: i32) -> i32 {
+    pub fn operator_add_2(this: LvalueRef<Const<Self>>, mut a: i32) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return ((this.with(|__s| __s.v) + a) + 1);
+        return Ok(((this.with(|__s| __s.v) + a) + 1));
     }
-    pub fn operator_add_3(this: LvalueRef<Self>, mut a: i32) -> i32 {
+    pub fn operator_add_3(this: LvalueRef<Self>, mut a: i32) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return ((this.with(|__s| __s.v) + a) + 2);
+        return Ok(((this.with(|__s| __s.v) + a) + 2));
     }
-    pub fn operator_sub_4(this: LvalueRef<Self>, mut a: i32) -> i32 {
+    pub fn operator_sub_4(this: LvalueRef<Self>, mut a: i32) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return (this.with(|__s| __s.v) - a);
+        return Ok((this.with(|__s| __s.v) - a));
     }
-    pub fn operator_sub_5(this: RvalueRef<Self>, mut a: i32) -> i32 {
+    pub fn operator_sub_5(this: RvalueRef<Self>, mut a: i32) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return ((this.with(|__s| __s.v) - a) - 1);
+        return Ok(((this.with(|__s| __s.v) - a) - 1));
     }
-    pub fn operator_mul_6(this: LvalueRef<Const<Self>>, mut a: i32) -> i32 {
+    pub fn operator_mul_6(this: LvalueRef<Const<Self>>, mut a: i32) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.v) * a);
+        return Ok((this.with(|__s| __s.v) * a));
     }
-    pub fn operator_mul_7(this: RvalueRef<Const<Self>>, mut a: i32) -> i32 {
+    pub fn operator_mul_7(this: RvalueRef<Const<Self>>, mut a: i32) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return ((this.with(|__s| __s.v) * a) * 2);
+        return Ok(((this.with(|__s| __s.v) * a) * 2));
     }
-    pub fn operator_index_8(this: LvalueRef<Self>, mut i: i32) -> i32 {
+    pub fn operator_index_8(this: LvalueRef<Self>, mut i: i32) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return (this.with(|__s| __s.v) + i);
+        return Ok((this.with(|__s| __s.v) + i));
     }
-    pub fn operator_index_9(this: LvalueRef<Const<Self>>, mut i: i32) -> i32 {
+    pub fn operator_index_9(this: LvalueRef<Const<Self>>, mut i: i32) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return ((this.with(|__s| __s.v) + i) + 100);
+        return Ok(((this.with(|__s| __s.v) + i) + 100));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let s: Value<S> = Rc::new(RefCell::new(S { v: 10 }));
     let cs: Value<S> = Rc::new(RefCell::new(S { v: 10 }));
     let vs: Value<S> = Rc::new(RefCell::new(S { v: 10 }));
-    assert!((({ S::operator_add_1(LvalueRef::bind(s.as_pointer()), 1,) }) == 11));
-    assert!((({ S::operator_add_2(LvalueRef::bind(cs.as_pointer()), 1,) }) == 12));
-    assert!((({ S::operator_add_3(LvalueRef::bind(vs.as_pointer()), 1,) }) == 13));
-    assert!((({ S::operator_sub_4(LvalueRef::bind(s.as_pointer()), 1,) }) == 9));
+    assert!((({ S::operator_add_1(LvalueRef::bind(s.as_pointer()), 1,)? }) == 11));
+    assert!((({ S::operator_add_2(LvalueRef::bind(cs.as_pointer()), 1,)? }) == 12));
+    assert!((({ S::operator_add_3(LvalueRef::bind(vs.as_pointer()), 1,)? }) == 13));
+    assert!((({ S::operator_sub_4(LvalueRef::bind(s.as_pointer()), 1,)? }) == 9));
     {
         temporary!(__tmp_0: Value<S > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
@@ -72,12 +74,12 @@ fn main_0() -> i32 {
                 S::operator_sub_5(
                     RvalueRef::bind(temporary!(__tmp_0 = Rc::new(RefCell::new(S { v: 10 })))),
                     1,
-                )
+                )?
             }) == 8)
         )
     };
-    assert!((({ S::operator_mul_6(LvalueRef::bind(s.as_pointer()), 3,) }) == 30));
-    assert!((({ S::operator_mul_6(LvalueRef::bind(cs.as_pointer()), 3,) }) == 30));
+    assert!((({ S::operator_mul_6(LvalueRef::bind(s.as_pointer()), 3,)? }) == 30));
+    assert!((({ S::operator_mul_6(LvalueRef::bind(cs.as_pointer()), 3,)? }) == 30));
     {
         temporary!(__tmp_1: Value<S > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
@@ -85,12 +87,12 @@ fn main_0() -> i32 {
                 S::operator_mul_7(
                     RvalueRef::bind(temporary!(__tmp_1 = Rc::new(RefCell::new(S { v: 10 })))),
                     3,
-                )
+                )?
             }) == 60)
         )
     };
-    assert!((({ S::operator_index_8(LvalueRef::bind(s.as_pointer()), 2,) }) == 12));
-    assert!((({ S::operator_index_9(LvalueRef::bind(cs.as_pointer()), 2,) }) == 112));
-    return 0;
+    assert!((({ S::operator_index_8(LvalueRef::bind(s.as_pointer()), 2,)? }) == 12));
+    assert!((({ S::operator_index_9(LvalueRef::bind(cs.as_pointer()), 2,)? }) == 112));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

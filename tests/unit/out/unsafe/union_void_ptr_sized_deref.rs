@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -25,7 +26,7 @@ pub struct Sink {
     pub width: Width_enum,
     pub out: anon_0,
 }
-pub unsafe fn write_count_1(mut s: *mut Sink, mut count: i64) {
+pub unsafe fn write_count_1(mut s: *mut Sink, mut count: i64) -> Result<(), Exc> {
     'switch: {
         match { ((*s).width as u32) } {
             __v if __v == ((Width_enum_W_64 as i32) as u32) => {
@@ -43,30 +44,31 @@ pub unsafe fn write_count_1(mut s: *mut Sink, mut count: i64) {
             _ => {}
         }
     };
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut buf64: i64 = 0_i64;
     let mut buf32: i32 = 0;
     let mut buf16: i16 = 0_i16;
     let mut s: Sink = <Sink>::default();
     s.width = Width_enum_W_64;
     s.out.handle = ((&mut buf64 as *mut i64) as *mut ::libc::c_void);
-    write_count_1((&mut s as *mut Sink), 1234605616436508552_i64);
+    write_count_1((&mut s as *mut Sink), 1234605616436508552_i64)?;
     assert!(((buf64) == (1234605616436508552_i64)));
     s.width = Width_enum_W_32;
     s.out.handle = ((&mut buf32 as *mut i32) as *mut ::libc::c_void);
-    write_count_1((&mut s as *mut Sink), 305419896_i64);
+    write_count_1((&mut s as *mut Sink), 305419896_i64)?;
     assert!(((buf32) == (305419896)));
     s.width = Width_enum_W_16;
     s.out.handle = ((&mut buf16 as *mut i16) as *mut ::libc::c_void);
-    write_count_1((&mut s as *mut Sink), 4660_i64);
+    write_count_1((&mut s as *mut Sink), 4660_i64)?;
     assert!(((buf16 as i32) == (4660)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

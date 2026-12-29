@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,24 +8,25 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn change_0(n: LvalueRef<Option<Value<i32>>>) {
+pub fn change_0(n: LvalueRef<Option<Value<i32>>>) -> Result<(), Exc> {
     let n = n.as_pointer();
     let m: Value<Option<Value<i32>>> = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(20))));
     let _dtor_m = DestroyGuard::new(&m);
-    {
+    _ = {
         n.write({ (*m.borrow_mut()).take() });
     };
     assert!((({ (*m.borrow()).as_pointer() }).is_null()));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let n: Value<Option<Value<i32>>> = Rc::new(RefCell::new(Some(new_object::<i32, _, _>(10))));
     let _dtor_n = DestroyGuard::new(&n);
-    ({ change_0(LvalueRef::bind(n.as_pointer())) });
+    ({ change_0(LvalueRef::bind(n.as_pointer()))? });
     assert!(((({ (*n.borrow()).as_pointer() }).read()) == 20));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

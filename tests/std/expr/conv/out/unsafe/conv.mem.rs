@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,7 +17,7 @@ pub struct p1_null_distinct_from_first_member_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut null_pm: DataMemberPointer = DataMemberPointer::null();
     let mut first_pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p1_null_distinct_from_first_member_HasTwoInts,
@@ -28,15 +29,16 @@ pub unsafe fn test_0() {
     ) as isize);
     assert!(((first_pm) != (null_pm)));
     assert!(((second_pm) != (null_pm)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

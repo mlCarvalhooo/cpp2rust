@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,36 +18,36 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub fn operator_not(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn operator_not(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.v) == 0);
+        return Ok((this.with(|__s| __s.v) == 0));
     }
-    pub fn operator_and(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_and(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return (this.with(|__s| __s.v) != 0) && (o.with(|__s| __s.v) != 0);
+        return Ok((this.with(|__s| __s.v) != 0) && (o.with(|__s| __s.v) != 0));
     }
-    pub fn operator_or(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_or(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return (this.with(|__s| __s.v) != 0) || (o.with(|__s| __s.v) != 0);
+        return Ok((this.with(|__s| __s.v) != 0) || (o.with(|__s| __s.v) != 0));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let t: Value<S> = Rc::new(RefCell::new(S { v: 1 }));
     let f: Value<S> = Rc::new(RefCell::new(S { v: 0 }));
-    assert!(({ S::operator_not(LvalueRef::bind(f.as_pointer()),) }));
-    assert!((!({ S::operator_not(LvalueRef::bind(t.as_pointer()),) })));
+    assert!(({ S::operator_not(LvalueRef::bind(f.as_pointer()),)? }));
+    assert!((!({ S::operator_not(LvalueRef::bind(t.as_pointer()),)? })));
     assert!(
         ({
             S::operator_and(
                 LvalueRef::bind(t.as_pointer()),
                 LvalueRef::bind(t.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -53,7 +55,7 @@ fn main_0() -> i32 {
             S::operator_and(
                 LvalueRef::bind(t.as_pointer()),
                 LvalueRef::bind(f.as_pointer()),
-            )
+            )?
         }))
     );
     assert!(
@@ -61,7 +63,7 @@ fn main_0() -> i32 {
             S::operator_or(
                 LvalueRef::bind(t.as_pointer()),
                 LvalueRef::bind(f.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -69,9 +71,9 @@ fn main_0() -> i32 {
             S::operator_or(
                 LvalueRef::bind(f.as_pointer()),
                 LvalueRef::bind(f.as_pointer()),
-            )
+            )?
         }))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

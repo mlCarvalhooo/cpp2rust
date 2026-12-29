@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,13 +21,13 @@ impl table28_equal_operator_Ticket {
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<table28_equal_operator_Ticket>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return ({ this.with(|__s| __s.number) } == { other.with(|__s| __s.number) });
+        return Ok(({ this.with(|__s| __s.number) } == { other.with(|__s| __s.number) }));
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(
         mut tickets,
         (CxxVector<table28_equal_operator_Ticket>),
@@ -56,7 +58,7 @@ pub fn test_0() {
                 (temporary!(
                     __tmp_0,
                     ({
-                        temporary!(
+                        _ = temporary!(
                             __tmp_3 =
                                 Rc::new(RefCell::new(table28_equal_operator_Ticket { number: 7 }))
                         );
@@ -103,7 +105,7 @@ pub fn test_0() {
                 (temporary!(
                     __tmp_4,
                     ({
-                        temporary!(
+                        _ = temporary!(
                             __tmp_7 =
                                 Rc::new(RefCell::new(table28_equal_operator_Ticket { number: 5 }))
                         );
@@ -191,20 +193,21 @@ pub fn test_0() {
             && ((tickets).element((1_usize)).with(|__s| __s.number) == 7))
             && ((tickets).element((2_usize)).with(|__s| __s.number) == 9))
     );
-    PrefixIncrement::prefix_increment((last.as_pointer()).bind_lvalue()).as_pointer();
+    _ = PrefixIncrement::prefix_increment((last.as_pointer()).bind_lvalue()).as_pointer();
     assert!(
         (NotEqualComparable::is_not_equal(
             (last.as_pointer()).bind_lvalue_const(),
             ((Rc::new(RefCell::new((tickets).end()))).as_pointer()).bind_lvalue_const()
         ))
     );
-    PrefixIncrement::prefix_increment((last.as_pointer()).bind_lvalue()).as_pointer();
+    _ = PrefixIncrement::prefix_increment((last.as_pointer()).bind_lvalue()).as_pointer();
     assert!(
         (Cpp17EqualityComparable::is_equal(
             (last.as_pointer()).bind_lvalue_const(),
             ((Rc::new(RefCell::new((tickets).end()))).as_pointer()).bind_lvalue_const()
         ))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -217,9 +220,9 @@ pub struct table28_result_convertible_to_bool_Truth {
     pub value: bool,
 }
 impl table28_result_convertible_to_bool_Truth {
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return this.with(|__s| __s.value);
+        return Ok(this.with(|__s| __s.value));
     }
 }
 #[derive(TypeTraits)]
@@ -235,12 +238,12 @@ impl table28_result_convertible_to_bool_Ticket {
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<table28_result_convertible_to_bool_Ticket>>,
-    ) -> table28_result_convertible_to_bool_Truth {
+    ) -> Result<table28_result_convertible_to_bool_Truth, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return table28_result_convertible_to_bool_Truth {
+        return Ok(table28_result_convertible_to_bool_Truth {
             value: ({ this.with(|__s| __s.number) } == { other.with(|__s| __s.number) }),
-        };
+        });
     }
 }
 #[derive(TypeTraits)]
@@ -256,15 +259,15 @@ impl table28_result_convertible_to_bool_Badge {
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<i32>>,
-    ) -> table28_result_convertible_to_bool_Truth {
+    ) -> Result<table28_result_convertible_to_bool_Truth, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return table28_result_convertible_to_bool_Truth {
+        return Ok(table28_result_convertible_to_bool_Truth {
             value: ({ this.with(|__s| __s.id) } == { (other.read()) }),
-        };
+        });
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(
         mut tickets,
         (CxxVector<table28_result_convertible_to_bool_Ticket>),
@@ -293,7 +296,7 @@ pub fn test_1() {
                 (temporary!(
                     __tmp_10,
                     ({
-                        temporary!(
+                        _ = temporary!(
                             __tmp_13 =
                                 Rc::new(RefCell::new(table28_result_convertible_to_bool_Ticket {
                                     number: 9,
@@ -343,7 +346,7 @@ pub fn test_1() {
                 (temporary!(
                     __tmp_14,
                     ({
-                        temporary!(
+                        _ = temporary!(
                             __tmp_17 =
                                 Rc::new(RefCell::new(table28_result_convertible_to_bool_Ticket {
                                     number: 5,
@@ -463,6 +466,7 @@ pub fn test_1() {
             ))
         )
     };
+    Ok(())
 }
 thread_local!(
     pub static less_calls_2: Value<i32> = Rc::new(RefCell::new(0));
@@ -482,16 +486,18 @@ impl table29_member_operator_Version {
     pub fn operator_lt(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<table29_member_operator_Version>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
         (*less_calls_2.with(Value::clone).borrow_mut()).prefix_inc();
-        return ({ this.with(|__s| __s.major) } < { other.with(|__s| __s.major) })
-            || (({ this.with(|__s| __s.major) } == { other.with(|__s| __s.major) })
-                && ({ this.with(|__s| __s.minor) } < { other.with(|__s| __s.minor) }));
+        return Ok(
+            ({ this.with(|__s| __s.major) } < { other.with(|__s| __s.major) })
+                || (({ this.with(|__s| __s.major) } == { other.with(|__s| __s.major) })
+                    && ({ this.with(|__s| __s.minor) } < { other.with(|__s| __s.minor) })),
+        );
     }
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     let old_version: Value<table29_member_operator_Version> =
         Rc::new(RefCell::new(table29_member_operator_Version {
             major: 1,
@@ -682,6 +688,7 @@ pub fn test_3() {
         .read())
             == 8)
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -696,9 +703,9 @@ impl table29_other_operator_shapes_Weight {
     pub fn operator_lt(
         this: LvalueRef<Const<Self>>,
         mut other: table29_other_operator_shapes_Weight,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.grams) < other.grams);
+        return Ok((this.with(|__s| __s.grams) < other.grams));
     }
 }
 #[derive(TypeTraits)]
@@ -713,10 +720,10 @@ pub struct table29_other_operator_shapes_Height {
 pub fn operator_lt_4(
     lhs: LvalueRef<Const<table29_other_operator_shapes_Height>>,
     rhs: LvalueRef<Const<table29_other_operator_shapes_Height>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let lhs = lhs.const_cast();
     let rhs = rhs.const_cast();
-    return ({ lhs.with(|__s| __s.millimeters) } < { rhs.with(|__s| __s.millimeters) });
+    return Ok(({ lhs.with(|__s| __s.millimeters) } < { rhs.with(|__s| __s.millimeters) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -731,13 +738,13 @@ impl table29_other_operator_shapes_Depth {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<table29_other_operator_shapes_Depth>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &(this.with(|__s| __s.millimeters)),
             &(other.with(|__s| __s.millimeters)),
-        ));
+        )));
     }
 }
 #[derive(TypeTraits)]
@@ -754,7 +761,7 @@ impl table29_other_operator_shapes_Length {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         _a0: LvalueRef<Const<table29_other_operator_shapes_Length>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let _a0 = _a0.const_cast();
         {
@@ -765,10 +772,10 @@ impl table29_other_operator_shapes_Length {
                 )),
             ));
             if !(libcc2rs::is_eq(({ (*cmp.borrow()) }))) {
-                return (*cmp.borrow_mut());
+                return Ok((*cmp.borrow_mut()));
             }
         }
-        return (*libcc2rs::strong_ordering_equal().upgrade().deref());
+        return Ok((*libcc2rs::strong_ordering_equal().upgrade().deref()));
     }
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
@@ -779,7 +786,7 @@ impl table29_other_operator_shapes_Length {
         return ({ this.with(|__s| __s.meters) } == { _a0.with(|__s| __s.meters) });
     }
 }
-pub fn test_5() {
+pub fn test_5() -> Result<(), Exc> {
     {
         temporary!(__tmp_34: Value<table29_other_operator_shapes_Weight > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_35: Value<table29_other_operator_shapes_Weight > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -872,6 +879,7 @@ pub fn test_5() {
                 == 2)
         )
     };
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -884,9 +892,9 @@ pub struct table29_result_convertible_to_bool_Truth {
     pub value: bool,
 }
 impl table29_result_convertible_to_bool_Truth {
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return this.with(|__s| __s.value);
+        return Ok(this.with(|__s| __s.value));
     }
 }
 #[derive(TypeTraits)]
@@ -902,15 +910,15 @@ impl table29_result_convertible_to_bool_Priority {
     pub fn operator_lt(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<table29_result_convertible_to_bool_Priority>>,
-    ) -> table29_result_convertible_to_bool_Truth {
+    ) -> Result<table29_result_convertible_to_bool_Truth, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return table29_result_convertible_to_bool_Truth {
+        return Ok(table29_result_convertible_to_bool_Truth {
             value: ({ this.with(|__s| __s.level) } < { other.with(|__s| __s.level) }),
-        };
+        });
     }
 }
-pub fn test_6() {
+pub fn test_6() -> Result<(), Exc> {
     {
         temporary!(__tmp_42: Value<table29_result_convertible_to_bool_Priority > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_43: Value<table29_result_convertible_to_bool_Priority > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -1058,6 +1066,7 @@ pub fn test_6() {
                 == 5)
         )
     };
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -1072,13 +1081,13 @@ impl pairs_spec_p3_members_order_pairs_Rank {
     pub fn operator_lt(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<pairs_spec_p3_members_order_pairs_Rank>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let other = other.const_cast();
-        return ({ this.with(|__s| __s.value) } < { other.with(|__s| __s.value) });
+        return Ok(({ this.with(|__s| __s.value) } < { other.with(|__s| __s.value) }));
     }
 }
-pub fn test_7() {
+pub fn test_7() -> Result<(), Exc> {
     let low: Value<(Value<pairs_spec_p3_members_order_pairs_Rank>, Value<i32>)> =
         Rc::new(RefCell::new((
             Rc::new(RefCell::new(
@@ -1150,19 +1159,20 @@ pub fn test_7() {
                 == 0)
         })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_3() });
-    ({ test_5() });
-    ({ test_6() });
-    ({ test_7() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_3()? });
+    ({ test_5()? });
+    ({ test_6()? });
+    ({ test_7()? });
+    return Ok(0);
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>>
     for table28_equal_operator_Ticket
@@ -1172,7 +1182,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>>
         let a = a.as_pointer();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1184,7 +1197,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
         let a = a.as_pointer();
         let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1213,7 +1229,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>>
         let a = a.as_pointer();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1229,7 +1248,10 @@ impl Cpp17EqualityComparable<i32, LvalueRef<Self>, LvalueRef<Const<i32>>>
         let a = a.as_pointer();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1241,7 +1263,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1253,7 +1278,10 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
         let a = a.as_pointer();
         let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1264,7 +1292,12 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = a.const_cast();
         let b = b.const_cast();
-        __return.write(({ Self::operator_lt(LvalueRef::bind((a).clone()), b.read()) }));
+        __return.write(
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), b.read())
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -1274,8 +1307,12 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = a.const_cast();
         let b = b.const_cast();
-        __return
-            .write(({ operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_4(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -1286,7 +1323,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -1298,7 +1338,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -1314,7 +1357,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1330,7 +1376,10 @@ impl LessThanComparable<Self, LvalueRef<Self>, LvalueRef<Self>>
         let a = a.as_pointer();
         let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -1342,14 +1391,19 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
 impl ConvertibleTo<bool> for table28_result_convertible_to_bool_Truth {
     fn convert(__return: Ptr<bool>, from: RvalueRef<Self>) {
         let from = from.as_pointer();
-        __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
+        __return.write(
+            ({ Self::to_bool(LvalueRef::bind((from).clone())).expect("unsupported exception") }),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table29_member_operator_Version {
@@ -1362,7 +1416,9 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for table29_member_operator_Version 
 impl ConvertibleTo<bool> for table29_result_convertible_to_bool_Truth {
     fn convert(__return: Ptr<bool>, from: RvalueRef<Self>) {
         let from = from.as_pointer();
-        __return.write(({ Self::to_bool(LvalueRef::bind((from).clone())) }));
+        __return.write(
+            ({ Self::to_bool(LvalueRef::bind((from).clone())).expect("unsupported exception") }),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for table28_equal_operator_Ticket {

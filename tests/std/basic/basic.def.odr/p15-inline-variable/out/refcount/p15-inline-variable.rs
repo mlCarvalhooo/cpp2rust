@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,7 +30,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub fn reset() {
+    pub fn reset() -> Result<(), Exc> {
         ctorCount_0.with(|rc| {
             *rc.borrow_mut() = {
                 copyCount_1.with(|rc| {
@@ -45,6 +47,7 @@ impl LifetimeTracked {
                 copyCount_1.with(|rc| *rc.borrow())
             }
         });
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, uses).write(0);
@@ -55,12 +58,13 @@ impl LifetimeTracked {
         field!(this, uses).write(0);
         (*copyCount_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn use_(this: LvalueRef<Const<Self>>) {
+    pub fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = this.const_cast();
         field!(this, uses).with_mut(|__v| {
             __v.prefix_inc();
         });
         (*useCount_3.with(Value::clone).borrow_mut()).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -115,23 +119,24 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ LifetimeTracked::use_(LvalueRef::bind(shared_5.with(|v| v.as_pointer()))) });
-    ({ b_use_6() });
+fn main_0() -> Result<i32, Exc> {
+    ({ LifetimeTracked::use_(LvalueRef::bind(shared_5.with(|v| v.as_pointer())))? });
+    ({ b_use_6()? });
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 1));
     assert!((useCount_3.with(|rc| *rc.borrow()) == 2));
     assert!(({ (*shared_5.with(Value::clone).borrow()).uses } == 2));
-    assert!(((shared_5.with(|v| v.as_pointer())) == ({ b_address_7() })));
+    assert!(((shared_5.with(|v| v.as_pointer())) == ({ b_address_7()? })));
     assert!((copyCount_1.with(|rc| *rc.borrow()) == 0));
-    return 0;
+    return Ok(0);
 }
-pub fn b_use_6() {
-    ({ LifetimeTracked::use_(LvalueRef::bind(shared_5.with(|v| v.as_pointer()))) });
+pub fn b_use_6() -> Result<(), Exc> {
+    ({ LifetimeTracked::use_(LvalueRef::bind(shared_5.with(|v| v.as_pointer())))? });
+    Ok(())
 }
-pub fn b_address_7() -> Ptr<LifetimeTracked> {
-    return (shared_5.with(|v| v.as_pointer()));
+pub fn b_address_7() -> Result<Ptr<LifetimeTracked>, Exc> {
+    return Ok((shared_5.with(|v| v.as_pointer())));
 }
 pub fn __cpp2rust_init_globals() {
     let _ = ctorCount_0.with(|_| ());

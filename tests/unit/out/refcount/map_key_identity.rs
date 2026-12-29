@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,15 +22,15 @@ pub struct Key {
     #[offset(4)]
     pub identity: i32,
 }
-pub fn operator_lt_1(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
+pub fn operator_lt_1(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.order) } < { b.with(|__s| __s.order) });
+    return Ok(({ a.with(|__s| __s.order) } < { b.with(|__s| __s.order) }));
 }
-pub fn operator_eq_2(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> bool {
+pub fn operator_eq_2(a: LvalueRef<Const<Key>>, b: LvalueRef<Const<Key>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.identity) } == { b.with(|__s| __s.identity) });
+    return Ok(({ a.with(|__s| __s.identity) } == { b.with(|__s| __s.identity) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -47,9 +49,9 @@ impl Mapped {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut ok: bool = true;
     let distinct_a: Value<Key> = Rc::new(RefCell::new(Key {
         order: 1,
@@ -64,7 +66,7 @@ fn main_0() -> i32 {
             & ((operator_eq_2(
                 LvalueRef::bind(distinct_a.as_pointer()),
                 LvalueRef::bind(distinct_b.as_pointer()),
-            )) as i32))
+            )?) as i32))
             != 0
     };
     let distinct: Value<Map<Key, (Value<Key>, Value<Mapped>)>> = Rc::new(RefCell::new(Map::new()));
@@ -167,7 +169,7 @@ fn main_0() -> i32 {
             & ((operator_eq_2(
                 LvalueRef::bind(distinct_a.as_pointer()),
                 LvalueRef::bind(distinct_b.as_pointer()),
-            )) as i32))
+            )?) as i32))
             != 0
     };
     let mut distinct_count: usize = 0_usize;
@@ -218,7 +220,7 @@ fn main_0() -> i32 {
                 operator_eq_2(
                     LvalueRef::bind(equivalent_a.as_pointer()),
                     LvalueRef::bind(equivalent_b.as_pointer()),
-                )
+                )?
             }) as i32))
             != 0
     };
@@ -349,7 +351,7 @@ fn main_0() -> i32 {
                 operator_eq_2(
                     LvalueRef::bind(equivalent_a.as_pointer()),
                     LvalueRef::bind(equivalent_b.as_pointer()),
-                )
+                )?
             }) as i32))
             != 0
     };
@@ -532,15 +534,19 @@ fn main_0() -> i32 {
                 == 51) as i32))
             != 0
     };
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     fn less(__return: Ptr<bool>, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = a.const_cast();
         let b = b.const_cast();
-        __return
-            .write(({ operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }));
+        __return.write(
+            ({
+                operator_lt_1(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {

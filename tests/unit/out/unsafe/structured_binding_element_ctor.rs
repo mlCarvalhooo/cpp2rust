@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -52,20 +53,20 @@ impl Two {
         Elem::constructor_3(&raw mut (*this).b, RvalueRef::bind(&mut (*_a0).b));
     }
 }
-pub unsafe fn make_two_2(__return: *mut Two) {
+pub unsafe fn make_two_2(__return: *mut Two) -> Result<(), Exc> {
     {
         Elem::constructor_1(&raw mut (*__return).a, 1);
         Elem::constructor_1(&raw mut (*__return).b, 2);
     };
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(t, (Two), |t| {
         Elem::constructor_1(&raw mut (*t).a, 1);
         Elem::constructor_1(&raw mut (*t).b, 2);
@@ -89,7 +90,7 @@ unsafe fn main_0() -> i32 {
     assert!(((t.a.v) == (-1_i32)));
     let mut before_copies: i32 = (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0));
     let mut before_moves: i32 = (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1));
-    object!(__decomp_6, (Two), |__decomp_6| make_two_2(__decomp_6,));
+    object!(__decomp_6, (Two), |__decomp_6| make_two_2(__decomp_6,)?);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (before_copies)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)) == (before_moves)));
     assert!(((__decomp_6.a.v) == (1)));
@@ -132,7 +133,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!((((*x).v) == (((p).0.v) + (100))));
     assert!((((*y).v) == (((p).1.v) + (100))));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Elem {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

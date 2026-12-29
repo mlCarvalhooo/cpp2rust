@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut N: i32 = 10000;
     let mut arr: Ptr<u32> =
         Ptr::alloc_array((0..(N as usize)).map(|_| 0_u32).collect::<Box<[u32]>>());
@@ -28,6 +30,6 @@ fn main_0() -> i32 {
     assert!((((elem!(words, ((N * 2) - 1)).read()) as i32) == 48042));
     assert!((((elem!(words, ((N * 2) - 2)).read()) as i32) == 39304));
     arr.delete();
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

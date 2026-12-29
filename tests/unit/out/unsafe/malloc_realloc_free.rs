@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
@@ -65,23 +66,27 @@ unsafe fn main_0() -> i32 {
         }
         c_free((zeros as *mut ::libc::c_void));
     }
-    let mut pmalloc: Option<unsafe fn(usize) -> *mut ::libc::c_void> =
-        Some(c_malloc as unsafe fn(usize) -> *mut ::libc::c_void);
-    let mut pfree: Option<unsafe fn(*mut ::libc::c_void)> =
-        Some(c_free as unsafe fn(*mut ::libc::c_void));
-    let mut prealloc: Option<unsafe fn(*mut ::libc::c_void, usize) -> *mut ::libc::c_void> =
-        Some(c_realloc as unsafe fn(*mut ::libc::c_void, usize) -> *mut ::libc::c_void);
-    let mut pcalloc: Option<unsafe fn(usize, usize) -> *mut ::libc::c_void> =
-        Some(c_calloc as unsafe fn(usize, usize) -> *mut ::libc::c_void);
+    let mut pmalloc: Option<unsafe fn(usize) -> Result<*mut ::libc::c_void, Exc>> =
+        Some(__result_c_malloc as unsafe fn(usize) -> Result<*mut ::libc::c_void, Exc>);
+    let mut pfree: Option<unsafe fn(*mut ::libc::c_void) -> Result<(), Exc>> =
+        Some(__result_c_free as unsafe fn(*mut ::libc::c_void) -> Result<(), Exc>);
+    let mut prealloc: Option<
+        unsafe fn(*mut ::libc::c_void, usize) -> Result<*mut ::libc::c_void, Exc>,
+    > = Some(
+        __result_c_realloc
+            as unsafe fn(*mut ::libc::c_void, usize) -> Result<*mut ::libc::c_void, Exc>,
+    );
+    let mut pcalloc: Option<unsafe fn(usize, usize) -> Result<*mut ::libc::c_void, Exc>> =
+        Some(__result_c_calloc as unsafe fn(usize, usize) -> Result<*mut ::libc::c_void, Exc>);
     let mut __do_while = true;
     'loop_: while __do_while || (false) {
         __do_while = false;
-        let mut p: *mut i32 = ((pmalloc).unwrap()(::std::mem::size_of::<i32>()) as *mut i32);
+        let mut p: *mut i32 = ((pmalloc).unwrap()(::std::mem::size_of::<i32>())? as *mut i32);
         (*p) = 42;
         assert!(((*p) == (42)));
-        (pfree).unwrap()((p as *mut ::libc::c_void));
+        (pfree).unwrap()((p as *mut ::libc::c_void))?;
         let mut arr: *mut i32 =
-            ((pmalloc).unwrap()((4_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)))
+            ((pmalloc).unwrap()((4_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)))?
                 as *mut i32);
         {
             let mut i: i32 = 0;
@@ -94,25 +99,25 @@ unsafe fn main_0() -> i32 {
         }
         assert!(((*arr.offset((0) as isize)) == (0)));
         assert!(((*arr.offset((3) as isize)) == (30)));
-        (pfree).unwrap()((arr as *mut ::libc::c_void));
+        (pfree).unwrap()((arr as *mut ::libc::c_void))?;
         let mut grow: *mut i32 =
-            ((pmalloc).unwrap()((2_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)))
+            ((pmalloc).unwrap()((2_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)))?
                 as *mut i32);
         (*grow.offset((0) as isize)) = 1;
         (*grow.offset((1) as isize)) = 2;
         grow = ((prealloc).unwrap()(
             (grow as *mut ::libc::c_void),
             (4_usize).wrapping_mul((::std::mem::size_of::<i32>() as usize)),
-        ) as *mut i32);
+        )? as *mut i32);
         (*grow.offset((2) as isize)) = 3;
         (*grow.offset((3) as isize)) = 4;
         assert!(((*grow.offset((0) as isize)) == (1)));
         assert!(((*grow.offset((1) as isize)) == (2)));
         assert!(((*grow.offset((2) as isize)) == (3)));
         assert!(((*grow.offset((3) as isize)) == (4)));
-        (pfree).unwrap()((grow as *mut ::libc::c_void));
+        (pfree).unwrap()((grow as *mut ::libc::c_void))?;
         let mut zeros: *mut i32 =
-            ((pcalloc).unwrap()(4_usize, ::std::mem::size_of::<i32>()) as *mut i32);
+            ((pcalloc).unwrap()(4_usize, ::std::mem::size_of::<i32>())? as *mut i32);
         {
             let mut i: i32 = 0;
             'loop_: while ((i) < (4)) {
@@ -122,8 +127,23 @@ unsafe fn main_0() -> i32 {
                 i.postfix_inc();
             }
         }
-        (pfree).unwrap()((zeros as *mut ::libc::c_void));
+        (pfree).unwrap()((zeros as *mut ::libc::c_void))?;
     }
-    return 0;
+    return Ok(0);
+}
+unsafe fn __result_c_calloc(a0: usize, a1: usize) -> Result<*mut ::libc::c_void, Exc> {
+    Ok(c_calloc(a0, a1))
+}
+unsafe fn __result_c_free(a0: *mut ::libc::c_void) -> Result<(), Exc> {
+    Ok(c_free(a0))
+}
+unsafe fn __result_c_malloc(a0: usize) -> Result<*mut ::libc::c_void, Exc> {
+    Ok(c_malloc(a0))
+}
+unsafe fn __result_c_realloc(
+    a0: *mut ::libc::c_void,
+    a1: usize,
+) -> Result<*mut ::libc::c_void, Exc> {
+    Ok(c_realloc(a0, a1))
 }
 pub unsafe fn __cpp2rust_init_globals() {}

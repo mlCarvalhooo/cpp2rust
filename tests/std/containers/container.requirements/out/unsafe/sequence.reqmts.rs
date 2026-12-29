@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,12 +17,12 @@ pub struct p38_insert_range_by_conversion_function_Ratio {
     pub num: i32,
 }
 impl p38_insert_range_by_conversion_function_Ratio {
-    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p38_insert_range_by_conversion_function_Ratio);
-        return (*this).num;
+        return Ok((*this).num);
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut ratios: [p38_insert_range_by_conversion_function_Ratio; 2] = [
         p38_insert_range_by_conversion_function_Ratio { num: 1 },
         p38_insert_range_by_conversion_function_Ratio { num: 2 },
@@ -30,7 +31,7 @@ pub unsafe fn test_0() {
         (longs),
         ()
     ));
-    {
+    _ = {
         temporary!(__tmp_0: RandomAccessIterator<i64> = ZeroInitialization::zero_init());
         CxxVector::insert_iterators(
             (&mut longs).bind_lvalue(),
@@ -49,6 +50,7 @@ pub unsafe fn test_0() {
     assert!(
         (((*(longs).element((0_usize))) == (1_i64)) && ((*(longs).element((1_usize))) == (2_i64)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -59,16 +61,16 @@ pub struct p38_insert_range_best_conversion_function_Level {
     pub raw_: i32,
 }
 impl p38_insert_range_best_conversion_function_Level {
-    pub unsafe fn to_i16(this: LvalueRef<Const<Self>>) -> i16 {
+    pub unsafe fn to_i16(this: LvalueRef<Const<Self>>) -> Result<i16, Exc> {
         let this = (this.as_ptr() as *const p38_insert_range_best_conversion_function_Level);
-        return ((*this).raw_ as i16);
+        return Ok(((*this).raw_ as i16));
     }
-    pub unsafe fn to_i64(this: LvalueRef<Const<Self>>) -> i64 {
+    pub unsafe fn to_i64(this: LvalueRef<Const<Self>>) -> Result<i64, Exc> {
         let this = (this.as_ptr() as *const p38_insert_range_best_conversion_function_Level);
-        return (((*this).raw_ as i64) * (100_i64));
+        return Ok((((*this).raw_ as i64) * (100_i64)));
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut levels: [p38_insert_range_best_conversion_function_Level; 2] = [
         p38_insert_range_best_conversion_function_Level { raw_: 3 },
         p38_insert_range_best_conversion_function_Level { raw_: 4 },
@@ -77,7 +79,7 @@ pub unsafe fn test_1() {
         (ints),
         ()
     ));
-    {
+    _ = {
         temporary!(__tmp_1: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         CxxVector::insert_iterators(
             (&mut ints).bind_lvalue(),
@@ -94,8 +96,9 @@ pub unsafe fn test_1() {
         )
     };
     assert!((((*(ints).element((0_usize))) == (3)) && ((*(ints).element((1_usize))) == (4))));
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -125,7 +128,7 @@ pub unsafe fn test_2() {
         )
     };
     assert!((((*(v).element((0_usize))) == (4)) && ((*(v).element((1_usize))) == (5))));
-    {
+    _ = {
         temporary!(__tmp_5: [ i32 ; 4] = ZeroInitialization::zero_init());
         temporary!(__tmp_4: CxxInitializerList<i32> = ZeroInitialization::zero_init());
         {
@@ -145,8 +148,9 @@ pub unsafe fn test_2() {
         (((((v).size()) == (4_usize)) && ((*(v).element((0_usize))) == (6)))
             && ((*(v).element((3_usize))) == (9)))
     );
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut source: (Option<Box<i32>>, i32) = (
         (Some(Box::from_raw((Box::leak(Box::new(1)) as *mut i32)))),
         (2),
@@ -155,7 +159,7 @@ pub unsafe fn test_3() {
     object!(pairs, (CxxVector<(Option<Box<i32>>, i32)>), |pairs| {
         Constructor::construct((pairs), ())
     });
-    {
+    _ = {
         temporary!(__tmp_6: RandomAccessIterator<(Option<Box<i32>>, i32)> = ZeroInitialization::zero_init());
         CxxVector::insert(
             (&mut pairs).bind_lvalue(),
@@ -178,8 +182,9 @@ pub unsafe fn test_3() {
     );
     assert!((((source).0).is_none()));
     assert!((((source).1) == (2)));
+    Ok(())
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -281,7 +286,7 @@ pub unsafe fn test_4() {
             )) && (((v).size()) == (3_usize)))
         )
     };
-    {
+    _ = {
         temporary!(__tmp_15: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_14: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_16: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
@@ -324,8 +329,9 @@ pub unsafe fn test_4() {
             (&mut ((v).end())).bind_lvalue_const()
         )) && (((v).size()) == (1_usize)))
     );
+    Ok(())
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     let mut src: [i32; 5] = [1, 2, 3, 4, 5];
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
@@ -384,6 +390,7 @@ pub unsafe fn test_5() {
         (&mut (src.as_mut_ptr())).bind_parameter_object(),
     );
     assert!(((v).empty()));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -394,41 +401,41 @@ pub struct p63_assign_input_iterators_Input {
     pub p: *mut i32,
 }
 impl p63_assign_input_iterators_Input {
-    pub unsafe fn operator_deref(this: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
+    pub unsafe fn operator_deref(this: LvalueRef<Const<Self>>) -> Result<LvalueRef<i32>, Exc> {
         let this = (this.as_ptr() as *const p63_assign_input_iterators_Input);
-        return LvalueRef::bind(&mut (*(*this).p));
+        return Ok(LvalueRef::bind(&mut (*(*this).p)));
     }
     pub unsafe fn operator_inc_2(
         this: LvalueRef<Self>,
-    ) -> LvalueRef<p63_assign_input_iterators_Input> {
+    ) -> Result<LvalueRef<p63_assign_input_iterators_Input>, Exc> {
         let this = (this.as_ptr() as *mut p63_assign_input_iterators_Input);
         (*this).p.prefix_inc();
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
     pub unsafe fn operator_post_inc_3(
         this: LvalueRef<Self>,
         mut _a0: i32,
-    ) -> p63_assign_input_iterators_Input {
+    ) -> Result<p63_assign_input_iterators_Input, Exc> {
         let this = (this.as_ptr() as *mut p63_assign_input_iterators_Input);
         let mut old: p63_assign_input_iterators_Input = (*this);
         (*this).p.prefix_inc();
-        return old;
+        return Ok(old);
     }
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p63_assign_input_iterators_Input>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p63_assign_input_iterators_Input);
         let other = (other.as_ptr() as *const p63_assign_input_iterators_Input);
-        return (((*this).p) == ((*other).p));
+        return Ok((((*this).p) == ((*other).p)));
     }
     pub unsafe fn operator_ne(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p63_assign_input_iterators_Input>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p63_assign_input_iterators_Input);
         let other = (other.as_ptr() as *const p63_assign_input_iterators_Input);
-        return (((*this).p) != ((*other).p));
+        return Ok((((*this).p) != ((*other).p)));
     }
 }
 impl IteratorTraits for p63_assign_input_iterators_Input {
@@ -438,7 +445,7 @@ impl IteratorTraits for p63_assign_input_iterators_Input {
     type Reference = LvalueRef<i32>;
     type IteratorCategory = InputIteratorTag;
 }
-pub unsafe fn test_6() {
+pub unsafe fn test_6() -> Result<(), Exc> {
     let mut src: [i32; 5] = [1, 2, 3, 4, 5];
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
@@ -489,8 +496,9 @@ pub unsafe fn test_6() {
             .bind_parameter_object(),
     );
     assert!(((v).empty()));
+    Ok(())
 }
-pub unsafe fn test_7() {
+pub unsafe fn test_7() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -515,6 +523,7 @@ pub unsafe fn test_7() {
         (((((v).size()) == (4_usize)) && ((*(v).element((0_usize))) == (6)))
             && ((*(v).element((3_usize))) == (9)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -543,7 +552,7 @@ impl CopyAssignable for p67_assign_fill_Element {
         return LvalueRef::bind(&mut (*this));
     }
 }
-pub unsafe fn test_8() {
+pub unsafe fn test_8() -> Result<(), Exc> {
     object!(v, (CxxVector<p67_assign_fill_Element>), |v| {
         Constructor::construct((v), ())
     });
@@ -614,8 +623,9 @@ pub unsafe fn test_8() {
         (((((v).size()) == (5_usize)) && (((*(v).element((0_usize))).value) == (9)))
             && (((*(v).element((4_usize))).value) == (9)))
     );
+    Ok(())
 }
-pub unsafe fn test_9() {
+pub unsafe fn test_9() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -625,8 +635,9 @@ pub unsafe fn test_9() {
     ));
     let first: *const i32 = &*(v).front();
     assert!((((*first) == (4)) && ((*(v).front()) == (*(v).element((0_usize))))));
+    Ok(())
 }
-pub unsafe fn test_10() {
+pub unsafe fn test_10() -> Result<(), Exc> {
     let mut source: (Option<Box<i32>>, i32) = (
         (Some(Box::from_raw((Box::leak(Box::new(1)) as *mut i32)))),
         (2),
@@ -644,44 +655,49 @@ pub unsafe fn test_10() {
     );
     assert!((((source).0).is_none()));
     assert!((((source).1) == (2)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    test_3();
-    test_4();
-    test_5();
-    test_6();
-    test_7();
-    test_8();
-    test_9();
-    test_10();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    test_4()?;
+    test_5()?;
+    test_6()?;
+    test_7()?;
+    test_8()?;
+    test_9()?;
+    test_10()?;
+    return Ok(0);
 }
 impl ConversionFunction<i64> for p38_insert_range_by_conversion_function_Ratio {
     unsafe fn convert(__return: *mut i64, from: RvalueRef<Self>) {
         let from = (from.as_ptr() as *mut Self);
-        __return.write((Self::to_i32(LvalueRef::bind(&(*from))) as i64));
+        __return.write(
+            (Self::to_i32(LvalueRef::bind(&(*from))).expect("unsupported exception") as i64),
+        );
     }
 }
 impl ConversionFunction<i32> for p38_insert_range_best_conversion_function_Level {
     unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {
         let from = (from.as_ptr() as *mut Self);
-        __return.write((Self::to_i16(LvalueRef::bind(&(*from))) as i32));
+        __return.write(
+            (Self::to_i16(LvalueRef::bind(&(*from))).expect("unsupported exception") as i32),
+        );
     }
 }
 impl Swappable for p63_assign_input_iterators_Input {
     unsafe fn swap(t: LvalueRef<Self>, u: LvalueRef<Self>) {
         let t = (t.as_ptr() as *mut Self);
         let u = (u.as_ptr() as *mut Self);
-        swap((t).bind_lvalue(), (u).bind_lvalue());
+        _ = swap((t).bind_lvalue(), (u).bind_lvalue());
     }
 }
 impl Indirection<LvalueRef<Const<Self>>> for p63_assign_input_iterators_Input {
@@ -689,7 +705,9 @@ impl Indirection<LvalueRef<Const<Self>>> for p63_assign_input_iterators_Input {
     unsafe fn indirection(a: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
         let a = (a.as_ptr() as *const Self);
         LvalueRef::bind(
-            &mut (*((Self::operator_deref(LvalueRef::bind(&raw const (*a)))).as_ptr() as *mut i32)),
+            &mut (*((Self::operator_deref(LvalueRef::bind(&raw const (*a)))
+                .expect("unsupported exception"))
+            .as_ptr() as *mut i32)),
         )
     }
 }
@@ -698,7 +716,9 @@ impl PrefixIncrement<LvalueRef<Self>> for p63_assign_input_iterators_Input {
     unsafe fn prefix_increment(a: LvalueRef<Self>) -> LvalueRef<Self> {
         let a = (a.as_ptr() as *mut Self);
         LvalueRef::bind(
-            &mut (*((Self::operator_inc_2(LvalueRef::bind(&raw mut (*a)))).as_ptr() as *mut Self)),
+            &mut (*((Self::operator_inc_2(LvalueRef::bind(&raw mut (*a)))
+                .expect("unsupported exception"))
+            .as_ptr() as *mut Self)),
         )
     }
 }
@@ -706,7 +726,10 @@ impl PostfixIncrement<LvalueRef<Self>> for p63_assign_input_iterators_Input {
     type PostfixIncrementResult = Self;
     unsafe fn postfix_increment(__return: *mut Self, a: LvalueRef<Self>) {
         let a = (a.as_ptr() as *mut Self);
-        __return.write(Self::operator_post_inc_3(LvalueRef::bind(&raw mut (*a)), 0));
+        __return.write(
+            Self::operator_post_inc_3(LvalueRef::bind(&raw mut (*a)), 0)
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p67_assign_fill_Element {
@@ -737,10 +760,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -750,10 +773,10 @@ impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
     unsafe fn not_equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_ne(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_ne(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p63_assign_input_iterators_Input {

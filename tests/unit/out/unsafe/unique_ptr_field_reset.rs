@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -25,13 +26,14 @@ pub struct Holder {
     pub n: i32,
 }
 impl Holder {
-    pub unsafe fn set(this: LvalueRef<Self>, mut p: *mut Data) {
+    pub unsafe fn set(this: LvalueRef<Self>, mut p: *mut Data) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Holder);
         (*this).data = if (p).is_null() {
             None
         } else {
             Some(Box::from_raw((p)))
         };
+        Ok(())
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<Holder>) {
         let _a0 = (_a0.as_ptr() as *mut Holder);
@@ -44,23 +46,23 @@ impl Holder {
     }
 }
 pub static mut trace_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn pick_holder_1(mut h: *mut Holder) -> *mut Holder {
+pub unsafe fn pick_holder_1(mut h: *mut Holder) -> Result<*mut Holder, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut trace_0)) =
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut trace_0)) * (10)) + (1));
-    return h;
+    return Ok(h);
 }
-pub unsafe fn make_data_2(mut v: i32) -> *mut Data {
+pub unsafe fn make_data_2(mut v: i32) -> Result<*mut Data, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut trace_0)) =
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut trace_0)) * (10)) + (2));
-    return (Box::leak(Box::new(Data { v: v })) as *mut Data);
+    return Ok((Box::leak(Box::new(Data { v: v })) as *mut Data));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(h, Holder::constructor_1());
     h.n = 1;
     let mut hp: *mut Holder = (&mut h as *mut Holder);
@@ -81,7 +83,7 @@ unsafe fn main_0() -> i32 {
     Holder::set(
         LvalueRef::bind(&raw mut h),
         (Box::leak(Box::new(Data { v: 4 })) as *mut Data),
-    );
+    )?;
     assert!(
         (((*((*hp).data)
             .as_deref()
@@ -99,8 +101,8 @@ unsafe fn main_0() -> i32 {
         .v) == (5))
     );
     match (
-        (&mut (*pick_holder_1(hp)).data as *mut Option<Box<Data>>),
-        { make_data_2(6) },
+        (&mut (*pick_holder_1(hp)?).data as *mut Option<Box<Data>>),
+        { make_data_2(6)? },
     ) {
         (__tmp_1, mut __tmp_2) => {
             (*__tmp_1) = if (__tmp_2).is_null() {
@@ -117,7 +119,7 @@ unsafe fn main_0() -> i32 {
                 .map_or(::std::ptr::null_mut(), |v| v as *const Data as *mut Data))
             .v) == (6)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const trace_0);

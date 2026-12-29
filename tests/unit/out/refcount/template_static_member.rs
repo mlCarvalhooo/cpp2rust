@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -59,9 +61,9 @@ thread_local!(
 pub struct Range_long_ {}
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     s_0.with(|rc| *rc.borrow_mut() = 22);
     s_1.with(|rc| *rc.borrow_mut() = 33_i8);
     assert!((s_0.with(|rc| *rc.borrow()) == 22));
@@ -72,7 +74,7 @@ fn main_0() -> i32 {
         ((lo_5.with(|rc| *rc.borrow()) == (-2_i32 as i64))
             && (hi_6.with(|rc| *rc.borrow()) == 2_i64))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = s_0.with(|_| ());

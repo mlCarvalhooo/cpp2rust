@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(a, (CxxVector<i32>), |a| Constructor::construct(
         (a),
         (
@@ -47,6 +48,7 @@ pub unsafe fn test_0() {
             (&mut c).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -60,13 +62,13 @@ impl ordering_Key {
     pub unsafe fn operator_lt(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<ordering_Key>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const ordering_Key);
         let o = (o.as_ptr() as *const ordering_Key);
-        return (((*this).v) < ((*o).v));
+        return Ok((((*this).v) < ((*o).v)));
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(a, (CxxVector<ordering_Key>), |a| Constructor::construct(
         (a),
         ((&mut (CxxInitializerList::new(
@@ -140,8 +142,9 @@ pub unsafe fn test_1() {
             (&mut b).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     object!(a, (CxxVector<f64>), |a| Constructor::construct(
         (a),
         (
@@ -177,28 +180,29 @@ pub unsafe fn test_2() {
             (&mut b).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for ordering_Key {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_lt(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_lt(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for ordering_Key {

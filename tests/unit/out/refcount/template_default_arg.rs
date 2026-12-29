@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -61,17 +63,17 @@ impl NoDefault {
         field!(this, v).write(v);
     }
 }
-pub fn used_0(mut x: A) -> i32 {
-    return x.v;
+pub fn used_0(mut x: A) -> Result<i32, Exc> {
+    return Ok(x.v);
 }
-pub fn used_1(mut x: B) -> i32 {
-    return x.v;
+pub fn used_1(mut x: B) -> Result<i32, Exc> {
+    return Ok(x.v);
 }
-pub fn scaled_2(mut x: A, mut n: i32) -> i32 {
-    return (x.v * n);
+pub fn scaled_2(mut x: A, mut n: i32) -> Result<i32, Exc> {
+    return Ok((x.v * n));
 }
-pub fn always_given_3(mut x: NoDefault) -> i32 {
-    return x.v;
+pub fn always_given_3(mut x: NoDefault) -> Result<i32, Exc> {
+    return Ok(x.v);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -86,27 +88,27 @@ impl S_NoDefault_ {
     pub fn constructor_1(this: Ptr<Self>, mut v: i32) {
         field!(this, v).write(v);
     }
-    pub fn get(this: LvalueRef<Const<Self>>, mut t: NoDefault) -> i32 {
+    pub fn get(this: LvalueRef<Const<Self>>, mut t: NoDefault) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.v) + t.v);
+        return Ok((this.with(|__s| __s.v) + t.v));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ used_0(<A>::default(),) }) == 1));
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ used_0(<A>::default(),)? }) == 1));
     assert!(
         (({
             used_0({
                 let __v: Value<A> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
                 A::constructor_2(__v.as_pointer(), 5);
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
-            })
+            })?
         }) == 5)
     );
-    assert!((({ used_1(<B>::default(),) }) == 2));
+    assert!((({ used_1(<B>::default(),)? }) == 2));
     assert!(
         (({
             scaled_2(
@@ -116,7 +118,7 @@ fn main_0() -> i32 {
                     Rc::try_unwrap(__v).ok().unwrap().into_inner()
                 },
                 (4usize as i32),
-            )
+            )?
         }) == (3 * (4usize as i32)))
     );
     assert!(
@@ -128,7 +130,7 @@ fn main_0() -> i32 {
                     Rc::try_unwrap(__v).ok().unwrap().into_inner()
                 },
                 2,
-            )
+            )?
         }) == 6)
     );
     assert!(
@@ -137,7 +139,7 @@ fn main_0() -> i32 {
                 let __v: Value<NoDefault> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
                 NoDefault::constructor_1(__v.as_pointer(), 3);
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
-            })
+            })?
         }) == 3)
     );
     object!(s, S_NoDefault_::constructor_1(1));
@@ -147,9 +149,9 @@ fn main_0() -> i32 {
                 let __v: Value<NoDefault> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
                 NoDefault::constructor_1(__v.as_pointer(), 4);
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
-            })
+            })?
         }) == 5)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

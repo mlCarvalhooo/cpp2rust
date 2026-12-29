@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -27,12 +28,12 @@ pub unsafe fn pick_0(
     a: LvalueRef<CxxVector<i32>>,
     b: LvalueRef<CxxVector<i32>>,
     mut first: bool,
-) -> LvalueRef<CxxVector<i32>> {
+) -> Result<LvalueRef<CxxVector<i32>>, Exc> {
     let a = (a.as_ptr() as *mut CxxVector<i32>);
     let b = (b.as_ptr() as *mut CxxVector<i32>);
-    return LvalueRef::bind(if first { (a) } else { (b) });
+    return Ok(LvalueRef::bind(if first { (a) } else { (b) }));
 }
-pub unsafe fn sum_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
+pub unsafe fn sum_1(v: LvalueRef<Const<CxxVector<i32>>>) -> Result<i32, Exc> {
     let v = (v.as_ptr() as *const CxxVector<i32>);
     let mut total: i32 = 0;
     {
@@ -48,15 +49,15 @@ pub unsafe fn sum_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
             PrefixIncrement::prefix_increment((&mut it).bind_lvalue()).as_ptr();
         }
     }
-    return ((total) + (*(*v).at((0_usize))));
+    return Ok(((total) + (*(*v).at((0_usize))?)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -81,7 +82,7 @@ unsafe fn main_0() -> i32 {
     assert!(((*(h.vec_).back()) == (5)));
     let mut p: *mut CxxVector<i32> = (&mut h.vec_ as *mut CxxVector<i32>);
     assert!(((*(*p).data()) == (4)));
-    (*(*((pick_0(LvalueRef::bind(&mut v), LvalueRef::bind(&mut h.vec_), false)).as_ptr()
+    (*(*((pick_0(LvalueRef::bind(&mut v), LvalueRef::bind(&mut h.vec_), false)?).as_ptr()
         as *mut CxxVector<i32>))
         .front()) = 7;
     assert!(((*(h.vec_).element((0_usize))) == (7)));
@@ -106,8 +107,8 @@ unsafe fn main_0() -> i32 {
         )
     };
     let c: *const CxxVector<i32> = &v;
-    assert!(((*(*c).at((2_usize))) == (3)));
-    assert!(((sum_1(LvalueRef::bind(&v),)) == (7)));
-    return 0;
+    assert!(((*(*c).at((2_usize))?) == (3)));
+    assert!(((sum_1(LvalueRef::bind(&v),)?) == (7)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

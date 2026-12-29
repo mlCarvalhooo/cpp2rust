@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -15,9 +17,9 @@ pub struct record {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut d: Ptr<i8> = libcc2rs::c_strdup((Ptr::<i8>::from_string_literal(b"hello")));
     assert!((!((d).is_null())));
     assert!(
@@ -126,6 +128,6 @@ fn main_0() -> i32 {
         } == 0)
     );
     libcc2rs::c_free(((r.with(|__s| __s.name.clone())).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

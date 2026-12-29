@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -20,7 +21,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub unsafe fn reset() {
+    pub unsafe fn reset() -> Result<(), Exc> {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) = {
             (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1)) = {
                 (*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_2)) = {
@@ -31,6 +32,7 @@ impl LifetimeTracked {
             };
             (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1))
         };
+        Ok(())
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).uses).write(0);
@@ -41,10 +43,11 @@ impl LifetimeTracked {
         (&raw mut (*this).uses).write(0);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_1)).prefix_inc();
     }
-    pub unsafe fn use_(this: LvalueRef<Const<Self>>) {
+    pub unsafe fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *const LifetimeTracked);
         (*(&raw const (*this).uses).cast_mut()).prefix_inc();
         (*std::cell::LazyCell::force_mut(&mut *&raw mut useCount_3)).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -69,10 +72,10 @@ pub struct p2_condition_variable_lives_for_whole_statement_ConvertsToInt {
     pub value: i32,
 }
 impl p2_condition_variable_lives_for_whole_statement_ConvertsToInt {
-    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this =
             (this.as_ptr() as *const p2_condition_variable_lives_for_whole_statement_ConvertsToInt);
-        return (*this).value;
+        return Ok((*this).value);
     }
 }
 impl Destructible for p2_condition_variable_lives_for_whole_statement_ConvertsToInt {
@@ -82,7 +85,7 @@ impl Destructible for p2_condition_variable_lives_for_whole_statement_ConvertsTo
         (*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_6)).prefix_inc();
     }
 }
-pub unsafe fn test_7() {
+pub unsafe fn test_7() -> Result<(), Exc> {
     {
         let mut selector: p2_condition_variable_lives_for_whole_statement_ConvertsToInt =
             p2_condition_variable_lives_for_whole_statement_ConvertsToInt { value: 2 };
@@ -91,7 +94,7 @@ pub unsafe fn test_7() {
             match {
                 p2_condition_variable_lives_for_whole_statement_ConvertsToInt::to_i32(
                     LvalueRef::bind(&raw const selector),
-                )
+                )?
             } {
                 __v if __v == 2 => {
                     (*std::cell::LazyCell::force_mut(&mut *&raw mut matching_case_runs_4))
@@ -111,13 +114,14 @@ pub unsafe fn test_7() {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut matching_case_runs_4)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut other_case_runs_5)) == (0)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_6)) == (1)));
+    Ok(())
 }
 pub static mut matching_case_runs_8: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
 pub static mut other_case_runs_9: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn test_10() {
-    LifetimeTracked::reset();
+pub unsafe fn test_10() -> Result<(), Exc> {
+    LifetimeTracked::reset()?;
     let mut selector: i32 = 9;
     {
         object!(guard, LifetimeTracked::constructor_1());
@@ -127,7 +131,7 @@ pub unsafe fn test_10() {
                 __v if __v == 2 => {
                     (*std::cell::LazyCell::force_mut(&mut *&raw mut matching_case_runs_8))
                         .prefix_inc();
-                    LifetimeTracked::use_(LvalueRef::bind(&raw const guard));
+                    LifetimeTracked::use_(LvalueRef::bind(&raw const guard))?;
                     assert!(((guard.uses) == (1)));
                     assert!(((selector) == (2)));
                     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_2)) == (0)));
@@ -146,14 +150,15 @@ pub unsafe fn test_10() {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_2)) == (1)));
     assert!(((selector) == (9)));
+    Ok(())
 }
-pub unsafe fn classify_11(mut x: i32) -> i32 {
+pub unsafe fn classify_11(mut x: i32) -> Result<i32, Exc> {
     let mut r: i32 = 0;
     'switch: {
         match { x } {
             __v if __v == 1 => {
                 std::hint::cold_path();
-                return -1_i32;
+                return Ok(-1_i32);
             }
             __v if __v == 2 => {
                 r = 2;
@@ -175,25 +180,26 @@ pub unsafe fn classify_11(mut x: i32) -> i32 {
             r += 10;
         };
     }
-    return r;
+    return Ok(r);
 }
-pub unsafe fn test_12() {
-    assert!(((classify_11(1,)) == (-1_i32)));
-    assert!(((classify_11(2,)) == (22)));
-    assert!(((classify_11(3,)) == (33)));
-    assert!(((classify_11(0,)) == (0)));
+pub unsafe fn test_12() -> Result<(), Exc> {
+    assert!(((classify_11(1,)?) == (-1_i32)));
+    assert!(((classify_11(2,)?) == (22)));
+    assert!(((classify_11(3,)?) == (33)));
+    assert!(((classify_11(0,)?) == (0)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_12();
-    test_7();
-    test_10();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_12()?;
+    test_7()?;
+    test_10()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const ctorCount_0);

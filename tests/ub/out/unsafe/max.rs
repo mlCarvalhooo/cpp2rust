@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,16 +11,16 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let a: *const i32 = {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         {
-            temporary!(__tmp_0 = 1);
-            temporary!(__tmp_1 = 2);
+            _ = temporary!(__tmp_0 = 1);
+            _ = temporary!(__tmp_1 = 2);
             {
                 let __a: *const _ = (&mut __tmp_0);
                 let __b: *const _ = (&mut __tmp_1);
@@ -35,8 +36,8 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
         {
-            temporary!(__tmp_2 = 1);
-            temporary!(__tmp_3 = 2);
+            _ = temporary!(__tmp_2 = 1);
+            _ = temporary!(__tmp_3 = 2);
             {
                 let __a: *const _ = (&mut __tmp_2);
                 let __b: *const _ = (&mut __tmp_3);
@@ -48,6 +49,6 @@ unsafe fn main_0() -> i32 {
             }
         }
     };
-    return (((*a) == (*b)) as i32);
+    return Ok((((*a) == (*b)) as i32));
 }
 pub unsafe fn __cpp2rust_init_globals() {}

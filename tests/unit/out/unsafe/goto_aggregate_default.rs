@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -13,14 +14,14 @@ pub struct Point {
     pub x: i32,
     pub y: i32,
 }
-pub unsafe fn agg_0(mut n: i32) -> i32 {
+pub unsafe fn agg_0(mut n: i32) -> Result<i32, Exc> {
     let mut buf40: [libc::c_char; 40] = [(0 as libc::c_char); 40];
     let mut buf256: [u8; 256] = [0_u8; 256];
     let mut arr64: [i32; 64] = [0_i32; 64];
     let mut longs: [i64; 33] = [0_i64; 33];
     let mut p: Point = <Point>::default();
     let mut ptr: *mut i32 = std::ptr::null_mut();
-    let mut fp: Option<unsafe fn(i32) -> i32> = None;
+    let mut fp: Option<unsafe fn(i32) -> Result<i32, Exc>> = None;
     let mut file: *mut ::libc::FILE = std::ptr::null_mut();
     let mut total: i32 = 0_i32;
     goto_block!({
@@ -32,7 +33,7 @@ pub unsafe fn agg_0(mut n: i32) -> i32 {
             total = 1;
         }
         'out: {
-            return total;
+            return Ok(total);
         }
     });
     panic!("ub: non-void function does not return a value")
@@ -40,12 +41,12 @@ pub unsafe fn agg_0(mut n: i32) -> i32 {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((agg_0(-1_i32,)) == (0)));
-    assert!(((agg_0(1,)) == (1)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((agg_0(-1_i32,)?) == (0)));
+    assert!(((agg_0(1,)?) == (1)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

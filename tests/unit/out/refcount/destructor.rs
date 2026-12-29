@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -192,9 +194,9 @@ pub struct Ordered {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     {
         let s: Value<S> = Rc::new(RefCell::new(<S>::default()));
         let _dtor_s = DestroyGuard::new(&s);
@@ -275,7 +277,7 @@ fn main_0() -> i32 {
         let _dtor_cs = DestroyGuard::new(&cs);
     }
     assert!((global_0.with(|rc| *rc.borrow()) == (before + 1)));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = global_0.with(|_| ());

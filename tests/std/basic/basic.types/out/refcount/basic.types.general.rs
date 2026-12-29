@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,7 +19,7 @@ pub struct p2_pointer_to_data_member_bytes_round_trip_HasTwoInts {
     #[offset(4)]
     pub second: i32,
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let pm: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::from_offset(
         offset_of_field!(
             p2_pointer_to_data_member_bytes_round_trip_HasTwoInts,
@@ -26,7 +28,7 @@ pub fn test_0() {
     )));
     let bytes: Value<Box<[u8]>> =
         Rc::new(RefCell::new((0..8).map(|_| 0_u8).collect::<Box<[u8]>>()));
-    {
+    _ = {
         let mut __tmp_0 = { (bytes.decay()).to_any() };
         (__tmp_0).memcpy(
             &((pm.as_pointer()).to_any()),
@@ -38,7 +40,7 @@ pub fn test_0() {
         p2_pointer_to_data_member_bytes_round_trip_HasTwoInts,
         first
     ) as isize);
-    {
+    _ = {
         let mut __tmp_1 = { (pm.as_pointer()).to_any() };
         (__tmp_1).memcpy(
             &((bytes.decay()).to_any()),
@@ -63,7 +65,7 @@ pub fn test_0() {
     ));
     assert!(({ (((obj.as_pointer()).member::<i32>((*pm.borrow())).read()) == 4) }));
     let null_pm: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::null()));
-    {
+    _ = {
         let mut __tmp_2 = { (bytes.decay()).to_any() };
         (__tmp_2).memcpy(
             &((null_pm.as_pointer()).to_any()),
@@ -75,7 +77,7 @@ pub fn test_0() {
         p2_pointer_to_data_member_bytes_round_trip_HasTwoInts,
         first
     ) as isize);
-    {
+    _ = {
         let mut __tmp_3 = { (null_pm.as_pointer()).to_any() };
         (__tmp_3).memcpy(
             &((bytes.decay()).to_any()),
@@ -84,6 +86,7 @@ pub fn test_0() {
         ((__tmp_3).clone())
     };
     assert!(({ (*null_pm.borrow()).is_null() }));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -96,7 +99,7 @@ pub struct p3_pointer_to_data_member_bytes_copied_to_other_object_HasTwoInts {
     #[offset(4)]
     pub second: i32,
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let source: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::from_offset(
         offset_of_field!(
             p3_pointer_to_data_member_bytes_copied_to_other_object_HasTwoInts,
@@ -109,7 +112,7 @@ pub fn test_1() {
             first
         ) as isize),
     ));
-    {
+    _ = {
         let mut __tmp_4 = { (destination.as_pointer()).to_any() };
         (__tmp_4).memcpy(
             &((source.as_pointer()).to_any()),
@@ -134,7 +137,7 @@ pub fn test_1() {
         })
     );
     let null_source: Value<DataMemberPointer> = Rc::new(RefCell::new(DataMemberPointer::null()));
-    {
+    _ = {
         let mut __tmp_5 = { (destination.as_pointer()).to_any() };
         (__tmp_5).memcpy(
             &((null_source.as_pointer()).to_any()),
@@ -143,14 +146,15 @@ pub fn test_1() {
         ((__tmp_5).clone())
     };
     assert!(({ (*destination.borrow()).is_null() }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

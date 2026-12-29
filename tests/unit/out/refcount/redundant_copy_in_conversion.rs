@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,42 +8,46 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn sink_0(it: ParameterObject<BidirectionalIterator<(Value<i32>, Value<i32>)>>) -> i32 {
+pub fn sink_0(
+    it: ParameterObject<BidirectionalIterator<(Value<i32>, Value<i32>)>>,
+) -> Result<i32, Exc> {
     let it = it.as_pointer();
     object!(
         cit,
         (BidirectionalIterator<(Value<i32>, Value<i32>)>),
         |cit| Constructor::construct((cit.clone()), (((it).clone()).bind_lvalue_const(),))
     );
-    return if {
-        temporary!(__tmp_0: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        Cpp17EqualityComparable::is_equal(
-            (cit.as_pointer()).bind_lvalue_const(),
-            (temporary!(
-                __tmp_0,
-                Constructor::construct(
-                    (__tmp_0.as_pointer()),
-                    (((it).clone()).bind_lvalue_const(),)
-                )
-            ))
-            .bind_lvalue_const(),
-        )
-    } {
-        (*(*Indirection::indirection(((it).clone()).bind_lvalue_const())
-            .as_pointer()
-            .upgrade()
-            .deref())
-        .1
-        .borrow())
-    } else {
-        0
-    };
+    return Ok(
+        if {
+            temporary!(__tmp_0: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
+            Cpp17EqualityComparable::is_equal(
+                (cit.as_pointer()).bind_lvalue_const(),
+                (temporary!(
+                    __tmp_0,
+                    Constructor::construct(
+                        (__tmp_0.as_pointer()),
+                        (((it).clone()).bind_lvalue_const(),)
+                    )
+                ))
+                .bind_lvalue_const(),
+            )
+        } {
+            (*(*Indirection::indirection(((it).clone()).bind_lvalue_const())
+                .as_pointer()
+                .upgrade()
+                .deref())
+            .1
+            .borrow())
+        } else {
+            0
+        },
+    );
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let m: Value<Map<i32, (Value<i32>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     {
@@ -84,14 +90,14 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_4: Value<BidirectionalIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         r += ({
-            temporary!(
+            _ = temporary!(
                 __tmp_4,
                 Constructor::construct(
                     (__tmp_4.as_pointer()),
                     ((it0.as_pointer()).bind_lvalue_const(),)
                 )
             );
-            sink_0(ParameterObject::bind(__tmp_4.as_pointer()))
+            sink_0(ParameterObject::bind(__tmp_4.as_pointer()))?
         })
     };
     r += if Cpp17EqualityComparable::is_equal(
@@ -141,6 +147,6 @@ fn main_0() -> i32 {
             (middle.as_pointer()).bind_lvalue_const()
         ))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

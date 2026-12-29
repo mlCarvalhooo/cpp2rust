@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,7 +30,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub fn reset() {
+    pub fn reset() -> Result<(), Exc> {
         ctorCount_0.with(|rc| {
             *rc.borrow_mut() = {
                 copyCount_1.with(|rc| {
@@ -45,6 +47,7 @@ impl LifetimeTracked {
                 copyCount_1.with(|rc| *rc.borrow())
             }
         });
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, uses).write(0);
@@ -55,12 +58,13 @@ impl LifetimeTracked {
         field!(this, uses).write(0);
         (*copyCount_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn use_(this: LvalueRef<Const<Self>>) {
+    pub fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = this.const_cast();
         field!(this, uses).with_mut(|__v| {
             __v.prefix_inc();
         });
         (*useCount_3.with(Value::clone).borrow_mut()).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -85,19 +89,27 @@ impl Destructible for AssertsDtorCountAtExit {
         assert!((dtorCount_2.with(|rc| *rc.borrow()) == this.with(|__s| __s.expected)));
     }
 }
-pub fn f_4(mut cond: bool, mut p: FnPtr<fn()>) {
+pub fn f_4(mut cond: bool, mut p: FnPtr<fn() -> Result<(), Exc>>) -> Result<(), Exc> {
     if cond {
         ({
             f_4(
                 false,
-                FnPtr::<fn()>::new(|| {
-                    ({ LifetimeTracked::use_(LvalueRef::bind(local_5.with(|v| v.as_pointer()))) });
+                FnPtr::<fn() -> Result<(), Exc>>::new(|| -> Result<(), Exc> {
+                    {
+                        ({
+                            LifetimeTracked::use_(LvalueRef::bind(
+                                local_5.with(|v| v.as_pointer()),
+                            ))?
+                        });
+                        Ok(())
+                    }
                 }),
-            )
+            )?
         });
     } else {
-        ({ p.call() });
+        ({ p.call()? });
     }
+    Ok(())
 }
 thread_local!(
     static local_5: Value<LifetimeTracked> = {
@@ -129,20 +141,21 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 0));
-    ({ f_4(true, FnPtr::<fn()>::null()) });
+    ({ f_4(true, FnPtr::<fn() -> Result<(), Exc>>::null())? });
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 1));
     assert!((useCount_3.with(|rc| *rc.borrow()) == 1));
-    ({ b_call_7() });
+    ({ b_call_7()? });
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 1));
     assert!((useCount_3.with(|rc| *rc.borrow()) == 2));
-    return 0;
+    return Ok(0);
 }
-pub fn b_call_7() {
-    ({ f_4(true, FnPtr::<fn()>::null()) });
+pub fn b_call_7() -> Result<(), Exc> {
+    ({ f_4(true, FnPtr::<fn() -> Result<(), Exc>>::null())? });
+    Ok(())
 }
 pub fn __cpp2rust_init_globals() {
     let _ = ctorCount_0.with(|_| ());

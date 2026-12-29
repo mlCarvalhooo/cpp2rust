@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -209,7 +211,10 @@ impl p4_2_elements_from_initializer_clauses_Holder {
         );
     }
 }
-pub fn make_explicit_1(__return: Ptr<p4_2_elements_from_initializer_clauses_Pair>, mut v: i32) {
+pub fn make_explicit_1(
+    __return: Ptr<p4_2_elements_from_initializer_clauses_Pair>,
+    mut v: i32,
+) -> Result<(), Exc> {
     {
         p4_2_elements_from_initializer_clauses_S::constructor_1(
             field_ptr!(__return.clone(), first),
@@ -220,9 +225,12 @@ pub fn make_explicit_1(__return: Ptr<p4_2_elements_from_initializer_clauses_Pair
             (v + 1),
         );
     };
-    return;
+    return Ok(());
 }
-pub fn make_braced_2(__return: Ptr<p4_2_elements_from_initializer_clauses_Pair>, mut v: i32) {
+pub fn make_braced_2(
+    __return: Ptr<p4_2_elements_from_initializer_clauses_Pair>,
+    mut v: i32,
+) -> Result<(), Exc> {
     {
         p4_2_elements_from_initializer_clauses_S::constructor_1(
             field_ptr!(__return.clone(), first),
@@ -233,13 +241,15 @@ pub fn make_braced_2(__return: Ptr<p4_2_elements_from_initializer_clauses_Pair>,
             (v + 1),
         );
     };
-    return;
+    return Ok(());
 }
-pub fn sum_3(pair: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>) -> i32 {
+pub fn sum_3(
+    pair: LvalueRef<Const<p4_2_elements_from_initializer_clauses_Pair>>,
+) -> Result<i32, Exc> {
     let pair = pair.const_cast();
-    return ({ pair.with(|__s| __s.first.value) } + { pair.with(|__s| __s.second.value) });
+    return Ok(({ pair.with(|__s| __s.first.value) } + { pair.with(|__s| __s.second.value) }));
 }
-pub fn test_4() {
+pub fn test_4() -> Result<(), Exc> {
     object!(
         local,
         (p4_2_elements_from_initializer_clauses_Pair),
@@ -275,14 +285,14 @@ pub fn test_4() {
     object!(
         from_explicit,
         (p4_2_elements_from_initializer_clauses_Pair),
-        |from_explicit| ({ make_explicit_1(from_explicit.clone(), 5,) })
+        |from_explicit| ({ make_explicit_1(from_explicit.clone(), 5,)? })
     );
     assert!(({ (*from_explicit.borrow()).first.value } == 5));
     assert!(({ (*from_explicit.borrow()).second.value } == 6));
     object!(
         from_braced,
         (p4_2_elements_from_initializer_clauses_Pair),
-        |from_braced| ({ make_braced_2(from_braced.clone(), 7,) })
+        |from_braced| ({ make_braced_2(from_braced.clone(), 7,)? })
     );
     assert!(({ (*from_braced.borrow()).first.value } == 7));
     assert!(({ (*from_braced.borrow()).second.value } == 8));
@@ -307,7 +317,7 @@ pub fn test_4() {
         temporary!(__tmp_1: Value<p4_2_elements_from_initializer_clauses_Pair > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(__tmp_1, {
+                _ = temporary!(__tmp_1, {
                     p4_2_elements_from_initializer_clauses_S::constructor_1(
                         field_ptr!(__tmp_1.as_pointer(), first),
                         11,
@@ -317,7 +327,7 @@ pub fn test_4() {
                         12,
                     );
                 });
-                sum_3(LvalueRef::bind(__tmp_1.as_pointer()))
+                sum_3(LvalueRef::bind(__tmp_1.as_pointer()))?
             }) == 23)
         )
     };
@@ -431,6 +441,7 @@ pub fn test_4() {
     assert!((allocated.with(|__s| __s.second.value) == 28));
     allocated.delete();
     assert!((copies_0.with(|rc| *rc.borrow()) == 0));
+    Ok(())
 }
 thread_local!(
     pub static copies_5: Value<i32> = Rc::new(RefCell::new(0));
@@ -549,10 +560,10 @@ impl p4_2_array_elements_from_initializer_clauses_WithArray {
         }
     }
 }
-pub fn second_of_6(items: Ptr<p4_2_array_elements_from_initializer_clauses_S>) -> i32 {
-    return elem!(items, 1).with(|__s| __s.value);
+pub fn second_of_6(items: Ptr<p4_2_array_elements_from_initializer_clauses_S>) -> Result<i32, Exc> {
+    return Ok(elem!(items, 1).with(|__s| __s.value));
 }
-pub fn test_7() {
+pub fn test_7() -> Result<(), Exc> {
     let items: Value<Box<[p4_2_array_elements_from_initializer_clauses_S]>> = Rc::new(
         RefCell::new((0..2).map(|_| ZeroInitialization::zero_init()).collect()),
     );
@@ -662,7 +673,7 @@ pub fn test_7() {
         temporary!(__tmp_5: Value<Box<[ p4_2_array_elements_from_initializer_clauses_S ]> > = Rc::new(RefCell::new((0..2).map(|_| ZeroInitialization::zero_init()).collect())));
         assert!(
             (({
-                temporary!(__tmp_5, {
+                _ = temporary!(__tmp_5, {
                     p4_2_array_elements_from_initializer_clauses_S::constructor_1(
                         __tmp_5.as_pointer().decay().offset(0),
                         15,
@@ -672,11 +683,12 @@ pub fn test_7() {
                         16,
                     );
                 });
-                second_of_6(__tmp_5.decay())
+                second_of_6(__tmp_5.decay())?
             }) == 16)
         )
     };
     assert!((copies_5.with(|rc| *rc.borrow()) == 0));
+    Ok(())
 }
 thread_local!(
     pub static copies_8: Value<i32> = Rc::new(RefCell::new(0));
@@ -750,7 +762,7 @@ impl p5_2_remaining_elements_from_empty_list_Pair {
         p5_2_remaining_elements_from_empty_list_S::constructor_1(field_ptr!(this, second), 7);
     }
 }
-pub fn test_9() {
+pub fn test_9() -> Result<(), Exc> {
     let filled: Value<Box<[p5_2_remaining_elements_from_empty_list_S]>> = Rc::new(RefCell::new(
         (0..4).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
@@ -828,16 +840,17 @@ pub fn test_9() {
     assert!(({ (*pairs.borrow())[(0) as usize].second.value } == 4));
     assert!(({ (*pairs.borrow())[(2) as usize].first.value } == 7));
     assert!((copies_8.with(|rc| *rc.borrow()) == 0));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_4() });
-    ({ test_7() });
-    ({ test_9() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_4()? });
+    ({ test_7()? });
+    ({ test_9()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = copies_0.with(|_| ());

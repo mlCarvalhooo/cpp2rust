@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -119,24 +121,26 @@ impl VecHolder {
         CxxVector::construct((field_ptr!(this, items)), ());
     }
 }
-pub fn bump_0(mut p: Ptr<NoCopy>) {
+pub fn bump_0(mut p: Ptr<NoCopy>) -> Result<(), Exc> {
     field!(p, v).with_mut(|__v| __v.postfix_inc());
+    Ok(())
 }
-pub fn bump_ref_1(r: LvalueRef<Immovable>) {
+pub fn bump_ref_1(r: LvalueRef<Immovable>) -> Result<(), Exc> {
     let r = r.as_pointer();
     field!(r, v).with_mut(|__v| __v.postfix_inc());
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, NoCopy::constructor_1(1));
     object!(b, NoCopy::constructor_3(RvalueRef::bind(a.as_pointer())));
     assert!((({ (*b.borrow()).v } == 1) && ({ (*a.borrow()).v } == 0)));
     assign!(a = RvalueRef(b));
     assert!((({ (*a.borrow()).v } == 1) && ({ (*b.borrow()).v } == 0)));
-    ({ bump_0((a.as_pointer())) });
+    ({ bump_0((a.as_pointer()))? });
     assert!(({ (*a.borrow()).v } == 2));
     let p: Value<PrivateCopy> = Rc::new(RefCell::new(<PrivateCopy>::default()));
     (*p.borrow_mut()).v = 3;
@@ -149,7 +153,7 @@ fn main_0() -> i32 {
     assert!((({ (*p.borrow()).v } == 3) && ({ (*q.borrow()).v } == 0)));
     let im: Value<Immovable> = Rc::new(RefCell::new(<Immovable>::default()));
     (*im.borrow_mut()).v = 4;
-    ({ bump_ref_1(LvalueRef::bind(im.as_pointer())) });
+    ({ bump_ref_1(LvalueRef::bind(im.as_pointer()))? });
     let mut pim: Ptr<Immovable> = (im.as_pointer());
     assert!((pim.with(|__s| __s.v) == 5));
     object!(c, (Container), |c| {
@@ -167,7 +171,7 @@ fn main_0() -> i32 {
         VecHolder::constructor_3(RvalueRef::bind(h.as_pointer()))
     );
     assert!(({ (((*h2.borrow()).items).size() == 0_usize) }));
-    return 0;
+    return Ok(0);
 }
 impl CopyAssignable for PrivateCopy {
     fn copy_assign(this: LvalueRef<Self>, _: LvalueRef<Const<Self>>) -> LvalueRef<Self> {

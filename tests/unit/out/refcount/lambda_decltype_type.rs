@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,17 +22,17 @@ pub struct Sorted__lambda_at_lambda_decltype_type_cpp_22_18__ {
     pub size: i32,
     #[offset(20)]
     #[byte_size(1)]
-    pub cmp: FnPtr<fn(i32, i32) -> bool>,
+    pub cmp: FnPtr<fn(i32, i32) -> Result<bool, Exc>>,
 }
 impl Sorted__lambda_at_lambda_decltype_type_cpp_22_18__ {
-    pub fn insert(this: LvalueRef<Self>, mut v: i32) {
+    pub fn insert(this: LvalueRef<Self>, mut v: i32) -> Result<(), Exc> {
         let this = this.as_pointer();
         let mut i: i32 = this.with(|__s| __s.size);
         'loop_: while (i > 0)
             && ({
                 (*this.upgrade().deref())
                     .cmp
-                    .call(v, (array_elem!(this, items, (i - 1)).read()))
+                    .call(v, (array_elem!(this, items, (i - 1)).read()))?
             })
         {
             array_elem!(this, items, i).write((array_elem!(this, items, (i - 1)).read()));
@@ -38,14 +40,15 @@ impl Sorted__lambda_at_lambda_decltype_type_cpp_22_18__ {
         }
         array_elem!(this, items, i).write(v);
         field!(this, size).with_mut(|__v| __v.postfix_inc());
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, items).write((0..4).map(|_| 0_i32).collect::<Box<[i32]>>());
         field!(this, size).write(0);
-        field!(this, cmp).write(FnPtr::<fn(i32, i32) -> bool>::new(
-            |mut a: i32, mut b: i32| -> bool {
+        field!(this, cmp).write(FnPtr::<fn(i32, i32) -> Result<bool, Exc>>::new(
+            |mut a: i32, mut b: i32| -> Result<bool, Exc> {
                 {
-                    return (a > b);
+                    return Ok((a > b));
                 }
             },
         ));
@@ -65,17 +68,17 @@ pub struct Sorted__lambda_at_lambda_decltype_type_cpp_19_23__ {
     pub size: i32,
     #[offset(20)]
     #[byte_size(1)]
-    pub cmp: FnPtr<fn(i32, i32) -> bool>,
+    pub cmp: FnPtr<fn(i32, i32) -> Result<bool, Exc>>,
 }
 impl Sorted__lambda_at_lambda_decltype_type_cpp_19_23__ {
-    pub fn insert(this: LvalueRef<Self>, mut v: i32) {
+    pub fn insert(this: LvalueRef<Self>, mut v: i32) -> Result<(), Exc> {
         let this = this.as_pointer();
         let mut i: i32 = this.with(|__s| __s.size);
         'loop_: while (i > 0)
             && ({
                 (*this.upgrade().deref())
                     .cmp
-                    .call(v, (array_elem!(this, items, (i - 1)).read()))
+                    .call(v, (array_elem!(this, items, (i - 1)).read()))?
             })
         {
             array_elem!(this, items, i).write((array_elem!(this, items, (i - 1)).read()));
@@ -83,14 +86,15 @@ impl Sorted__lambda_at_lambda_decltype_type_cpp_19_23__ {
         }
         array_elem!(this, items, i).write(v);
         field!(this, size).with_mut(|__v| __v.postfix_inc());
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, items).write((0..4).map(|_| 0_i32).collect::<Box<[i32]>>());
         field!(this, size).write(0);
-        field!(this, cmp).write(FnPtr::<fn(i32, i32) -> bool>::new(
-            |mut a: i32, mut b: i32| -> bool {
+        field!(this, cmp).write(FnPtr::<fn(i32, i32) -> Result<bool, Exc>>::new(
+            |mut a: i32, mut b: i32| -> Result<bool, Exc> {
                 {
-                    return (a < b);
+                    return Ok((a < b));
                 }
             },
         ));
@@ -98,17 +102,18 @@ impl Sorted__lambda_at_lambda_decltype_type_cpp_19_23__ {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    let greater: Value<FnPtr<fn(i32, i32) -> bool>> =
-        Rc::new(RefCell::new(FnPtr::<fn(i32, i32) -> bool>::new(
-            |mut a: i32, mut b: i32| -> bool {
-                {
-                    return (a > b);
-                }
-            },
-        )));
+fn main_0() -> Result<i32, Exc> {
+    let greater: Value<FnPtr<fn(i32, i32) -> Result<bool, Exc>>> = Rc::new(RefCell::new(FnPtr::<
+        fn(i32, i32) -> Result<bool, Exc>,
+    >::new(
+        |mut a: i32, mut b: i32| -> Result<bool, Exc> {
+            {
+                return Ok((a > b));
+            }
+        },
+    )));
     object!(
         desc,
         Sorted__lambda_at_lambda_decltype_type_cpp_22_18__::constructor_1()
@@ -117,19 +122,19 @@ fn main_0() -> i32 {
         Sorted__lambda_at_lambda_decltype_type_cpp_22_18__::insert(
             LvalueRef::bind(desc.as_pointer()),
             2,
-        )
+        )?
     });
     ({
         Sorted__lambda_at_lambda_decltype_type_cpp_22_18__::insert(
             LvalueRef::bind(desc.as_pointer()),
             7,
-        )
+        )?
     });
     ({
         Sorted__lambda_at_lambda_decltype_type_cpp_22_18__::insert(
             LvalueRef::bind(desc.as_pointer()),
             4,
-        )
+        )?
     });
     assert!(((array_elem!(desc.as_pointer(), items, 0).read()) == 7));
     assert!(((array_elem!(desc.as_pointer(), items, 1).read()) == 4));
@@ -142,52 +147,55 @@ fn main_0() -> i32 {
         Sorted__lambda_at_lambda_decltype_type_cpp_19_23__::insert(
             LvalueRef::bind(asc.as_pointer()),
             2,
-        )
+        )?
     });
     ({
         Sorted__lambda_at_lambda_decltype_type_cpp_19_23__::insert(
             LvalueRef::bind(asc.as_pointer()),
             7,
-        )
+        )?
     });
     ({
         Sorted__lambda_at_lambda_decltype_type_cpp_19_23__::insert(
             LvalueRef::bind(asc.as_pointer()),
             4,
-        )
+        )?
     });
     assert!(((array_elem!(asc.as_pointer(), items, 0).read()) == 2));
     assert!(((array_elem!(asc.as_pointer(), items, 1).read()) == 4));
     assert!(((array_elem!(asc.as_pointer(), items, 2).read()) == 7));
-    let fresh: Value<FnPtr<fn(i32, i32) -> bool>> =
-        Rc::new(RefCell::new(FnPtr::<fn(i32, i32) -> bool>::new(
-            |mut a: i32, mut b: i32| -> bool {
-                {
-                    return (a > b);
-                }
-            },
-        )));
-    assert!(({ (({ (*fresh.borrow()).call(3, 1,) }) as bool) }));
-    assert!(({ !({ (*fresh.borrow()).call(1, 3,) }) }));
-    let assigned: Value<FnPtr<fn(i32, i32) -> bool>> =
-        Rc::new(RefCell::new(FnPtr::<fn(i32, i32) -> bool>::new(
-            |mut a: i32, mut b: i32| -> bool {
-                {
-                    return (a > b);
-                }
-            },
-        )));
+    let fresh: Value<FnPtr<fn(i32, i32) -> Result<bool, Exc>>> = Rc::new(RefCell::new(FnPtr::<
+        fn(i32, i32) -> Result<bool, Exc>,
+    >::new(
+        |mut a: i32, mut b: i32| -> Result<bool, Exc> {
+            {
+                return Ok((a > b));
+            }
+        },
+    )));
+    assert!(({ (({ (*fresh.borrow()).call(3, 1,)? }) as bool) }));
+    assert!(({ !({ (*fresh.borrow()).call(1, 3,)? }) }));
+    let assigned: Value<FnPtr<fn(i32, i32) -> Result<bool, Exc>>> = Rc::new(RefCell::new(FnPtr::<
+        fn(i32, i32) -> Result<bool, Exc>,
+    >::new(
+        |mut a: i32, mut b: i32| -> Result<bool, Exc> {
+            {
+                return Ok((a > b));
+            }
+        },
+    )));
     (*assigned.borrow_mut()) = (*greater.borrow()).clone();
-    assert!(({ (({ (*assigned.borrow()).call(5, 4,) }) as bool) }));
-    let less: Value<FnPtr<fn(i32, i32) -> bool>> =
-        Rc::new(RefCell::new(FnPtr::<fn(i32, i32) -> bool>::new(
-            |mut a: i32, mut b: i32| -> bool {
-                {
-                    return (a < b);
-                }
-            },
-        )));
-    assert!(({ (({ (*less.borrow()).call(1, 3,) }) as bool) }));
-    return 0;
+    assert!(({ (({ (*assigned.borrow()).call(5, 4,)? }) as bool) }));
+    let less: Value<FnPtr<fn(i32, i32) -> Result<bool, Exc>>> = Rc::new(RefCell::new(FnPtr::<
+        fn(i32, i32) -> Result<bool, Exc>,
+    >::new(
+        |mut a: i32, mut b: i32| -> Result<bool, Exc> {
+            {
+                return Ok((a < b));
+            }
+        },
+    )));
+    assert!(({ (({ (*less.borrow()).call(1, 3,)? }) as bool) }));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

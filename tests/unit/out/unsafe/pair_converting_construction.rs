@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -29,9 +30,9 @@ pub struct Meters {
     pub value: i32,
 }
 impl Meters {
-    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const Meters);
-        return (*this).value;
+        return Ok((*this).value);
     }
 }
 #[repr(C)]
@@ -117,10 +118,13 @@ pub struct Gauge {
     pub value: i32,
 }
 impl Gauge {
-    pub unsafe fn operator_assign_1(this: LvalueRef<Self>, mut v: i32) -> LvalueRef<Gauge> {
+    pub unsafe fn operator_assign_1(
+        this: LvalueRef<Self>,
+        mut v: i32,
+    ) -> Result<LvalueRef<Gauge>, Exc> {
         let this = (this.as_ptr() as *mut Gauge);
         (*this).value = ((v) * (2));
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
 }
 #[repr(C)]
@@ -179,10 +183,10 @@ impl Name {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut widened: (i64, u32) = ((-1_i32 as i64), (2_u32));
     assert!((((widened).0) == (-1_i64)));
     assert!((((widened).1) == (2_u32)));
@@ -202,8 +206,8 @@ unsafe fn main_0() -> i32 {
     assert!((((from_ints).1.degrees) == (2)));
     let mut m: Meters = Meters { value: 7 };
     let mut from_operators: (i32, i64) = (
-        (Meters::to_i32(LvalueRef::bind(&raw const m))),
-        (Meters::to_i32(LvalueRef::bind(&raw const m)) as i64),
+        (Meters::to_i32(LvalueRef::bind(&raw const m))?),
+        (Meters::to_i32(LvalueRef::bind(&raw const m))? as i64),
     );
     assert!((((from_operators).0) == (7)));
     assert!((((from_operators).1) == (7_i64)));
@@ -320,14 +324,14 @@ unsafe fn main_0() -> i32 {
     assert!((((from_default_argument).0.total) == (15)));
     assert!((((from_default_argument).1) == (6_i64)));
     let mut assigned: (Gauge, i64) = (<Gauge>::default(), 0_i64);
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (&mut assigned).bind_lvalue(),
         (&mut ints).bind_lvalue_const(),
     )
     .as_ptr();
     assert!((((assigned).0.value) == (10)));
     assert!((((assigned).1) == (6_i64)));
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (&mut assigned).bind_lvalue(),
         (&mut (((7), (8)))).bind_rvalue(),
     )
@@ -381,7 +385,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!((((from_string_literals).0.len) == (2)));
     assert!((((from_string_literals).1.len) == (3)));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<i32>>,)> for Celsius {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<i32>>,)) {
@@ -451,8 +455,9 @@ impl AssignableFrom<LvalueRef<Const<i32>>> for Gauge {
         let lhs = (lhs.as_ptr() as *mut Self);
         let rhs = (rhs.as_ptr() as *const i32);
         LvalueRef::bind(
-            &mut (*((Self::operator_assign_1(LvalueRef::bind(&raw mut (*lhs)), (*rhs))).as_ptr()
-                as *mut Self)),
+            &mut (*((Self::operator_assign_1(LvalueRef::bind(&raw mut (*lhs)), (*rhs))
+                .expect("unsupported exception"))
+            .as_ptr() as *mut Self)),
         )
     }
 }
@@ -461,8 +466,9 @@ impl AssignableFrom<RvalueRef<i32>> for Gauge {
         let lhs = (lhs.as_ptr() as *mut Self);
         let rhs = (rhs.as_ptr() as *mut i32);
         LvalueRef::bind(
-            &mut (*((Self::operator_assign_1(LvalueRef::bind(&raw mut (*lhs)), (*rhs))).as_ptr()
-                as *mut Self)),
+            &mut (*((Self::operator_assign_1(LvalueRef::bind(&raw mut (*lhs)), (*rhs))
+                .expect("unsupported exception"))
+            .as_ptr() as *mut Self)),
         )
     }
 }
@@ -476,7 +482,7 @@ impl Constructor<(LvalueRef<Const<Celsius>>,)> for Tag {
 impl ConversionFunction<i32> for Meters {
     unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {
         let from = (from.as_ptr() as *mut Self);
-        __return.write(Self::to_i32(LvalueRef::bind(&(*from))));
+        __return.write(Self::to_i32(LvalueRef::bind(&(*from))).expect("unsupported exception"));
     }
 }
 impl Constructor<()> for Gauge {

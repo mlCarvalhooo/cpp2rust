@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -19,12 +20,12 @@ pub struct p4_function_pointer_Item {
 pub unsafe fn by_key_0(
     a: LvalueRef<Const<p4_function_pointer_Item>>,
     b: LvalueRef<Const<p4_function_pointer_Item>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const p4_function_pointer_Item);
     let b = (b.as_ptr() as *const p4_function_pointer_Item);
-    return (((*a).key) < ((*b).key));
+    return Ok((((*a).key) < ((*b).key)));
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(v, (CxxVector<p4_function_pointer_Item>), |v| {
         Constructor::construct(
             (v),
@@ -49,10 +50,10 @@ pub unsafe fn test_1() {
                 as unsafe fn(
                     LvalueRef<Const<p4_function_pointer_Item>>,
                     LvalueRef<Const<p4_function_pointer_Item>>,
-                ) -> bool,
+                ) -> Result<bool, Exc>,
         )))
             .bind_parameter_object(),
-    );
+    )?;
     assert!(
         ((((*(v).element((0_usize))).key) == (1)) && (((*(v).element((0_usize))).payload) == (1)))
     );
@@ -68,6 +69,7 @@ pub unsafe fn test_1() {
     assert!(
         ((((*(v).element((4_usize))).key) == (3)) && (((*(v).element((4_usize))).payload) == (2)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -82,14 +84,14 @@ impl p4_function_object_Descending {
         this: LvalueRef<Const<Self>>,
         a: LvalueRef<Const<i32>>,
         b: LvalueRef<Const<i32>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p4_function_object_Descending);
         let a = (a.as_ptr() as *const i32);
         let b = (b.as_ptr() as *const i32);
-        return ((*a) > (*b));
+        return Ok(((*a) > (*b)));
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -101,13 +103,14 @@ pub unsafe fn test_2() {
         (&mut ((v).begin())).bind_parameter_object(),
         (&mut ((v).end())).bind_parameter_object(),
         (&mut (<p4_function_object_Descending>::default())).bind_parameter_object(),
-    );
+    )?;
     assert!(
         ((((((*(v).element((0_usize))) == (5)) && ((*(v).element((1_usize))) == (4)))
             && ((*(v).element((2_usize))) == (3)))
             && ((*(v).element((3_usize))) == (2)))
             && ((*(v).element((4_usize))) == (1)))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -122,14 +125,14 @@ impl p4_int_result_ByRemainder {
         this: LvalueRef<Const<Self>>,
         a: LvalueRef<Const<i32>>,
         b: LvalueRef<Const<i32>>,
-    ) -> i32 {
+    ) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p4_int_result_ByRemainder);
         let a = (a.as_ptr() as *const i32);
         let b = (b.as_ptr() as *const i32);
-        return ((((*a) % ((*this).divisor)) < ((*b) % ((*this).divisor))) as i32);
+        return Ok(((((*a) % ((*this).divisor)) < ((*b) % ((*this).divisor))) as i32));
     }
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -141,52 +144,59 @@ pub unsafe fn test_3() {
         (&mut ((v).begin())).bind_parameter_object(),
         (&mut ((v).end())).bind_parameter_object(),
         (&mut (p4_int_result_ByRemainder { divisor: 3 })).bind_parameter_object(),
-    );
+    )?;
     assert!(
         ((((((*(v).element((0_usize))) == (3)) && ((*(v).element((1_usize))) == (6)))
             && ((*(v).element((2_usize))) == (4)))
             && ((*(v).element((3_usize))) == (7)))
             && ((*(v).element((4_usize))) == (5)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_2();
-    test_3();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    return Ok(0);
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_function_object_Descending {
     type InvocableResult = bool;
-    unsafe fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
+    unsafe fn invoke(
+        f: LvalueRef<Self>,
+        __args: (LvalueRef<i32>, LvalueRef<i32>),
+    ) -> Result<bool, Exc> {
         let (args_1, args_2) = __args;
         let f = (f.as_ptr() as *mut Self);
         let args_1 = (args_1.as_ptr() as *mut i32);
         let args_2 = (args_2.as_ptr() as *mut i32);
-        Self::operator_call(
+        Ok(Self::operator_call(
             LvalueRef::bind(&raw const (*f)),
             LvalueRef::bind(args_1),
             LvalueRef::bind(args_2),
-        )
+        )?)
     }
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
     type InvocableResult = i32;
-    unsafe fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
+    unsafe fn invoke(
+        f: LvalueRef<Self>,
+        __args: (LvalueRef<i32>, LvalueRef<i32>),
+    ) -> Result<i32, Exc> {
         let (args_1, args_2) = __args;
         let f = (f.as_ptr() as *mut Self);
         let args_1 = (args_1.as_ptr() as *mut i32);
         let args_2 = (args_2.as_ptr() as *mut i32);
-        Self::operator_call(
+        Ok(Self::operator_call(
             LvalueRef::bind(&raw const (*f)),
             LvalueRef::bind(args_1),
             LvalueRef::bind(args_2),
-        )
+        )?)
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_function_pointer_Item {

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -59,10 +60,10 @@ pub struct Range_long_ {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut s_0)) = 22;
     (*std::cell::LazyCell::force_mut(&mut *&raw mut s_1)) = (33 as libc::c_char);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut s_0)) == (22)));
@@ -76,7 +77,7 @@ unsafe fn main_0() -> i32 {
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut lo_5)) == (-2_i32 as i64))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut hi_6)) == (2_i64)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const s_0);

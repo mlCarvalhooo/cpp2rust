@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,20 +8,20 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn strlen_0(mut ptr: *mut libc::c_char) -> u32 {
+pub unsafe fn strlen_0(mut ptr: *mut libc::c_char) -> Result<u32, Exc> {
     let mut count: u32 = 0_u32;
     'loop_: while (((*ptr.postfix_inc()) as i32) != (('\0' as libc::c_char) as i32)) {
         count.prefix_inc();
     }
-    return count;
+    return Ok(count);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut string: [libc::c_char; 6] = [
         ('h' as libc::c_char),
         ('e' as libc::c_char),
@@ -29,7 +30,7 @@ unsafe fn main_0() -> i32 {
         ('o' as libc::c_char),
         ('\0' as libc::c_char),
     ];
-    assert!(((strlen_0((&mut string[(0) as usize] as *mut libc::c_char),)) == (5_u32)));
-    return 0;
+    assert!(((strlen_0((&mut string[(0) as usize] as *mut libc::c_char),)?) == (5_u32)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

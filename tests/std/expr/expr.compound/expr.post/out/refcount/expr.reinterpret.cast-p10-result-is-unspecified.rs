@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -30,13 +32,13 @@ pub struct AlsoHasTwoInts {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut converted: DataMemberPointer =
         DataMemberPointer::from_offset(offset_of_field!(HasTwoInts, second) as isize);
-    return ((converted
+    return Ok(((converted
         == DataMemberPointer::from_offset(offset_of_field!(AlsoHasTwoInts, second) as isize))
-        as i32);
+        as i32));
 }
 pub fn __cpp2rust_init_globals() {}

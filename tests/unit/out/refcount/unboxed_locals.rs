@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,14 +8,16 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn set_0(mut p: Ptr<i32>, mut v: i32) {
+pub fn set_0(mut p: Ptr<i32>, mut v: i32) -> Result<(), Exc> {
     p.write(v);
+    Ok(())
 }
-pub fn inc_1(r: LvalueRef<i32>) {
+pub fn inc_1(r: LvalueRef<i32>) -> Result<(), Exc> {
     let r = r.as_pointer();
     r.with_mut(|__v| {
         __v.prefix_inc();
     });
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -26,7 +30,7 @@ pub struct Pair {
     #[offset(4)]
     pub second: i32,
 }
-pub fn total_2(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
+pub fn total_2(v: LvalueRef<Const<CxxVector<i32>>>) -> Result<i32, Exc> {
     let v = v.const_cast();
     let mut s: i32 = 0;
     {
@@ -45,9 +49,9 @@ pub fn total_2(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
             s += x;
         }
     }
-    return s;
+    return Ok(s);
 }
-pub fn sum_3(mut arr: Ptr<i32>, mut n: i32) -> i32 {
+pub fn sum_3(mut arr: Ptr<i32>, mut n: i32) -> Result<i32, Exc> {
     let mut s: i32 = 0;
     {
         let mut i: i32 = 0;
@@ -58,18 +62,18 @@ pub fn sum_3(mut arr: Ptr<i32>, mut n: i32) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
-pub fn countdown_4(mut n: i32, mut step: i32) -> i32 {
+pub fn countdown_4(mut n: i32, mut step: i32) -> Result<i32, Exc> {
     let mut steps: i32 = 0;
     'loop_: while (n > 0) {
         n -= step;
         steps.postfix_inc();
     }
-    return steps;
+    return Ok(steps);
 }
 pub trait Shape {
-    fn scale(&mut self, factor: i32) -> i32;
+    fn scale(&mut self, factor: i32) -> Result<i32, Exc>;
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -139,7 +143,7 @@ impl Position {
             .write((((*o.with(|__s| __s.in_.clone()).upgrade().deref()).size()) as i32));
     }
 }
-pub fn local_vectors_6(mut first: bool) {
+pub fn local_vectors_6(mut first: bool) -> Result<(), Exc> {
     object!(mut v, (CxxVector<i32>), |v| CxxVector::construct((v), ()));
     {
         let mut __tmp_0 = { ((((v).size()) as i32) + 1) };
@@ -180,7 +184,7 @@ pub fn local_vectors_6(mut first: bool) {
                     1
                 } as usize)
             };
-            (v).at((__tmp_5))
+            (v).at((__tmp_5))?
         }
         .read())
             == 2)
@@ -353,7 +357,7 @@ pub fn local_vectors_6(mut first: bool) {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    {
+    _ = {
         temporary!(__tmp_12: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::erase(
             (erased.as_pointer()).bind_lvalue(),
@@ -370,7 +374,7 @@ pub fn local_vectors_6(mut first: bool) {
             .bind_parameter_object(),
         )
     };
-    {
+    _ = {
         temporary!(__tmp_13: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert(
             (erased.as_pointer()).bind_lvalue(),
@@ -411,7 +415,7 @@ pub fn local_vectors_6(mut first: bool) {
         }
         .upgrade()
         .deref())
-        .at((0_usize))
+        .at((0_usize))?
     })
     .with_mut(|__v| __v.postfix_inc());
     CxxVector::push_back(
@@ -433,36 +437,38 @@ pub fn local_vectors_6(mut first: bool) {
         (captured.clone()),
         ()
     ));
-    let add: Value<FnPtr<fn(i32)>> = Rc::new(RefCell::new(lambda!(
+    let add: Value<FnPtr<fn(i32) -> Result<(), Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let captured: Ptr<CxxVector<i32>> = captured.as_pointer();
         },
-        |mut x: i32| {
+        |mut x: i32| -> Result<(), Exc> {
             CxxVector::push_back(((captured).clone()).bind_lvalue(), (x));
+            Ok(())
         }
     )));
-    ({ (*add.borrow()).call(3) });
+    ({ (*add.borrow()).call(3)? });
     assert!(((({ (*captured.borrow()).back() }).read()) == 3));
+    Ok(())
 }
-pub fn destroys_elements_7() {
+pub fn destroys_elements_7() -> Result<(), Exc> {
     object!(boxed, (CxxVector<Digit>), |boxed| CxxVector::construct(
         (boxed.clone()),
         ()
     ));
     CxxVector::reserve((boxed.as_pointer()).bind_lvalue(), (3_usize));
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (boxed.as_pointer()).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(1))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (boxed.as_pointer()).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(2))).as_pointer(),
         ),),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (boxed.as_pointer()).bind_lvalue(),
         (<RvalueRef<i32>>::bind(
             ({ Rc::new(RefCell::new(((((*boxed.borrow()).size()) as i32) + 3))) }).as_pointer(),
@@ -472,14 +478,15 @@ pub fn destroys_elements_7() {
         CxxVector::construct((unboxed), ())
     });
     CxxVector::reserve((&mut unboxed), (1_usize));
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (&mut unboxed),
         (<RvalueRef<i32>>::bind(
             (Rc::new(RefCell::new(7))).as_pointer(),
         ),),
     );
+    Ok(())
 }
-pub fn copies_while_pushing_8() {
+pub fn copies_while_pushing_8() -> Result<(), Exc> {
     object!(v, (CxxVector<Position>), |v| CxxVector::construct(
         (v.clone()),
         ()
@@ -498,12 +505,13 @@ pub fn copies_while_pushing_8() {
         ((({ (*v.borrow()).element((0_usize)) }).with(|__s| __s.index) == 0)
             && (({ (*v.borrow()).element((1_usize)) }).with(|__s| __s.index) == 1))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut plain: i32 = 1;
     plain += 2;
     plain.postfix_inc();
@@ -511,35 +519,35 @@ fn main_0() -> i32 {
     let mut typed: i32 = (plain + 1);
     assert!((typed == 5));
     let addr: Value<i32> = Rc::new(RefCell::new(0));
-    ({ set_0((addr.as_pointer()), 5) });
+    ({ set_0((addr.as_pointer()), 5)? });
     assert!(({ ((*addr.borrow()) == 5) }));
     let ref_: Value<i32> = Rc::new(RefCell::new(1));
-    ({ inc_1(LvalueRef::bind(ref_.as_pointer())) });
+    ({ inc_1(LvalueRef::bind(ref_.as_pointer()))? });
     let alias: Ptr<i32> = ref_.as_pointer();
     alias.with_mut(|__v| __v.postfix_inc());
     assert!(({ ((*ref_.borrow()) == 3) }));
     let captured: Value<i32> = Rc::new(RefCell::new(7));
-    let get: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let get: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let captured: Ptr<i32> = captured.as_pointer();
         },
-        || -> i32 {
-            return (captured.read());
+        || -> Result<i32, Exc> {
+            return Ok((captured.read()));
         }
     )));
     (*captured.borrow_mut()) = 8;
-    assert!(({ (({ (*get.borrow()).call() }) == 8) }));
+    assert!(({ (({ (*get.borrow()).call()? }) == 8) }));
     let mut arr: [i32; 4] = [1, 2, 3, 4];
     arr[(0) as usize] = (arr[(3) as usize] * 2);
     arr[(1) as usize].postfix_inc();
     assert!(((arr[(0) as usize] + arr[(1) as usize]) == 11));
     let elem: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([0, 0])));
-    ({ set_0((elem.decay().offset(1)), 6) });
+    ({ set_0((elem.decay().offset(1)), 6)? });
     assert!(({ ((*elem.borrow())[(1) as usize] == 6) }));
     let decayed: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3])));
-    assert!((({ sum_3(decayed.decay(), 3,) }) == 6));
+    assert!((({ sum_3(decayed.decay(), 3,)? }) == 6));
     let elem_ref: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 1])));
-    ({ inc_1(LvalueRef::bind(elem_ref.decay().offset(0))) });
+    ({ inc_1(LvalueRef::bind(elem_ref.decay().offset(0)))? });
     assert!(({ ((*elem_ref.borrow())[(0) as usize] == 2) }));
     let mut p: Ptr<i32> = (addr.as_pointer());
     p = (elem.decay().offset(0));
@@ -554,8 +562,8 @@ fn main_0() -> i32 {
     let mut zeros: [f64; 16] = [0_f64; 16];
     zeros[(15) as usize] = 1.5_f64;
     assert!(((zeros[(0) as usize] == 0_f64) && (zeros[(15) as usize] == 1.5_f64)));
-    assert!((({ countdown_4(10, 1,) }) == 10));
-    assert!((({ countdown_4(10, 3,) }) == 4));
+    assert!((({ countdown_4(10, 1,)? }) == 10));
+    assert!((({ countdown_4(10, 3,)? }) == 4));
     let mut init: i32 = 3;
     let mut pair: Pair = Pair {
         first: init,
@@ -587,27 +595,27 @@ fn main_0() -> i32 {
         (by_ref.clone()),
         ((2_usize), (3))
     ));
-    assert!((({ total_2(LvalueRef::bind(by_ref.as_pointer()),) }) == 6));
+    assert!((({ total_2(LvalueRef::bind(by_ref.as_pointer()),)? }) == 6));
     object!(mut elem_ptr, (CxxVector<i32>), |elem_ptr| {
         CxxVector::construct((elem_ptr), ((2_usize), (0)))
     });
-    ({ set_0(((elem_ptr).element((1_usize))), 7) });
+    ({ set_0(((elem_ptr).element((1_usize))), 7)? });
     assert!((((elem_ptr).element((1_usize)).read()) == 7));
     object!(mut data, (CxxVector<i32>), |data| CxxVector::construct(
         (data),
         ((2_usize), (0))
     ));
-    ({ set_0((data).data(), 8) });
+    ({ set_0((data).data(), 8)? });
     assert!((((data).element((0_usize)).read()) == 8));
-    ({ local_vectors_6(true) });
-    ({ local_vectors_6(false) });
-    ({ destroys_elements_7() });
+    ({ local_vectors_6(true)? });
+    ({ local_vectors_6(false)? });
+    ({ destroys_elements_7()? });
     assert!((destroyed_5.with(|rc| *rc.borrow()) == 7125));
-    ({ copies_while_pushing_8() });
+    ({ copies_while_pushing_8()? });
     object!(square, Square::constructor_1());
     let mut shape: PtrDyn<dyn Shape> = (square.as_pointer()).to_dyn::<dyn Shape>(|w| w);
-    assert!((({ (*shape.upgrade().deref_mut()).scale(3,) }) == 6));
-    return 0;
+    assert!((({ (*shape.upgrade().deref_mut()).scale(3,)? }) == 6));
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRuleMarker> for Digit {
@@ -619,7 +627,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<i32>,), OrphanRule
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Digit::constructor_1(__p.clone(), (args.read()));
             __p
@@ -655,8 +663,8 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for Position {
     }
 }
 impl Shape for Square {
-    fn scale(&mut self, mut factor: i32) -> i32 {
-        return (factor * { self.side });
+    fn scale(&mut self, mut factor: i32) -> Result<i32, Exc> {
+        return Ok((factor * { self.side }));
     }
 }
 pub fn __cpp2rust_init_globals() {

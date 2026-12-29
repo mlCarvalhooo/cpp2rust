@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -40,9 +41,9 @@ pub struct T {
     pub v: CxxVector<i32>,
 }
 impl T {
-    pub unsafe fn size(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn size(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const T);
-        return ((((*this).v).size()) as i32);
+        return Ok(((((*this).v).size()) as i32));
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<T>) {
         let _a0 = (_a0.as_ptr() as *mut T);
@@ -52,20 +53,20 @@ impl T {
         Constructor::construct((&raw mut (*this).v), ());
     }
 }
-pub unsafe fn sum_0(s: LvalueRef<Const<S>>) -> i32 {
+pub unsafe fn sum_0(s: LvalueRef<Const<S>>) -> Result<i32, Exc> {
     let s = (s.as_ptr() as *const S);
-    return ((((((*s).v).size()) as i32) + ((*s).n[(0) as usize])) + ((*s).n[(1) as usize]));
+    return Ok(((((((*s).v).size()) as i32) + ((*s).n[(0) as usize])) + ((*s).n[(1) as usize])));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1(2));
-    assert!(((sum_0(LvalueRef::bind(&s),)) == (7)));
-    assert!(((shuffle_1(3,)) == (10)));
+    assert!(((sum_0(LvalueRef::bind(&s),)?) == (7)));
+    assert!(((shuffle_1(3,)?) == (10)));
     object!(t, (T), |t| {
         Constructor::construct(
             (&raw mut (*t).v),
@@ -75,10 +76,10 @@ unsafe fn main_0() -> i32 {
             ),
         );
     });
-    assert!(((T::size(LvalueRef::bind(&raw const t),)) == (2)));
-    return 0;
+    assert!(((T::size(LvalueRef::bind(&raw const t),)?) == (2)));
+    return Ok(0);
 }
-pub unsafe fn shuffle_1(mut x: i32) -> i32 {
+pub unsafe fn shuffle_1(mut x: i32) -> Result<i32, Exc> {
     object!(a, S::constructor_1(x));
     object!(b, S::constructor_3(RvalueRef::bind(&mut a)));
     assert!(((a.v).empty()));
@@ -98,10 +99,10 @@ pub unsafe fn shuffle_1(mut x: i32) -> i32 {
     object!(w, T::constructor_1());
     assign!(w = RvalueRef(u));
     assert!(
-        ((((T::size(LvalueRef::bind(&raw const t),)) == (0))
-            && ((T::size(LvalueRef::bind(&raw const u),)) == (0)))
-            && ((T::size(LvalueRef::bind(&raw const w),)) == (1)))
+        ((((T::size(LvalueRef::bind(&raw const t),)?) == (0))
+            && ((T::size(LvalueRef::bind(&raw const u),)?) == (0)))
+            && ((T::size(LvalueRef::bind(&raw const w),)?) == (1)))
     );
-    return sum_0(LvalueRef::bind(&c));
+    return Ok(sum_0(LvalueRef::bind(&c))?);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

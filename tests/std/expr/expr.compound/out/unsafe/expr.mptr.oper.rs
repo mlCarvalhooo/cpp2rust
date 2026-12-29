@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,7 +17,7 @@ pub struct p3_arrow_star_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p3_arrow_star_HasTwoInts,
         second
@@ -36,6 +37,7 @@ pub unsafe fn test_0() {
                 .wrapping_byte_offset((pm).offset())
                 .cast::<i32>()) as *mut i32))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -54,28 +56,32 @@ pub static mut object_4: std::cell::LazyCell<p4_object_expression_sequenced_firs
     std::cell::LazyCell::new(|| unsafe {
         p4_object_expression_sequenced_first_HasValue { value: 7 }
     });
-pub unsafe fn select_object_5() -> LvalueRef<p4_object_expression_sequenced_first_HasValue> {
+pub unsafe fn select_object_5()
+-> Result<LvalueRef<p4_object_expression_sequenced_first_HasValue>, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut object_stamp_2)) =
         (*(*std::cell::LazyCell::force_mut(&mut *&raw mut sequence_1)).prefix_inc());
-    return LvalueRef::bind(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut object_4)));
+    return Ok(LvalueRef::bind(
+        &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut object_4)),
+    ));
 }
-pub unsafe fn select_member_6() -> DataMemberPointer {
+pub unsafe fn select_member_6() -> Result<DataMemberPointer, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut member_stamp_3)) =
         (*(*std::cell::LazyCell::force_mut(&mut *&raw mut sequence_1)).prefix_inc());
-    return DataMemberPointer::from_offset(::std::mem::offset_of!(
+    return Ok(DataMemberPointer::from_offset(::std::mem::offset_of!(
         p4_object_expression_sequenced_first_HasValue,
         value
-    ) as isize);
+    ) as isize));
 }
-pub unsafe fn test_7() {
+pub unsafe fn test_7() -> Result<(), Exc> {
     assert!(
-        ((*((select_object_5()).as_ptr() as *mut p4_object_expression_sequenced_first_HasValue)
-            .wrapping_byte_offset((select_member_6()).offset())
+        ((*((select_object_5()?).as_ptr() as *mut p4_object_expression_sequenced_first_HasValue)
+            .wrapping_byte_offset((select_member_6()?).offset())
             .cast::<i32>())
             == (7))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut object_stamp_2)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut member_stamp_3)) == (2)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -86,7 +92,7 @@ pub struct p6_data_member_of_lvalue_is_lvalue_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_8() {
+pub unsafe fn test_8() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p6_data_member_of_lvalue_is_lvalue_HasTwoInts,
         second
@@ -108,6 +114,7 @@ pub unsafe fn test_8() {
     (*ref_) = 5;
     assert!(((obj.second) == (5)));
     assert!(((obj.first) == (3)));
+    Ok(())
 }
 pub static mut copyCount_9: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut moveCount_10: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
@@ -165,7 +172,7 @@ impl p6_data_member_of_rvalue_is_xvalue_HoldsCounted {
         );
     }
 }
-pub unsafe fn test_11() {
+pub unsafe fn test_11() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p6_data_member_of_rvalue_is_xvalue_HoldsCounted,
         member
@@ -192,19 +199,20 @@ pub unsafe fn test_11() {
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copyCount_9)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut moveCount_10)) == (1)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_7();
-    test_8();
-    test_11();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_7()?;
+    test_8()?;
+    test_11()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const sequence_1);

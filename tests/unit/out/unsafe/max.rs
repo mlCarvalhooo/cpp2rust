@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -9,15 +10,15 @@ use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut calls_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut xs_1: std::cell::LazyCell<[i32; 2]> = std::cell::LazyCell::new(|| unsafe { [1, 2] });
-pub unsafe fn size_of_2(mut i: i32) -> usize {
+pub unsafe fn size_of_2(mut i: i32) -> Result<usize, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_0)).prefix_inc();
-    return (((i) * (3)) as usize);
+    return Ok((((i) * (3)) as usize));
 }
-pub unsafe fn pick_3(mut i: i32) -> LvalueRef<i32> {
+pub unsafe fn pick_3(mut i: i32) -> Result<LvalueRef<i32>, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_0)).prefix_inc();
-    return LvalueRef::bind(
+    return Ok(LvalueRef::bind(
         &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut xs_1))[(i) as usize],
-    );
+    ));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -37,17 +38,20 @@ impl Bag {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_0)).prefix_inc();
     }
 }
-pub unsafe fn operator_lt_4(a: LvalueRef<Const<Bag>>, b: LvalueRef<Const<Bag>>) -> bool {
+pub unsafe fn operator_lt_4(
+    a: LvalueRef<Const<Bag>>,
+    b: LvalueRef<Const<Bag>>,
+) -> Result<bool, Exc> {
     let a = (a.as_ptr() as *const Bag);
     let b = (b.as_ptr() as *const Bag);
-    return (((*a).n) < ((*b).n));
+    return Ok((((*a).n) < ((*b).n)));
 }
-pub unsafe fn make_5(__return: *mut Bag, mut n: i32) {
+pub unsafe fn make_5(__return: *mut Bag, mut n: i32) -> Result<(), Exc> {
     Bag::constructor_1(__return, n);
-    return;
+    return Ok(());
 }
-pub unsafe fn clamp_6(mut x: i32, mut lo: i32, mut hi: i32) -> i32 {
-    return (*{
+pub unsafe fn clamp_6(mut x: i32, mut lo: i32, mut hi: i32) -> Result<i32, Exc> {
+    return Ok((*{
         let __a: *const _ = ({
             let __a: *const _ = (&mut x);
             let __b: *const _ = (&mut lo);
@@ -63,15 +67,15 @@ pub unsafe fn clamp_6(mut x: i32, mut lo: i32, mut hi: i32) -> i32 {
         } else {
             __a
         }
-    });
+    }));
 }
 pub unsafe fn larger_7(
     a: LvalueRef<Const<i32>>,
     b: LvalueRef<Const<i32>>,
-) -> LvalueRef<Const<i32>> {
+) -> Result<LvalueRef<Const<i32>>, Exc> {
     let a = (a.as_ptr() as *const i32);
     let b = (b.as_ptr() as *const i32);
-    return LvalueRef::bind({
+    return Ok(LvalueRef::bind({
         let __a: *const _ = (a);
         let __b: *const _ = (b);
         if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
@@ -79,9 +83,9 @@ pub unsafe fn larger_7(
         } else {
             __a
         }
-    });
+    }));
 }
-pub unsafe fn max_references_8() {
+pub unsafe fn max_references_8() -> Result<(), Exc> {
     let mut a: i32 = 1;
     let mut b: i32 = 2;
     let r: *const i32 = {
@@ -107,7 +111,7 @@ pub unsafe fn max_references_8() {
     a = -4_i32;
     assert!(
         (((*p) == (-4_i32))
-            && (((larger_7(LvalueRef::bind(&a), LvalueRef::bind(&b),)).as_ptr() as *const i32)
+            && (((larger_7(LvalueRef::bind(&a), LvalueRef::bind(&b),)?).as_ptr() as *const i32)
                 == ((&mut b as *mut i32).cast_const())))
     );
     let mut i: i32 = 0;
@@ -115,7 +119,7 @@ pub unsafe fn max_references_8() {
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         assert!(
             ((({
-                temporary!(__tmp_1 = 5);
+                _ = temporary!(__tmp_1 = 5);
                 (*match ((&mut (i.postfix_inc()) as *const i32),) {
                     (__tmp_0,) => {
                         let __a: *const _ = (__tmp_0);
@@ -134,6 +138,7 @@ pub unsafe fn max_references_8() {
                 && ((i) == (1)))
         )
     };
+    Ok(())
 }
 pub static mut less_calls_9: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
@@ -145,22 +150,28 @@ pub struct Reversed {
     pub n: i32,
 }
 impl Reversed {
-    pub unsafe fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Reversed>>) -> bool {
+    pub unsafe fn operator_lt(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<Reversed>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const Reversed);
         let o = (o.as_ptr() as *const Reversed);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut less_calls_9)).prefix_inc();
-        return (((*this).n) > ((*o).n));
+        return Ok((((*this).n) > ((*o).n)));
     }
-    pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Reversed>>) -> bool {
+    pub unsafe fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<Reversed>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const Reversed);
         let o = (o.as_ptr() as *const Reversed);
-        return (((*this).n) == ((*o).n));
+        return Ok((((*this).n) == ((*o).n)));
     }
 }
 pub type Level = i32;
 pub const Level_kLow: Level = 0;
 pub const Level_kHigh: Level = 1;
-pub unsafe fn max_arrays_10() {
+pub unsafe fn max_arrays_10() -> Result<(), Exc> {
     let mut a: [Reversed; 2] = ([Reversed { n: 1 }, Reversed { n: 2 }]);
     let mut b: [Reversed; 2] = ([Reversed { n: 1 }, Reversed { n: 3 }]);
     object!(largest, ([Reversed; 2]), |largest| Constructor::construct(
@@ -274,14 +285,15 @@ pub unsafe fn max_arrays_10() {
             }
         }) == (Level_kHigh))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x1: i32 = 1;
     let mut x2: i32 = 2;
     let mut x3: i32 = 10;
@@ -328,8 +340,8 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
         {
-            temporary!(__tmp_2 = 30);
-            temporary!(__tmp_3 = 40);
+            _ = temporary!(__tmp_2 = 30);
+            _ = temporary!(__tmp_3 = 40);
             (*{
                 let __a: *const _ = (&mut __tmp_2);
                 let __b: *const _ = (&mut __tmp_3);
@@ -377,8 +389,8 @@ unsafe fn main_0() -> i32 {
     assert!(((max) == (values.as_mut_ptr().offset((1) as isize))));
     assert!(
         (((*{
-            let __a: *const _ = ((pick_3(0)).as_ptr() as *mut i32);
-            let __b: *const _ = ((pick_3(1)).as_ptr() as *mut i32);
+            let __a: *const _ = ((pick_3(0)?).as_ptr() as *mut i32);
+            let __b: *const _ = ((pick_3(1)?).as_ptr() as *mut i32);
             if LessThanComparable::is_less(__a.bind_lvalue_const(), __b.bind_lvalue_const()) {
                 __b
             } else {
@@ -389,8 +401,8 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         (((*{
-            let __a: *const _ = ((pick_3(1)).as_ptr() as *mut i32);
-            let __b: *const _ = ((pick_3(0)).as_ptr() as *mut i32);
+            let __a: *const _ = ((pick_3(1)?).as_ptr() as *mut i32);
+            let __b: *const _ = ((pick_3(0)?).as_ptr() as *mut i32);
             if LessThanComparable::is_less(__b.bind_lvalue_const(), __a.bind_lvalue_const()) {
                 __b
             } else {
@@ -407,8 +419,8 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_13: Bag = ZeroInitialization::zero_init());
         assert!(
             ((((*match (
-                (temporary!(__tmp_7, make_5(&raw mut __tmp_7, 1,)) as *const Bag),
-                (temporary!(__tmp_9, make_5(&raw mut __tmp_9, 2,)) as *const Bag),
+                (temporary!(__tmp_7, make_5(&raw mut __tmp_7, 1,)?) as *const Bag),
+                (temporary!(__tmp_9, make_5(&raw mut __tmp_9, 2,)?) as *const Bag),
             ) {
                 (__tmp_6, __tmp_8) => {
                     {
@@ -427,8 +439,8 @@ unsafe fn main_0() -> i32 {
             })
             .n) == (2))
                 && (((*match (
-                    (temporary!(__tmp_11, make_5(&raw mut __tmp_11, 1,)) as *const Bag),
-                    (temporary!(__tmp_13, make_5(&raw mut __tmp_13, 2,)) as *const Bag),
+                    (temporary!(__tmp_11, make_5(&raw mut __tmp_11, 1,)?) as *const Bag),
+                    (temporary!(__tmp_13, make_5(&raw mut __tmp_13, 2,)?) as *const Bag),
                 ) {
                     (__tmp_10, __tmp_12) => {
                         {
@@ -458,8 +470,8 @@ unsafe fn main_0() -> i32 {
                     temporary!(__tmp_15: u64 = ZeroInitialization::zero_init());
                     temporary!(__tmp_16: u64 = ZeroInitialization::zero_init());
                     largest = (({
-                        temporary!(__tmp_16 = (largest as u64));
-                        (*match ((temporary!(__tmp_15 = (size_of_2(i,) as u64)) as *const u64),) {
+                        _ = temporary!(__tmp_16 = (largest as u64));
+                        (*match ((temporary!(__tmp_15 = (size_of_2(i,)? as u64)) as *const u64),) {
                             (__tmp_14,) => {
                                 let __a: *const _ = (&mut __tmp_16);
                                 let __b: *const _ = (__tmp_14);
@@ -483,20 +495,20 @@ unsafe fn main_0() -> i32 {
         (((largest) == (6_usize))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut calls_0)) == (3)))
     );
-    assert!((((clamp_6(7, 0, 5,)) == (5)) && ((clamp_6(-3_i32, 0, 5,)) == (0))));
-    max_references_8();
-    max_arrays_10();
-    return 0;
+    assert!((((clamp_6(7, 0, 5,)?) == (5)) && ((clamp_6(-3_i32, 0, 5,)?) == (0))));
+    max_references_8()?;
+    max_arrays_10()?;
+    return Ok(0);
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Reversed {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_lt(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_lt(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Reversed {
@@ -504,10 +516,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Bag {
@@ -519,6 +531,7 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
             ({
                 let _a: *const Self = a;
                 operator_lt_4(LvalueRef::bind(_a), LvalueRef::bind(b))
+                    .expect("unsupported exception")
             }),
         );
     }

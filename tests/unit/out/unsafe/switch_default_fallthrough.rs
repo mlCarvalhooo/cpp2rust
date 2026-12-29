@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn default_chain_0(mut x: i32) -> i32 {
+pub unsafe fn default_chain_0(mut x: i32) -> Result<i32, Exc> {
     let mut r: i32 = 0;
     switch!(match x {
         __v if __v == 2 => {
@@ -20,9 +21,9 @@ pub unsafe fn default_chain_0(mut x: i32) -> i32 {
             r = (((r) * (10)) + (1));
         }
     });
-    return r;
+    return Ok(r);
 }
-pub unsafe fn default_break_1(mut x: i32) -> i32 {
+pub unsafe fn default_break_1(mut x: i32) -> Result<i32, Exc> {
     let mut r: i32 = 0;
     switch!(match x {
         _ => {
@@ -37,19 +38,19 @@ pub unsafe fn default_break_1(mut x: i32) -> i32 {
             r = 2;
         }
     });
-    return r;
+    return Ok(r);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((default_chain_0(99,)) == (91)));
-    assert!(((default_chain_0(2,)) == (291)));
-    assert!(((default_chain_0(1,)) == (1)));
-    assert!(((default_break_1(2,)) == (2)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((default_chain_0(99,)?) == (91)));
+    assert!(((default_chain_0(2,)?) == (291)));
+    assert!(((default_chain_0(1,)?) == (1)));
+    assert!(((default_break_1(2,)?) == (2)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

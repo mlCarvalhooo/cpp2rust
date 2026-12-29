@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,32 +19,32 @@ pub struct Complex {
     #[offset(8)]
     pub img: f64,
 }
-pub fn Product_0(mut z1: Complex, mut z2: Complex) -> Complex {
+pub fn Product_0(mut z1: Complex, mut z2: Complex) -> Result<Complex, Exc> {
     let mut ac: f64 = (z1.re * z2.re);
     let mut bd: f64 = (z1.img * z2.img);
     let mut ad: f64 = (z1.re * z2.img);
     let mut bc: f64 = (z1.img * z2.re);
-    return Complex {
+    return Ok(Complex {
         re: (ac - bd),
         img: (ad + bc),
-    };
+    });
 }
-pub fn Sum_1(mut z1: Complex, mut z2: Complex) -> Complex {
+pub fn Sum_1(mut z1: Complex, mut z2: Complex) -> Result<Complex, Exc> {
     let mut ac: f64 = (z1.re + z2.re);
     let mut bd: f64 = (z1.img + z2.img);
-    return Complex { re: ac, img: bd };
+    return Ok(Complex { re: ac, img: bd });
 }
-pub fn Neg_2(mut z1: Complex) -> Complex {
-    return Complex {
+pub fn Neg_2(mut z1: Complex) -> Result<Complex, Exc> {
+    return Ok(Complex {
         re: -z1.re,
         img: -z1.img,
-    };
+    });
 }
 pub fn fft_3(
     __return: Ptr<Option<Value<Box<[Complex]>>>>,
     a: LvalueRef<Option<Value<Box<[Complex]>>>>,
     mut N: i32,
-) {
+) -> Result<(), Exc> {
     let a = a.as_pointer();
     let y: Value<Option<Value<Box<[Complex]>>>> =
         Rc::new(RefCell::new(Some(Rc::new(RefCell::new(
@@ -57,7 +59,7 @@ pub fn fft_3(
             img: ({ (*a.upgrade().deref()).decay().offset((0_usize)) }).with(|__s| __s.img),
         });
         __return.write((*y.borrow_mut()).take());
-        return;
+        return Ok(());
     }
     let w: Value<Option<Value<Box<[Complex]>>>> =
         Rc::new(RefCell::new(Some(Rc::new(RefCell::new(
@@ -124,10 +126,10 @@ pub fn fft_3(
         }
     }
     object!(y0, (Option<Value<Box<[Complex]>>>), |y0| ({
-        fft_3(y0.clone(), LvalueRef::bind(A0.as_pointer()), (N / 2))
+        fft_3(y0.clone(), LvalueRef::bind(A0.as_pointer()), (N / 2))?
     }));
     object!(y1, (Option<Value<Box<[Complex]>>>), |y1| ({
-        fft_3(y1.clone(), LvalueRef::bind(A1.as_pointer()), (N / 2))
+        fft_3(y1.clone(), LvalueRef::bind(A1.as_pointer()), (N / 2))?
     }));
     {
         let mut k: i32 = 0;
@@ -152,9 +154,9 @@ pub fn fft_3(
                                         .upgrade()
                                         .deref())
                                 },
-                            )
+                            )?
                         }),
-                    )
+                    )?
                 });
                 ({ (*y.borrow()).decay().offset((k as usize)) }).write(Complex {
                     re: yk.re,
@@ -181,11 +183,11 @@ pub fn fft_3(
                                                 .upgrade()
                                                 .deref())
                                         },
-                                    )
+                                    )?
                                 }),
-                            )
+                            )?
                         }),
-                    )
+                    )?
                 });
                 ({ (*y.borrow()).decay().offset(((k + (N / 2)) as usize)) }).write(Complex {
                     re: yk_n2.re,
@@ -196,16 +198,16 @@ pub fn fft_3(
         }
     }
     __return.write((*y.borrow_mut()).take());
-    return;
+    return Ok(());
 }
-pub fn magnitude_4() -> i64 {
-    return (-9_i64).abs();
+pub fn magnitude_4() -> Result<i64, Exc> {
+    return Ok((-9_i64).abs());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut N: i32 = 4;
     let a: Value<Option<Value<Box<[Complex]>>>> =
         Rc::new(RefCell::new(Some(Rc::new(RefCell::new(
@@ -227,7 +229,7 @@ fn main_0() -> i32 {
         }
     }
     object!(b, (Option<Value<Box<[Complex]>>>), |b| ({
-        fft_3(b.clone(), LvalueRef::bind(a.as_pointer()), N)
+        fft_3(b.clone(), LvalueRef::bind(a.as_pointer()), N)?
     }));
     let reals: Value<Option<Value<Box<[i32]>>>> = Rc::new(RefCell::new(Some(Rc::new(
         RefCell::new((0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>()),
@@ -273,8 +275,8 @@ fn main_0() -> i32 {
     let mut narrowed_ll: i32 = (((small_ll).abs()) as i32);
     assert!((narrowed == 7));
     assert!((narrowed_ll == 8));
-    assert!((({ magnitude_4() }) == 9_i64));
-    return 0;
+    assert!((({ magnitude_4()? }) == 9_i64));
+    return Ok(0);
 }
 impl Constructor<()> for Complex {
     fn construct(__return: Ptr<Self>, __args: ()) {

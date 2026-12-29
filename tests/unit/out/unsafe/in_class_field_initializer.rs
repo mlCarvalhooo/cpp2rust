@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -63,10 +64,10 @@ impl Boxed_int_ {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1());
     assert!(((s.a) == (1)));
     assert!(((s.b as i32) == (2)));
@@ -77,6 +78,6 @@ unsafe fn main_0() -> i32 {
     object!(boxed, Boxed_int_::constructor_1(5, 9));
     assert!(((boxed.v) == (5)));
     assert!(((boxed.tag) == (9)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

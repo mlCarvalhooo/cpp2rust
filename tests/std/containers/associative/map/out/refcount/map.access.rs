@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let m: Value<Map<i32, (Value<i32>, Value<Vec<i8>>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     let mut key: i32 = 1;
@@ -25,8 +27,9 @@ pub fn test_0() {
             == (('\0' as i8) as i32))
     );
     assert!(({ ((*m.borrow()).len() == 1_usize) }));
+    Ok(())
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let m: Value<Map<i32, (Value<i32>, Value<Vec<i8>>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
     assert!(
@@ -55,14 +58,15 @@ pub fn test_1() {
         )
     };
     assert!(({ ((*m.borrow()).len() == 1_usize) }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

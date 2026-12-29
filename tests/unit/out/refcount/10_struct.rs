@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -31,7 +33,7 @@ pub struct Graph {
     pub adj: Ptr<Ptr<GraphNode>>,
 }
 impl Graph {
-    pub fn push(this: LvalueRef<Const<Self>>, mut src: u32, mut dst: u32) {
+    pub fn push(this: LvalueRef<Const<Self>>, mut src: u32, mut dst: u32) -> Result<(), Exc> {
         let this = this.const_cast();
         elem!(this.with(|__s| __s.adj.clone()), src).write(Ptr::alloc(GraphNode {
             dst: dst,
@@ -41,6 +43,7 @@ impl Graph {
             dst: src,
             next: (elem!(this.with(|__s| __s.adj.clone()), dst).read()),
         }));
+        Ok(())
     }
 }
 #[derive(TypeTraits)]
@@ -91,9 +94,9 @@ pub struct S {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut g: Graph = Graph {
         V: 5_u32,
         adj: Ptr::<Ptr<GraphNode>>::null(),
@@ -101,19 +104,19 @@ fn main_0() -> i32 {
     let arr: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([3, 1, 4])));
     object!(it, Partial::constructor_2(arr.decay()));
     if ({ { (*it.borrow()).p.clone() } } != { arr.decay() }) {
-        return 1;
+        return Ok(1);
     }
     let mut def: Partial = <Partial>::default();
     if !((def.p).is_null()) {
-        return 1;
+        return Ok(1);
     }
     let mut s: S = S {
         i: 7,
         d: Ptr::<Declared>::null(),
     };
     if (s.i != 7) || (!((s.d).is_null())) {
-        return 1;
+        return Ok(1);
     }
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

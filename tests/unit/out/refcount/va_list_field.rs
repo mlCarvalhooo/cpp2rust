@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn sum_0(n: i32, __args: Box<[VaArg]>) -> i32 {
+pub fn sum_0(n: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let n: Value<i32> = Rc::new(RefCell::new(n));
     let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
@@ -22,7 +24,7 @@ pub fn sum_0(n: i32, __args: Box<[VaArg]>) -> i32 {
             i.prefix_inc();
         }
     }
-    return total;
+    return Ok(total);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -48,7 +50,7 @@ impl Destructible for Guard_1 {
         if this.with(|__s| __s.active) {}
     }
 }
-pub fn sum_ptr_2(n: i32, __args: Box<[VaArg]>) -> i32 {
+pub fn sum_ptr_2(n: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let n: Value<i32> = Rc::new(RefCell::new(n));
     let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
@@ -66,7 +68,7 @@ pub fn sum_ptr_2(n: i32, __args: Box<[VaArg]>) -> i32 {
             i.prefix_inc();
         }
     };
-    return total;
+    return Ok(total);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -80,11 +82,11 @@ pub struct Cursor_3 {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ sum_0(3, Box::new([(1).into(), (2).into(), (3).into(),])) }) == 6));
-    assert!((({ sum_ptr_2(2, Box::new([(4).into(), (5).into(),])) }) == 9));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ sum_0(3, Box::new([(1).into(), (2).into(), (3).into(),]))? }) == 6));
+    assert!((({ sum_ptr_2(2, Box::new([(4).into(), (5).into(),]))? }) == 9));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

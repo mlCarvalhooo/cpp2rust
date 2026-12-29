@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn switch_in_dowhile_0(mut n: i32) -> i32 {
+pub fn switch_in_dowhile_0(mut n: i32) -> Result<i32, Exc> {
     let mut r: i32 = 0;
     let mut i: i32 = 0;
     let mut __do_while = true;
@@ -30,15 +32,15 @@ pub fn switch_in_dowhile_0(mut n: i32) -> i32 {
         };
         i.prefix_inc();
     }
-    return r;
+    return Ok(r);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ switch_in_dowhile_0(1,) }) == 1));
-    assert!((({ switch_in_dowhile_0(3,) }) == ((1 + 10) + 100)));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ switch_in_dowhile_0(1,)? }) == 1));
+    assert!((({ switch_in_dowhile_0(3,)? }) == ((1 + 10) + 100)));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

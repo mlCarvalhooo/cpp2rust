@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -262,13 +264,13 @@ impl Holder {
         field!(this, p).write(field!(_a0, p).with_mut(|__v: &mut Option<Value<i32>>| __v.take()));
     }
 }
-pub fn same_0(a: LvalueRef<Const<Explicit>>, b: LvalueRef<Const<Explicit>>) -> bool {
+pub fn same_0(a: LvalueRef<Const<Explicit>>, b: LvalueRef<Const<Explicit>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ((({ a.with(|__s| __s.v) } == { b.with(|__s| __s.v) })
+    return Ok(((({ a.with(|__s| __s.v) } == { b.with(|__s| __s.v) })
         && ({ a.with(|__s| __s.inner.x) } == { b.with(|__s| __s.inner.x) }))
         && ({ (array_elem!(a, arr, 0).read()) } == { (array_elem!(b, arr, 0).read()) }))
-        && ({ (array_elem!(a, arr, 1).read()) } == { (array_elem!(b, arr, 1).read()) });
+        && ({ (array_elem!(a, arr, 1).read()) } == { (array_elem!(b, arr, 1).read()) }));
 }
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(8)]
@@ -540,7 +542,7 @@ impl CopyAssignable for OutOfLineAssign {
         let _a0 = _a0.const_cast();
         assign!(*field_ptr!(this, s) = *field_ptr!(_a0, s));
         field!(this, v).write(_a0.with(|__s| __s.v));
-        CopyAssignable::copy_assign(
+        _ = CopyAssignable::copy_assign(
             (field_ptr!(this, w)).bind_lvalue(),
             (field_ptr!(_a0, w)).bind_lvalue_const(),
         )
@@ -557,7 +559,7 @@ impl MoveAssignable for OutOfLineAssign {
         let _a0 = _a0.as_pointer();
         assign!(*field_ptr!(this, s) = RvalueRef(*field_ptr!(_a0, s)));
         field!(this, v).write({ (*_a0.upgrade().deref()).v });
-        MoveAssignable::move_assign(
+        _ = MoveAssignable::move_assign(
             (field_ptr!(this, w)).bind_lvalue(),
             (field_ptr!(_a0, w)).bind_rvalue(),
         )
@@ -567,9 +569,9 @@ impl MoveAssignable for OutOfLineAssign {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, Explicit::constructor_1(1));
     let b: Value<Explicit> = Rc::new(RefCell::new((*a.borrow()).clone()));
     let _dtor_b = DestroyGuard::new(&b);
@@ -582,17 +584,17 @@ fn main_0() -> i32 {
             same_0(
                 LvalueRef::bind(b.as_pointer()),
                 LvalueRef::bind(a.as_pointer()),
-            )
+            )?
         }) && ({
             same_0(
                 LvalueRef::bind(c.as_pointer()),
                 LvalueRef::bind(a.as_pointer()),
-            )
+            )?
         })) && ({
             same_0(
                 LvalueRef::bind(d.as_pointer()),
                 LvalueRef::bind(a.as_pointer()),
-            )
+            )?
         }))
     );
     object!(e, Explicit::constructor_1(2));
@@ -604,12 +606,12 @@ fn main_0() -> i32 {
             same_0(
                 LvalueRef::bind(e.as_pointer()),
                 LvalueRef::bind(b.as_pointer()),
-            )
+            )?
         }) && ({
             same_0(
                 LvalueRef::bind(f.as_pointer()),
                 LvalueRef::bind(c.as_pointer()),
-            )
+            )?
         }))
     );
     object!(g, Explicit::constructor_1(4));
@@ -619,12 +621,12 @@ fn main_0() -> i32 {
             same_0(
                 LvalueRef::bind(g.as_pointer()),
                 LvalueRef::bind(f.as_pointer()),
-            )
+            )?
         }) && ({
             same_0(
                 LvalueRef::bind(e.as_pointer()),
                 LvalueRef::bind(f.as_pointer()),
-            )
+            )?
         }))
     );
     let mut i: Implicit = Implicit {
@@ -733,7 +735,7 @@ fn main_0() -> i32 {
         (bufs.as_pointer()).bind_lvalue(),
         (r.as_pointer()).bind_rvalue(),
     );
-    CxxVector::emplace_back(
+    _ = CxxVector::emplace_back(
         (bufs.as_pointer()).bind_lvalue(),
         (<RvalueRef<Buffer>>::bind(
             ({ (*bufs.borrow()).element((0_usize)) }),
@@ -929,7 +931,7 @@ fn main_0() -> i32 {
         let r: Ptr<OutOfLineAssign> = ((assign!(a1 = a3)).as_pointer());
         assert!(({ (r).clone() } == { (a1.as_pointer()) }));
     }
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<Self>,), OrphanRuleMarker>
@@ -943,7 +945,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<Self>, (RvalueRef<Self>,), OrphanRul
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Buffer::constructor_3(__p.clone(), RvalueRef::bind((args).clone()));
             __p

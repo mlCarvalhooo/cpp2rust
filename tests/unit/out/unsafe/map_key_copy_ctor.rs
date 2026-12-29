@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -31,24 +32,27 @@ impl Key {
         (&raw mut (*this).k).write((*o).k);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)).prefix_inc();
     }
-    pub unsafe fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Key>>) -> bool {
+    pub unsafe fn operator_lt(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<Key>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const Key);
         let o = (o.as_ptr() as *const Key);
-        return (((*this).k) < ((*o).k));
+        return Ok((((*this).k) < ((*o).k)));
     }
 }
-pub unsafe fn make_key_3(__return: *mut Key, mut k: i32) {
+pub unsafe fn make_key_3(__return: *mut Key, mut k: i32) -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut made_2)).prefix_inc();
     Key::constructor_1(__return, k);
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut ok: bool = true;
     let mut m: Map<Key, (Key, i32)> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
@@ -84,14 +88,14 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_1: Key = ZeroInitialization::zero_init());
         (*(m).subscript_move(
-            (temporary!(__tmp_1, make_key_3(&raw mut __tmp_1, 4,))),
+            (temporary!(__tmp_1, make_key_3(&raw mut __tmp_1, 4,)?)),
             || 0_i32,
         )) = 40
     };
     {
         temporary!(__tmp_2: Key = ZeroInitialization::zero_init());
         (*(m).subscript_move(
-            (temporary!(__tmp_2, make_key_3(&raw mut __tmp_2, 4,))),
+            (temporary!(__tmp_2, make_key_3(&raw mut __tmp_2, 4,)?)),
             || 0_i32,
         )) = 41
     };
@@ -159,7 +163,7 @@ unsafe fn main_0() -> i32 {
     ok = ((ok as i32)
         & (((((n).len()) == (5_usize)) && ((*(n).subscript((&a), || 0_i32)) == (12))) as i32))
         != 0;
-    (m).erase(&*(&mut ((m).find((&a)))).bind_parameter_object().as_ptr());
+    _ = (m).erase(&*(&mut ((m).find((&a)))).bind_parameter_object().as_ptr());
     ok = ((ok as i32) & ((((m).erase_key((&b))) == (1_usize)) as i32)) != 0;
     ok = ((ok as i32) & ((((m).erase_key((&b))) == (0_usize)) as i32)) != 0;
     {
@@ -206,17 +210,17 @@ unsafe fn main_0() -> i32 {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)),
         (*std::cell::LazyCell::force_mut(&mut *&raw mut made_2)),
     );
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
     unsafe fn less(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_lt(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_lt(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Key {

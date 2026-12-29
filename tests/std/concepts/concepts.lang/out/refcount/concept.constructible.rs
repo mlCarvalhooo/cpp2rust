@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -32,15 +34,15 @@ pub struct p1_constructible_from_Ratio {
     pub denominator: i32,
 }
 impl p1_constructible_from_Ratio {
-    pub fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.numerator) / this.with(|__s| __s.denominator));
+        return Ok((this.with(|__s| __s.numerator) / this.with(|__s| __s.denominator)));
     }
 }
 const _: () = assert!(true, "std::constructible_from<Meters, int>");
 const _: () = assert!(true, "std::constructible_from<int, const Ratio &>");
 const _: () = assert!(!(false), "!std::constructible_from<Meters, const Ratio &>");
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let source: Value<(Value<i32>, Value<p1_constructible_from_Ratio>)> = Rc::new(RefCell::new((
         Rc::new(RefCell::new((2))),
         Rc::new(RefCell::new(
@@ -64,6 +66,7 @@ pub fn test_0() {
                 && ((*(*converted.borrow()).1.borrow()) == 3)
         })
     );
+    Ok(())
 }
 #[derive(
     TypeTraits, CppRecord, Destructible, TriviallyDestructible, Memberwise, MoveAssignable,
@@ -92,7 +95,7 @@ const _: () = assert!(
     "!std::constructible_from<NonConstCopy, const NonConstCopy &>"
 );
 const _: () = assert!(!(false), "!std::copy_constructible<NonConstCopy>");
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(
         original,
         p1_copy_constructible_NonConstCopy::constructor_1(1)
@@ -102,15 +105,16 @@ pub fn test_1() {
         p1_copy_constructible_NonConstCopy::constructor_2(LvalueRef::bind(original.as_pointer()))
     );
     assert!(({ (*copy.borrow()).value } == 2));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
@@ -122,7 +126,9 @@ impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
 impl ConversionFunction<i32> for p1_constructible_from_Ratio {
     fn convert(__return: Ptr<i32>, from: RvalueRef<Self>) {
         let from = from.as_pointer();
-        __return.write(({ Self::to_i32(LvalueRef::bind((from).clone())) }));
+        __return.write(
+            ({ Self::to_i32(LvalueRef::bind((from).clone())).expect("unsupported exception") }),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {}

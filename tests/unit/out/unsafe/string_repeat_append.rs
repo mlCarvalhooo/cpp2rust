@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,25 +8,26 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn append_to_reference_0(s: LvalueRef<Vec<libc::c_char>>) {
+pub unsafe fn append_to_reference_0(s: LvalueRef<Vec<libc::c_char>>) -> Result<(), Exc> {
     let s = (s.as_ptr() as *mut Vec<libc::c_char>);
-    {
+    _ = {
         (*s).splice(
             (*s).len() - 1..(*s).len() - 1,
             ::std::vec::from_elem(('r' as libc::c_char), (1_usize) as usize),
         );
     };
+    Ok(())
 }
-pub unsafe fn append_and_get_1(s: LvalueRef<Vec<libc::c_char>>) -> libc::c_char {
+pub unsafe fn append_and_get_1(s: LvalueRef<Vec<libc::c_char>>) -> Result<libc::c_char, Exc> {
     let s = (s.as_ptr() as *mut Vec<libc::c_char>);
     {
         (*s).pop();
         (*s).push(('n' as libc::c_char));
         (*s).push(0)
     };
-    return ('q' as libc::c_char);
+    return Ok(('q' as libc::c_char));
 }
-pub unsafe fn modify_from_own_size_2() {
+pub unsafe fn modify_from_own_size_2() -> Result<(), Exc> {
     let mut s: Vec<libc::c_char> = vec![0];
     let _dtor_s = DestroyGuard::new(&raw mut s);
     {
@@ -101,7 +103,7 @@ pub unsafe fn modify_from_own_size_2() {
         })
     );
     {
-        let mut __tmp_6 = { append_and_get_1(LvalueRef::bind(&mut s)) };
+        let mut __tmp_6 = { append_and_get_1(LvalueRef::bind(&mut s))? };
         (s).pop();
         (s).push((__tmp_6));
         (s).push(0)
@@ -118,14 +120,15 @@ pub unsafe fn modify_from_own_size_2() {
             .to_vec()
         })
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let lengths: [usize; 10] = [
         0_usize, 1_usize, 2_usize, 3_usize, 7_usize, 8_usize, 15_usize, 16_usize, 31_usize,
         64_usize,
@@ -217,7 +220,7 @@ unsafe fn main_0() -> i32 {
                                         if (shrink != 0) {
                                             (s).shrink_to_fit();
                                         }
-                                        {
+                                        _ = {
                                             (s).splice(
                                                 (s).len() - 1..(s).len() - 1,
                                                 ::std::vec::from_elem(
@@ -275,7 +278,7 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_unboxed = DestroyGuard::new(&raw mut unboxed);
-    {
+    _ = {
         (unboxed).splice(
             (unboxed).len() - 1..(unboxed).len() - 1,
             ::std::vec::from_elem(('b' as libc::c_char), (2_usize) as usize),
@@ -299,7 +302,7 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_indirect = DestroyGuard::new(&raw mut indirect);
-    append_to_reference_0(LvalueRef::bind(&mut indirect));
+    append_to_reference_0(LvalueRef::bind(&mut indirect))?;
     assert!(
         ((indirect) == {
             std::slice::from_raw_parts(
@@ -310,7 +313,7 @@ unsafe fn main_0() -> i32 {
         })
     );
     let mut pointer: *mut Vec<libc::c_char> = (&mut indirect as *mut Vec<libc::c_char>);
-    {
+    _ = {
         (*pointer).splice(
             (*pointer).len() - 1..(*pointer).len() - 1,
             ::std::vec::from_elem(('\0' as libc::c_char), (0_usize) as usize),
@@ -331,7 +334,7 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_chained = DestroyGuard::new(&raw mut chained);
-    {
+    _ = {
         {
             (chained).splice(
                 (chained).len() - 1..(chained).len() - 1,
@@ -366,7 +369,7 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_own = DestroyGuard::new(&raw mut own);
-    {
+    _ = {
         (own).splice((own).len().saturating_sub(1)..(own).len(), {
             let mut v =
                 ::std::slice::from_raw_parts(((own).as_ptr().offset((1) as isize)), (2_usize))
@@ -387,7 +390,7 @@ unsafe fn main_0() -> i32 {
             .to_vec()
         })
     );
-    {
+    _ = {
         (own).splice(
             (0_usize)..(0_usize) + (1_usize),
             ::std::slice::from_raw_parts(((own).as_ptr().offset((2) as isize)), (2_usize)).to_vec(),
@@ -409,7 +412,7 @@ unsafe fn main_0() -> i32 {
         c"checked %zu appends\n".as_ptr() as *const libc::c_char,
         (cases),
     );
-    modify_from_own_size_2();
-    return 0;
+    modify_from_own_size_2()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -75,12 +76,12 @@ impl Default for Dropped {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut c: Counted = <Counted>::default();
-    let mut f: FnPtr<fn() -> i32> = lambda!(
+    let mut f: FnPtr<fn() -> Result<i32, Exc>> = lambda!(
         {
             #[copy_constructor(Counted::constructor_2)]
             #[move_constructor(Counted::constructor_3)]
@@ -90,16 +91,16 @@ unsafe fn main_0() -> i32 {
                 __v
             };
         },
-        || -> i32 {
-            return (((c.copies) * (10)) + (c.moves));
+        || -> Result<i32, Exc> {
+            return Ok((((c.copies) * (10)) + (c.moves)));
         }
     );
-    assert!(((f.call()) == (10)));
-    let mut g: FnPtr<fn() -> i32> = f.copy_from();
-    assert!(((g.call()) == (20)));
-    assert!(((f.call()) == (10)));
-    let mut h: FnPtr<fn() -> i32> = f.move_from();
-    assert!(((h.call()) == (11)));
+    assert!(((f.call()?) == (10)));
+    let mut g: FnPtr<fn() -> Result<i32, Exc>> = f.copy_from();
+    assert!(((g.call()?) == (20)));
+    assert!(((f.call()?) == (10)));
+    let mut h: FnPtr<fn() -> Result<i32, Exc>> = f.move_from();
+    assert!(((h.call()?) == (11)));
     let mut returned: i32 = {
         temporary!(__tmp_0: Counted = ZeroInitialization::zero_init());
         (*temporary!(
@@ -114,18 +115,18 @@ unsafe fn main_0() -> i32 {
                         __v
                     };
                 },
-                |__return: *mut Counted| {
+                |__return: *mut Counted| -> Result<(), Exc> {
                     Counted::constructor_2(__return, LvalueRef::bind(&c));
-                    return;
+                    return Ok(());
                 }
             )
-            .call(&raw mut __tmp_0,)
+            .call(&raw mut __tmp_0,)?
         ))
         .copies
     };
     assert!(((returned) == (2)));
     let mut arr: [Counted; 2] = std::array::from_fn::<_, 2, _>(|_| <Counted>::default());
-    let mut a: FnPtr<fn() -> i32> = lambda!(
+    let mut a: FnPtr<fn() -> Result<i32, Exc>> = lambda!(
         {
             #[copy_constructor(Counted::constructor_2, 2)]
             #[move_constructor(Counted::constructor_3, 2)]
@@ -140,63 +141,63 @@ unsafe fn main_0() -> i32 {
                 __v
             };
         },
-        || -> i32 {
-            return ((arr[(0) as usize].copies) + (arr[(1) as usize].copies));
+        || -> Result<i32, Exc> {
+            return Ok(((arr[(0) as usize].copies) + (arr[(1) as usize].copies)));
         }
     );
-    assert!(((a.call()) == (2)));
-    let mut a2: FnPtr<fn() -> i32> = a.copy_from();
-    assert!(((a2.call()) == (4)));
-    let mut a3: FnPtr<fn() -> i32> = a.move_from();
-    assert!(((a3.call()) == (2)));
+    assert!(((a.call()?) == (2)));
+    let mut a2: FnPtr<fn() -> Result<i32, Exc>> = a.copy_from();
+    assert!(((a2.call()?) == (4)));
+    let mut a3: FnPtr<fn() -> Result<i32, Exc>> = a.move_from();
+    assert!(((a3.call()?) == (2)));
     {
-        let mut m: FnPtr<fn()> = lambda!(
+        let mut m: FnPtr<fn() -> Result<(), Exc>> = lambda!(
             {
                 #[copy_constructor(Dropped::constructor_2)]
                 #[move_constructor(Dropped::constructor_3)]
                 let d: Dropped = <Dropped>::default();
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         );
         let _dtor_m = DestroyGuard::new(&raw mut m);
-        let mut m2: FnPtr<fn()> = m.move_from();
+        let mut m2: FnPtr<fn() -> Result<(), Exc>> = m.move_from();
         let _dtor_m2 = DestroyGuard::new(&raw mut m2);
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut drops_0)) == (2)));
     {
-        let mut k: FnPtr<fn()> = lambda!(
+        let mut k: FnPtr<fn() -> Result<(), Exc>> = lambda!(
             {
                 #[copy_constructor(Dropped::constructor_2)]
                 #[move_constructor(Dropped::constructor_3)]
                 let d: Dropped = <Dropped>::default();
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         );
         let _dtor_k = DestroyGuard::new(&raw mut k);
-        let mut k2: FnPtr<fn()> = k.copy_from();
+        let mut k2: FnPtr<fn() -> Result<(), Exc>> = k.copy_from();
         let _dtor_k2 = DestroyGuard::new(&raw mut k2);
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut drops_0)) == (4)));
     {
-        let mut inner: FnPtr<fn()> = lambda!(
+        let mut inner: FnPtr<fn() -> Result<(), Exc>> = lambda!(
             {
                 #[copy_constructor(Dropped::constructor_2)]
                 #[move_constructor(Dropped::constructor_3)]
                 let d: Dropped = <Dropped>::default();
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         );
         let _dtor_inner = DestroyGuard::new(&raw mut inner);
-        let mut outer: FnPtr<fn()> = lambda!(
+        let mut outer: FnPtr<fn() -> Result<(), Exc>> = lambda!(
             {
-                let inner: FnPtr<fn()> = inner.copy_from();
+                let inner: FnPtr<fn() -> Result<(), Exc>> = inner.copy_from();
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         );
         let _dtor_outer = DestroyGuard::new(&raw mut outer);
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut drops_0)) == (6)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const drops_0);

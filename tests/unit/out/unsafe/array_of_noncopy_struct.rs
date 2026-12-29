@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -31,10 +32,10 @@ impl NonCopy {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut arr: [NonCopy; 3] = ZeroInitialization::zero_init();
     for __tmp_0 in 0..3 {
         NonCopy::constructor_1(&raw mut (*&raw mut arr)[__tmp_0]);
@@ -47,6 +48,6 @@ unsafe fn main_0() -> i32 {
     assert!(((*(arr[(1) as usize].data).element((0_usize))) == (42)));
     assert!(((arr[(2) as usize].tag) == (0)));
     assert!((((arr[(2) as usize].data).size()) == (0_usize)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

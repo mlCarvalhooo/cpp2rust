@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn run_0() -> i32 {
+pub fn run_0() -> Result<i32, Exc> {
     let mut i: i32 = 0;
     let mut runs: i32 = 0;
     let mut __do_while = true;
@@ -18,9 +20,9 @@ pub fn run_0() -> i32 {
             continue 'loop_;
         }
     }
-    return runs;
+    return Ok(runs);
 }
-pub fn nested_1() -> i32 {
+pub fn nested_1() -> Result<i32, Exc> {
     let mut oi: i32 = 0;
     let mut runs: i32 = 0;
     let mut __do_while = true;
@@ -38,15 +40,15 @@ pub fn nested_1() -> i32 {
             }
         }
     }
-    return runs;
+    return Ok(runs);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ run_0() }) == 4));
-    assert!((({ nested_1() }) == 6));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ run_0()? }) == 4));
+    assert!((({ nested_1()? }) == 6));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

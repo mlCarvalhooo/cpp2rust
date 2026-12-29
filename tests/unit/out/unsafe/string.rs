@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,10 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn counted_string_0(__return: *mut Vec<libc::c_char>, calls: LvalueRef<i32>) {
+pub unsafe fn counted_string_0(
+    __return: *mut Vec<libc::c_char>,
+    calls: LvalueRef<i32>,
+) -> Result<(), Exc> {
     let calls = (calls.as_ptr() as *mut i32);
     (*calls).prefix_inc();
     __return.write(
@@ -20,24 +24,24 @@ pub unsafe fn counted_string_0(__return: *mut Vec<libc::c_char>, calls: LvalueRe
         )
         .to_vec(),
     );
-    return;
+    return Ok(());
 }
 pub unsafe fn counted_ref_1(
     s: LvalueRef<Vec<libc::c_char>>,
     calls: LvalueRef<i32>,
-) -> LvalueRef<Vec<libc::c_char>> {
+) -> Result<LvalueRef<Vec<libc::c_char>>, Exc> {
     let s = (s.as_ptr() as *mut Vec<libc::c_char>);
     let calls = (calls.as_ptr() as *mut i32);
     (*calls).prefix_inc();
-    return LvalueRef::bind(s);
+    return Ok(LvalueRef::bind(s));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut empty: Vec<libc::c_char> = vec![0];
     let _dtor_empty = DestroyGuard::new(&raw mut empty);
     assert!((((empty).len() - 1) == (0_usize)));
@@ -476,7 +480,7 @@ unsafe fn main_0() -> i32 {
         (substr_pos),
     );
     let mut substr_count: usize = 2_usize;
-    {
+    _ = {
         temporary!(__tmp_1: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             once = std::mem::replace(
@@ -502,7 +506,7 @@ unsafe fn main_0() -> i32 {
         (substr_count),
     );
     let mut receiver_calls: i32 = 0;
-    {
+    _ = {
         temporary!(__tmp_4: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_2: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
@@ -510,7 +514,7 @@ unsafe fn main_0() -> i32 {
                 (&mut (*(temporary!(
                     __tmp_2 = match ((temporary!(
                         __tmp_4,
-                        counted_string_0(&raw mut __tmp_4, LvalueRef::bind(&mut receiver_calls),)
+                        counted_string_0(&raw mut __tmp_4, LvalueRef::bind(&mut receiver_calls),)?
                     ) as *const Vec<libc::c_char>),)
                     {
                         (__tmp_3,) => {
@@ -543,7 +547,7 @@ unsafe fn main_0() -> i32 {
     match ((((counted_ref_1(
         LvalueRef::bind(&mut target),
         LvalueRef::bind(&mut ref_calls),
-    ))
+    )?)
     .as_ptr() as *mut Vec<libc::c_char>) as *mut Vec<libc::c_char>),)
     {
         (__tmp_5,) => {
@@ -555,7 +559,7 @@ unsafe fn main_0() -> i32 {
     (*match ((((counted_ref_1(
         LvalueRef::bind(&mut target),
         LvalueRef::bind(&mut ref_calls),
-    ))
+    )?)
     .as_ptr() as *mut Vec<libc::c_char>) as *mut Vec<libc::c_char>),)
     {
         (__tmp_6,) => {
@@ -606,7 +610,7 @@ unsafe fn main_0() -> i32 {
     );
     let mut chained: Vec<libc::c_char> = vec![0];
     let _dtor_chained = DestroyGuard::new(&raw mut chained);
-    {
+    _ = {
         {
             ({
                 chained = ((target).clone());
@@ -644,7 +648,7 @@ unsafe fn main_0() -> i32 {
             .to_vec()
         }))
     );
-    {
+    _ = {
         ({
             chained = std::mem::replace((&mut once), vec![0]);
         });
@@ -675,13 +679,13 @@ unsafe fn main_0() -> i32 {
     .to_vec();
     let _dtor_self_ = DestroyGuard::new(&raw mut self_);
     let mut self_ptr: *mut Vec<libc::c_char> = (&mut self_ as *mut Vec<libc::c_char>);
-    {
+    _ = {
         (self_).splice(
             (self_).len() - 1..(self_).len() - 1,
             ::std::vec::from_elem((self_[(0_usize)]), (2_usize) as usize),
         );
     };
-    {
+    _ = {
         (*self_ptr).splice(
             (*self_ptr).len() - 1..(*self_ptr).len() - 1,
             ::std::vec::from_elem(((&mut (*self_ptr))[(1_usize)]), (1_usize) as usize),
@@ -699,7 +703,7 @@ unsafe fn main_0() -> i32 {
             .to_vec()
         })
     );
-    {
+    _ = {
         {
             (*self_ptr).splice(
                 (*self_ptr).len() - 1..(*self_ptr).len() - 1,
@@ -720,7 +724,7 @@ unsafe fn main_0() -> i32 {
         );
         &raw mut (self_)
     };
-    {
+    _ = {
         (*self_ref).splice(
             (*self_ref).len() - 1..(*self_ref).len() - 1,
             ::std::vec::from_elem(('f' as libc::c_char), (1_usize) as usize),
@@ -744,7 +748,7 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_local = DestroyGuard::new(&raw mut local);
-    {
+    _ = {
         {
             (local).splice(
                 (local).len() - 1..(local).len() - 1,
@@ -758,7 +762,7 @@ unsafe fn main_0() -> i32 {
             );
         }
     };
-    {
+    _ = {
         local = ((local).clone());
     };
     assert!(
@@ -1048,6 +1052,6 @@ unsafe fn main_0() -> i32 {
             }))
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

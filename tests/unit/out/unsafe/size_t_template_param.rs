@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,9 +8,9 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn array_ref_0(a: *mut [u64; 3]) -> u64 {
+pub unsafe fn array_ref_0(a: *mut [u64; 3]) -> Result<u64, Exc> {
     (*a)[(0) as usize] = ((*a)[(0) as usize]).wrapping_add(1_u64);
-    return (*a)[((3_u64 as u64).wrapping_sub(1_u64)) as usize];
+    return Ok((*a)[((3_u64 as u64).wrapping_sub(1_u64)) as usize]);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -38,24 +39,24 @@ impl RefCtor_unsigned_long_ {
         (&raw mut (*this).v).write((*x).wrapping_add(1_u64));
     }
 }
-pub unsafe fn neg_ll_1() -> i64 {
-    return -9000000_i64;
+pub unsafe fn neg_ll_1() -> Result<i64, Exc> {
+    return Ok(-9000000_i64);
 }
-pub unsafe fn neg_char_2() -> libc::c_char {
-    return (b'\x80' as libc::c_char);
+pub unsafe fn neg_char_2() -> Result<libc::c_char, Exc> {
+    return Ok((b'\x80' as libc::c_char));
 }
-pub unsafe fn neg_int_3() -> i32 {
-    return -1;
+pub unsafe fn neg_int_3() -> Result<i32, Exc> {
+    return Ok(-1);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a1: [usize; 3] = [1_usize, 2_usize, 3_usize];
-    assert!(((array_ref_0(&mut *(&raw mut a1).cast::<[u64; 3]>(),)) == (3_u64)));
+    assert!(((array_ref_0(&mut *(&raw mut a1).cast::<[u64; 3]>(),)?) == (3_u64)));
     assert!(((a1[(0) as usize]) == (2_usize)));
     let mut a2: [usize; 2] = [4_usize, 5_usize];
     object!(
@@ -71,9 +72,9 @@ unsafe fn main_0() -> i32 {
         RefCtor_unsigned_long_::constructor_1(LvalueRef::bind(&*(&raw const v1).cast::<u64>()))
     );
     assert!(((rc.v) == (7_u64)));
-    assert!(((neg_ll_1()) == (-9000000_i32 as i64)));
-    assert!(((neg_char_2() as i32) == ((b'\x80' as libc::c_char) as i32)));
-    assert!(((neg_int_3()) == (-1_i32)));
-    return 0;
+    assert!(((neg_ll_1()?) == (-9000000_i32 as i64)));
+    assert!(((neg_char_2()? as i32) == ((b'\x80' as libc::c_char) as i32)));
+    assert!(((neg_int_3()?) == (-1_i32)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

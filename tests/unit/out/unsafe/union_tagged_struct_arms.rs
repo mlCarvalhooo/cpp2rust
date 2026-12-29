@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -52,10 +53,10 @@ pub struct Branch {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut p_list: Branch = <Branch>::default();
     p_list.choice = Choice_enum_C_LIST;
     p_list.index = 0;
@@ -85,7 +86,7 @@ unsafe fn main_0() -> i32 {
     p_integers.v.integers.width = 3;
     assert!(((p_integers.v.integers.hi) == (100_i64)));
     assert!(((p_integers.v.integers.width) == (3)));
-    return 0;
+    return Ok(0);
 }
 static mut items_4: std::cell::LazyCell<[*mut libc::c_char; 3]> =
     std::cell::LazyCell::new(|| unsafe {

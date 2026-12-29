@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,20 +19,24 @@ pub struct p3_2_static_member_is_ordinary_pointer_HasStaticMembers {
     __empty: u8,
 }
 impl p3_2_static_member_is_ordinary_pointer_HasStaticMembers {
-    pub unsafe fn run() {
+    pub unsafe fn run() -> Result<(), Exc> {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_1)).prefix_inc();
+        Ok(())
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut object_pointer: *mut i32 =
         (&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut shared_0)) as *mut i32);
     assert!(((*object_pointer) == (3)));
     (*object_pointer) = 4;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut shared_0)) == (4)));
-    let mut function_pointer: Option<unsafe fn()> =
-        (Some(p3_2_static_member_is_ordinary_pointer_HasStaticMembers::run as unsafe fn()));
-    (function_pointer).unwrap()();
+    let mut function_pointer: Option<unsafe fn() -> Result<(), Exc>> = (Some(
+        p3_2_static_member_is_ordinary_pointer_HasStaticMembers::run
+            as unsafe fn() -> Result<(), Exc>,
+    ));
+    (function_pointer).unwrap()()?;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut calls_1)) == (1)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -47,20 +52,20 @@ impl p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember {
             Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
         >,
         mut amount: i32,
-    ) -> i32 {
+    ) -> Result<i32, Exc> {
         let self_ = (self_.as_ptr()
             as *const p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember);
-        return (((*self_).base) + (amount));
+        return Ok((((*self_).base) + (amount)));
     }
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut function_pointer: Option<
         unsafe fn(
             LvalueRef<
                 Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
             >,
             i32,
-        ) -> i32,
+        ) -> Result<i32, Exc>,
     > = (Some(
         p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember::add
             as unsafe fn(
@@ -68,13 +73,14 @@ pub unsafe fn test_3() {
                     Const<p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember>,
                 >,
                 i32,
-            ) -> i32,
+            ) -> Result<i32, Exc>,
     ));
     let mut object: p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember =
         p3_2_explicit_object_member_is_ordinary_pointer_HasExplicitObjectMember { base: 3 };
-    assert!((((function_pointer).unwrap()(LvalueRef::bind(&object), 4,)) == (7)));
+    assert!((((function_pointer).unwrap()(LvalueRef::bind(&object), 4,)?) == (7)));
     object.base = 5;
-    assert!((((function_pointer).unwrap()(LvalueRef::bind(&object), 1,)) == (6)));
+    assert!((((function_pointer).unwrap()(LvalueRef::bind(&object), 1,)?) == (6)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -85,18 +91,18 @@ pub struct p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMemb
     pub value: i32,
 }
 impl p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember {
-    pub unsafe fn parenthesized(this: LvalueRef<Self>) -> *mut i32 {
+    pub unsafe fn parenthesized(this: LvalueRef<Self>) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr()
             as *mut p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember);
-        return (&mut ((*this).value) as *mut i32);
+        return Ok((&mut ((*this).value) as *mut i32));
     }
-    pub unsafe fn unqualified(this: LvalueRef<Self>) -> *mut i32 {
+    pub unsafe fn unqualified(this: LvalueRef<Self>) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr()
             as *mut p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember);
-        return (&mut (*this).value as *mut i32);
+        return Ok((&mut (*this).value as *mut i32));
     }
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     let mut first: p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember =
         p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember { value: 3 };
     let mut second: p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember =
@@ -104,7 +110,7 @@ pub unsafe fn test_4() {
     let mut p: *mut i32 =
         p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember::parenthesized(
             LvalueRef::bind(&raw mut first),
-        );
+        )?;
     assert!(((p) == (&mut first.value as *mut i32)));
     (*p) = 5;
     assert!(((first.value) == (5)));
@@ -112,23 +118,24 @@ pub unsafe fn test_4() {
     let mut q: *mut i32 =
         p4_parenthesized_qualified_id_is_object_pointer_TakesAddressOfOwnMember::unqualified(
             LvalueRef::bind(&raw mut second),
-        );
+        )?;
     assert!(((q) == (&mut second.value as *mut i32)));
     (*q) = 6;
     assert!(((first.value) == (5)));
     assert!(((second.value) == (6)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_2();
-    test_3();
-    test_4();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_2()?;
+    test_3()?;
+    test_4()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const shared_0);

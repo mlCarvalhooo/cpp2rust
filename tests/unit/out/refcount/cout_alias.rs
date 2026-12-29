@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,26 +10,26 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut cond: bool = true;
     let mut os1: Ptr<std::fs::File> = if cond {
         (libcc2rs::cout())
     } else {
         (libcc2rs::cerr())
     };
-    write!(os1, "hello\n",);
+    _ = write!(os1, "hello\n",);
     let os2: Ptr<std::fs::File> = if cond {
         (libcc2rs::cout())
     } else {
         (libcc2rs::cerr())
     };
-    write!(os2, "hello\n",);
+    _ = write!(os2, "hello\n",);
     let is: Ptr<std::fs::File> = libcc2rs::cin();
     assert!((is.with_mut(|__b0| libcc2rs::istream_get(__b0)) == -1_i32));
     let mut is_ptr: Ptr<std::fs::File> = (libcc2rs::cin());
     assert!((is_ptr.with_mut(|__b0| libcc2rs::istream_get(__b0)) == -1_i32));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

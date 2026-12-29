@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,43 +8,43 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn get_0(mut s: *const libc::c_char) -> *const libc::c_char {
-    return s;
+pub unsafe fn get_0(mut s: *const libc::c_char) -> Result<*const libc::c_char, Exc> {
+    return Ok(s);
 }
-pub unsafe fn get_1(mut s: *const i32) -> *const i32 {
-    return s;
+pub unsafe fn get_1(mut s: *const i32) -> Result<*const i32, Exc> {
+    return Ok(s);
 }
-pub unsafe fn get_2(mut s: *const u8) -> *const u8 {
-    return s;
+pub unsafe fn get_2(mut s: *const u8) -> Result<*const u8, Exc> {
+    return Ok(s);
 }
-pub unsafe fn get_3(mut s: *const u16) -> *const u16 {
-    return s;
+pub unsafe fn get_3(mut s: *const u16) -> Result<*const u16, Exc> {
+    return Ok(s);
 }
-pub unsafe fn get_4(mut s: *const u32) -> *const u32 {
-    return s;
+pub unsafe fn get_4(mut s: *const u32) -> Result<*const u32, Exc> {
+    return Ok(s);
 }
-pub unsafe fn second_5(s: *const [libc::c_char; 3]) -> libc::c_char {
-    return (*s)[(1) as usize];
+pub unsafe fn second_5(s: *const [libc::c_char; 3]) -> Result<libc::c_char, Exc> {
+    return Ok((*s)[(1) as usize]);
 }
-pub unsafe fn second_6(s: *const [i32; 3]) -> i32 {
-    return (*s)[(1) as usize];
+pub unsafe fn second_6(s: *const [i32; 3]) -> Result<i32, Exc> {
+    return Ok((*s)[(1) as usize]);
 }
-pub unsafe fn second_7(s: *const [u8; 3]) -> u8 {
-    return (*s)[(1) as usize];
+pub unsafe fn second_7(s: *const [u8; 3]) -> Result<u8, Exc> {
+    return Ok((*s)[(1) as usize]);
 }
-pub unsafe fn second_8(s: *const [u16; 3]) -> u16 {
-    return (*s)[(1) as usize];
+pub unsafe fn second_8(s: *const [u16; 3]) -> Result<u16, Exc> {
+    return Ok((*s)[(1) as usize]);
 }
-pub unsafe fn second_9(s: *const [u32; 3]) -> u32 {
-    return (*s)[(1) as usize];
+pub unsafe fn second_9(s: *const [u32; 3]) -> Result<u32, Exc> {
+    return Ok((*s)[(1) as usize]);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut c: *const libc::c_char = c"A".as_ptr();
     let mut w: *const i32 = [65 as i32, 258 as i32, 0 as i32].as_ptr();
     let mut b: *const u8 = [196 as u8, 130 as u8, 0 as u8].as_ptr();
@@ -62,20 +63,22 @@ unsafe fn main_0() -> i32 {
             && ((*l.offset((2) as isize)) == (0_u32)))
     );
     assert!(
-        (((*get_0(c"A".as_ptr(),).offset((0) as isize)) as i32) == (('A' as libc::c_char) as i32))
+        (((*get_0(c"A".as_ptr(),)?.offset((0) as isize)) as i32) == (('A' as libc::c_char) as i32))
     );
-    assert!(((*get_1([258 as i32, 0 as i32,].as_ptr(),).offset((0) as isize)) == (258)));
+    assert!(((*get_1([258 as i32, 0 as i32,].as_ptr(),)?.offset((0) as isize)) == (258)));
     assert!(
-        (((*get_2([196 as u8, 130 as u8, 0 as u8,].as_ptr(),).offset((0) as isize)) as i32)
+        (((*get_2([196 as u8, 130 as u8, 0 as u8,].as_ptr(),)?.offset((0) as isize)) as i32)
             == (196))
     );
-    assert!((((*get_3([258 as u16, 0 as u16,].as_ptr(),).offset((0) as isize)) as i32) == (258)));
-    assert!(((*get_4([258 as u32, 0 as u32,].as_ptr(),).offset((0) as isize)) == (258_u32)));
-    assert!(((second_5(&std::mem::transmute(*b"AB\0"),) as i32) == (('B' as libc::c_char) as i32)));
-    assert!(((second_6(&[65 as i32, 258 as i32, 0 as i32,],)) == (258)));
-    assert!(((second_7(&[196 as u8, 130 as u8, 0 as u8,],) as i32) == (130)));
-    assert!(((second_8(&[65 as u16, 258 as u16, 0 as u16,],) as i32) == (258)));
-    assert!(((second_9(&[65 as u32, 258 as u32, 0 as u32,],)) == (258_u32)));
+    assert!((((*get_3([258 as u16, 0 as u16,].as_ptr(),)?.offset((0) as isize)) as i32) == (258)));
+    assert!(((*get_4([258 as u32, 0 as u32,].as_ptr(),)?.offset((0) as isize)) == (258_u32)));
+    assert!(
+        ((second_5(&std::mem::transmute(*b"AB\0"),)? as i32) == (('B' as libc::c_char) as i32))
+    );
+    assert!(((second_6(&[65 as i32, 258 as i32, 0 as i32,],)?) == (258)));
+    assert!(((second_7(&[196 as u8, 130 as u8, 0 as u8,],)? as i32) == (130)));
+    assert!(((second_8(&[65 as u16, 258 as u16, 0 as u16,],)? as i32) == (258)));
+    assert!(((second_9(&[65 as u32, 258 as u32, 0 as u32,],)?) == (258_u32)));
     let nw: usize = ((::std::mem::size_of::<[i32; 4]>() as usize)
         .wrapping_div((::std::mem::size_of::<i32>() as usize)) as usize)
         .wrapping_sub(1_usize);
@@ -128,12 +131,12 @@ unsafe fn main_0() -> i32 {
             && (((*b.offset((1) as isize)) as i32) == ((130 as u8) as i32)))
     );
     assert!(
-        (((second_6(&[65 as i32, 258 as i32, 0 as i32,],)) == (258 as i32))
-            && ((second_8(&[65 as u16, 258 as u16, 0 as u16,],) as i32) == ((258 as u16) as i32)))
+        (((second_6(&[65 as i32, 258 as i32, 0 as i32,],)?) == (258 as i32))
+            && ((second_8(&[65 as u16, 258 as u16, 0 as u16,],)? as i32) == ((258 as u16) as i32)))
     );
     assert!(
-        (((*get_4([258 as u32, 0 as u32,].as_ptr(),).offset((0) as isize)) == (258 as u32))
-            && ((*get_4([258 as u32, 0 as u32,].as_ptr(),).offset((1) as isize)) == (0 as u32)))
+        (((*get_4([258 as u32, 0 as u32,].as_ptr(),)?.offset((0) as isize)) == (258 as u32))
+            && ((*get_4([258 as u32, 0 as u32,].as_ptr(),)?.offset((1) as isize)) == (0 as u32)))
     );
     assert!(((((10 as i32) == (10)) && (((9 as u16) as i32) == (9))) && ((92 as u32) == (92_u32))));
     assert!((((97 as i32) + (1)) == (98 as i32)));
@@ -145,6 +148,6 @@ unsafe fn main_0() -> i32 {
     );
     wa[(0) as usize] = (66 as i32);
     assert!(((wa[(0) as usize]) == (('B' as libc::c_char) as i32)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

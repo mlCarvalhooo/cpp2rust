@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -48,9 +50,9 @@ pub struct Slot {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<Slot> = <Value<Slot>>::default();
     (*a.borrow_mut()).tag = Tag_enum_T_NUM_S;
     anon_0::signed_n(field_ptr!(a.as_pointer(), payload)).write((-7_i32 as i64));
@@ -84,6 +86,6 @@ fn main_0() -> i32 {
             (x.as_pointer()).to_any()
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,11 +19,12 @@ pub const p1_enumerator_initializer_finds_earlier_enumerator_Step_second:
 pub type p1_enumerator_initializer_finds_earlier_enumerator_Stride = i32;
 pub const p1_enumerator_initializer_finds_earlier_enumerator_Stride_single:
     p1_enumerator_initializer_finds_earlier_enumerator_Stride = 101;
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     assert!(((p1_enumerator_initializer_finds_earlier_enumerator_Step_first as i32) == 2));
     assert!(((p1_enumerator_initializer_finds_earlier_enumerator_Step_second as i32) == 10));
     assert!(((p1_enumerator_initializer_finds_earlier_enumerator_Stride_single as i32) == 101));
     assert!((first_0.with(|rc| *rc.borrow()) == 100));
+    Ok(())
 }
 pub type p1_scoped_enumerator_does_not_hide_outer_name_Power = i32;
 pub const p1_scoped_enumerator_does_not_hide_outer_name_Power_off:
@@ -31,7 +34,7 @@ pub const p1_scoped_enumerator_does_not_hide_outer_name_Power_on:
 thread_local!(
     pub static off_2: Value<i32> = Rc::new(RefCell::new(40));
 );
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     assert!((off_2.with(|rc| *rc.borrow()) == 40));
     assert!(((p1_scoped_enumerator_does_not_hide_outer_name_Power_off as i32) == 3));
     off_2.with(|rc| {
@@ -39,15 +42,16 @@ pub fn test_3() {
     });
     assert!((off_2.with(|rc| *rc.borrow()) == 48));
     assert!(((p1_scoped_enumerator_does_not_hide_outer_name_Power_off as i32) == 3));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    ({ test_3()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = first_0.with(|_| ());

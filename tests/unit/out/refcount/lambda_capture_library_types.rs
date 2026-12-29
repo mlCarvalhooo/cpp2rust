@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| CxxVector::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -20,7 +22,7 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    let f: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let f: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let v: Value<CxxVector<i32>> = Rc::new(RefCell::new({
                 let __v: Value<CxxVector<i32>> =
@@ -29,60 +31,65 @@ fn main_0() -> i32 {
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
-        || -> i32 {
-            return (((*v.borrow()).size()) as i32);
+        || -> Result<i32, Exc> {
+            return Ok((((*v.borrow()).size()) as i32));
         }
     )));
     let _dtor_f = DestroyGuard::new(&f);
-    let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).copy_from()));
+    let g: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*f.borrow()).copy_from()));
     let _dtor_g = DestroyGuard::new(&g);
-    let h: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
+    let h: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*f.borrow()).move_from()));
     let _dtor_h = DestroyGuard::new(&h);
-    assert!(({ (({ (*g.borrow()).call() }) == 2) }));
-    assert!(({ (({ (*h.borrow()).call() }) == 2) }));
-    assert!(({ (({ (*f.borrow()).call() }) == 0) }));
-    let p: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    assert!(({ (({ (*g.borrow()).call()? }) == 2) }));
+    assert!(({ (({ (*h.borrow()).call()? }) == 2) }));
+    assert!(({ (({ (*f.borrow()).call()? }) == 0) }));
+    let p: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let u: Value<Option<Value<i32>>> =
                 Rc::new(RefCell::new(Some(new_object::<i32, _, _>(5))));
         },
-        || -> i32 {
-            return if !({ (*u.borrow()).as_pointer() }).is_null() {
+        || -> Result<i32, Exc> {
+            return Ok(if !({ (*u.borrow()).as_pointer() }).is_null() {
                 (({ (*u.borrow()).as_pointer() }).read())
             } else {
                 0
-            };
+            });
         }
     )));
     let _dtor_p = DestroyGuard::new(&p);
-    let q: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*p.borrow()).move_from()));
+    let q: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*p.borrow()).move_from()));
     let _dtor_q = DestroyGuard::new(&q);
-    assert!(({ (({ (*q.borrow()).call() }) == 5) }));
-    assert!(({ (({ (*p.borrow()).call() }) == 0) }));
+    assert!(({ (({ (*q.borrow()).call()? }) == 5) }));
+    assert!(({ (({ (*p.borrow()).call()? }) == 0) }));
     let n: Value<i32> = Rc::new(RefCell::new(0));
-    let inner: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let inner: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let n: Value<i32> = Rc::new(RefCell::new((*n.borrow())));
         },
-        || -> i32 {
-            return (*(*n.borrow_mut()).prefix_inc());
+        || -> Result<i32, Exc> {
+            return Ok((*(*n.borrow_mut()).prefix_inc()));
         }
     )));
-    let outer: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let outer: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
-            let inner: Value<FnPtr<fn() -> i32>> =
+            let inner: Value<FnPtr<fn() -> Result<i32, Exc>>> =
                 Rc::new(RefCell::new((*inner.borrow()).copy_from()));
         },
-        || -> i32 {
-            return ({ (*inner.borrow()).call() }).clone();
+        || -> Result<i32, Exc> {
+            return Ok(({ (*inner.borrow()).call()? }).clone());
         }
     )));
-    assert!(({ (({ (*outer.borrow()).call() }) == 1) }));
-    let outer2: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*outer.borrow()).copy_from()));
-    assert!(({ (({ (*outer2.borrow()).call() }) == 2) }));
-    assert!(({ (({ (*outer.borrow()).call() }) == 2) }));
-    let outer3: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*outer.borrow()).move_from()));
-    assert!(({ (({ (*outer3.borrow()).call() }) == 3) }));
-    return 0;
+    assert!(({ (({ (*outer.borrow()).call()? }) == 1) }));
+    let outer2: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*outer.borrow()).copy_from()));
+    assert!(({ (({ (*outer2.borrow()).call()? }) == 2) }));
+    assert!(({ (({ (*outer.borrow()).call()? }) == 2) }));
+    let outer3: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*outer.borrow()).move_from()));
+    assert!(({ (({ (*outer3.borrow()).call()? }) == 3) }));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

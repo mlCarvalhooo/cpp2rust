@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,20 +8,20 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn cmp_eq_0(mut rc: i32) -> i32 {
-    return ((rc == -1_i32) as i32);
+pub fn cmp_eq_0(mut rc: i32) -> Result<i32, Exc> {
+    return Ok(((rc == -1_i32) as i32));
 }
-pub fn cmp_or_ptr_1(mut p: Ptr<i8>, mut q: Ptr<i8>) -> i32 {
-    return (((!(p).is_null()) || (!(q).is_null())) as i32);
+pub fn cmp_or_ptr_1(mut p: Ptr<i8>, mut q: Ptr<i8>) -> Result<i32, Exc> {
+    return Ok((((!(p).is_null()) || (!(q).is_null())) as i32));
 }
-pub fn both_null_2(mut s1: Ptr<i8>, mut s2: Ptr<i8>) -> i32 {
-    return ((((s1).is_null()) && ((s2).is_null())) as i32);
+pub fn both_null_2(mut s1: Ptr<i8>, mut s2: Ptr<i8>) -> Result<i32, Exc> {
+    return Ok(((((s1).is_null()) && ((s2).is_null())) as i32));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut a: i32 = 0;
     let mut b: i32 = 0_i32;
     if ({
@@ -68,12 +70,12 @@ fn main_0() -> i32 {
     let mut both: i32 = (((!(p1).is_null()) && (!(p2).is_null())) as i32);
     assert!((either == 1));
     assert!((both == 0));
-    assert!((({ cmp_eq_0(-1_i32,) }) == 1));
-    assert!((({ cmp_eq_0(0,) }) == 0));
-    assert!((({ cmp_or_ptr_1((p1).clone(), (p2).clone(),) }) == 1));
-    assert!((({ cmp_or_ptr_1(Ptr::<i8>::null(), Ptr::<i8>::null(),) }) == 0));
-    assert!((({ both_null_2(Ptr::<i8>::null(), Ptr::<i8>::null(),) }) == 1));
-    assert!((({ both_null_2((p1).clone(), Ptr::<i8>::null(),) }) == 0));
-    return 0;
+    assert!((({ cmp_eq_0(-1_i32,)? }) == 1));
+    assert!((({ cmp_eq_0(0,)? }) == 0));
+    assert!((({ cmp_or_ptr_1((p1).clone(), (p2).clone(),)? }) == 1));
+    assert!((({ cmp_or_ptr_1(Ptr::<i8>::null(), Ptr::<i8>::null(),)? }) == 0));
+    assert!((({ both_null_2(Ptr::<i8>::null(), Ptr::<i8>::null(),)? }) == 1));
+    assert!((({ both_null_2((p1).clone(), Ptr::<i8>::null(),)? }) == 0));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -15,8 +17,9 @@ pub struct S {
     #[offset(0)]
     pub x: i32,
 }
-pub fn copy_0(copy_vector: ParameterObject<CxxVector<i32>>) {
+pub fn copy_0(copy_vector: ParameterObject<CxxVector<i32>>) -> Result<(), Exc> {
     let copy_vector = copy_vector.as_pointer();
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -57,12 +60,13 @@ impl Wrapped {
         field!(this, v).write(v);
     }
 }
-pub fn exchange_1(x: LvalueRef<CxxVector<i32>>, y: LvalueRef<CxxVector<i32>>) {
+pub fn exchange_1(x: LvalueRef<CxxVector<i32>>, y: LvalueRef<CxxVector<i32>>) -> Result<(), Exc> {
     let x = x.as_pointer();
     let y = y.as_pointer();
     Swappable::swap(((x).clone()).bind_lvalue(), ((y).clone()).bind_lvalue());
+    Ok(())
 }
-pub fn assign_lists_2() {
+pub fn assign_lists_2() -> Result<(), Exc> {
     object!(v, (CxxVector<i32>), |v| CxxVector::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -72,7 +76,7 @@ pub fn assign_lists_2() {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    {
+    _ = {
         temporary!(__tmp_1: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
         temporary!(__tmp_0: Value<CxxInitializerList<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
@@ -128,13 +132,14 @@ pub fn assign_lists_2() {
                 && ((({ (*v.borrow()).element((2_usize)) }).read()) == 8)
         })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ assign_lists_2() });
+fn main_0() -> Result<i32, Exc> {
+    ({ assign_lists_2()? });
     object!(mut v1, (CxxVector<i32>), |v1| CxxVector::construct(
         (v1),
         ()
@@ -162,7 +167,7 @@ fn main_0() -> i32 {
     CxxVector::push_back((v2.as_pointer()).bind_lvalue(), (2));
     CxxVector::push_back((v2.as_pointer()).bind_lvalue(), (3));
     assert!(({ ((*v2.borrow()).size() == 3_usize) }));
-    {
+    _ = {
         temporary!(__tmp_4: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::erase(
             (v2.as_pointer()).bind_lvalue(),
@@ -182,7 +187,7 @@ fn main_0() -> i32 {
     assert!(({ ((*v2.borrow()).size() == 2_usize) }));
     assert!(((({ (*v2.borrow()).element((0_usize)) }).read()) == 2));
     assert!(((({ (*v2.borrow()).element((1_usize)) }).read()) == 3));
-    {
+    _ = {
         temporary!(__tmp_5: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert(
             (v2.as_pointer()).bind_lvalue(),
@@ -203,14 +208,14 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_6: Value<CxxVector<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_6,
                 CxxVector::construct(
                     (__tmp_6.as_pointer()),
                     ((v2.as_pointer()).bind_lvalue_const(),)
                 )
             );
-            copy_0(ParameterObject::bind(__tmp_6.as_pointer()))
+            copy_0(ParameterObject::bind(__tmp_6.as_pointer()))?
         })
     };
     assert!(({ ((*v2.borrow()).size() == 3_usize) }));
@@ -218,7 +223,7 @@ fn main_0() -> i32 {
     assert!(((({ (*v2.borrow()).element((1_usize)) }).read()) == 2));
     assert!(((({ (*v2.borrow()).element((2_usize)) }).read()) == 3));
     let mut x: i32 = 7;
-    {
+    _ = {
         temporary!(__tmp_9: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_8: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_7: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -248,7 +253,7 @@ fn main_0() -> i32 {
     assert!(((({ (*v2.borrow()).element((0_usize)) }).read()) == 100));
     assert!(((({ (*v2.borrow()).element((1_usize)) }).read()) == 7));
     assert!(((({ (*v2.borrow()).element((2_usize)) }).read()) == 2));
-    {
+    _ = {
         temporary!(__tmp_10: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert_fill(
             (v2.as_pointer()).bind_lvalue(),
@@ -270,7 +275,7 @@ fn main_0() -> i32 {
     assert!(({ ((*v2.borrow()).size() == 6_usize) }));
     assert!(((({ (*v2.borrow()).element((4_usize)) }).read()) == 9));
     assert!(((({ (*v2.borrow()).element((5_usize)) }).read()) == 9));
-    {
+    _ = {
         temporary!(__tmp_13: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_12: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_11: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -317,7 +322,7 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    {
+    _ = {
         temporary!(__tmp_14: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert_iterators(
             (v2.as_pointer()).bind_lvalue(),
@@ -340,7 +345,7 @@ fn main_0() -> i32 {
     assert!(((({ (*v2.borrow()).element((0_usize)) }).read()) == 21));
     assert!(((({ (*v2.borrow()).element((1_usize)) }).read()) == 22));
     assert!(((({ (*v2.borrow()).element((2_usize)) }).read()) == 100));
-    {
+    _ = {
         temporary!(__tmp_15: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::erase(
             (v2.as_pointer()).bind_lvalue(),
@@ -357,7 +362,7 @@ fn main_0() -> i32 {
             .bind_parameter_object(),
         )
     };
-    {
+    _ = {
         temporary!(__tmp_16: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::erase(
             (v2.as_pointer()).bind_lvalue(),
@@ -378,7 +383,7 @@ fn main_0() -> i32 {
         let mut i: i32 = 0;
         'loop_: while (i < 4) {
             'for_body: {
-                {
+                _ = {
                     temporary!(__tmp_19: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     temporary!(__tmp_18: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     temporary!(__tmp_17: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -532,20 +537,20 @@ fn main_0() -> i32 {
     x0 = 6_f64;
     assert!((((v6).back().read()) == 5_f64));
     let mut idx: i32 = 0;
-    assert!((((v6).at((idx as usize)).read()) == 2_f64));
-    assert!((((v6).at(((s2).wrapping_sub(1_usize))).read()) == 5_f64));
-    let ref1: Ptr<f64> = (v6).at(((s2).wrapping_sub(1_usize)));
+    assert!((((v6).at((idx as usize))?.read()) == 2_f64));
+    assert!((((v6).at(((s2).wrapping_sub(1_usize)))?.read()) == 5_f64));
+    let ref1: Ptr<f64> = (v6).at(((s2).wrapping_sub(1_usize)))?;
     {
         ref1.with_mut(|__v| *__v = *__v + 1.5_f64)
     };
-    assert!((((v6).at(((s2).wrapping_sub(1_usize))).read()) == 6.5_f64));
-    let mut x1: f64 = ((v6).at(((s2).wrapping_sub(1_usize))).read());
+    assert!((((v6).at(((s2).wrapping_sub(1_usize)))?.read()) == 6.5_f64));
+    let mut x1: f64 = ((v6).at(((s2).wrapping_sub(1_usize)))?.read());
     assert!((x1 == 6.5_f64));
     x1 -= 1.5_f64;
-    assert!((((v6).at(((s2).wrapping_sub(1_usize))).read()) == 6.5_f64));
+    assert!((((v6).at(((s2).wrapping_sub(1_usize)))?.read()) == 6.5_f64));
     assert!(
         (((s1).wrapping_add(s2))
-            .wrapping_add(((({ (*v2.borrow()).at((0_usize)) }).read()) as usize))
+            .wrapping_add(((({ (*v2.borrow()).at((0_usize))? }).read()) as usize))
             == 103_usize)
     );
     let a: Value<S> = Rc::new(RefCell::new(S { x: 1 }));
@@ -612,7 +617,7 @@ fn main_0() -> i32 {
         exchange_1(
             LvalueRef::bind(field_ptr!(foo.as_pointer(), a)),
             LvalueRef::bind(v10.as_pointer()),
-        )
+        )?
     });
     assert!(
         ({
@@ -649,12 +654,12 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    let __rhs = (((v14).at((1_usize)).read()) + ((v14).back().read()));
-    (v14).at((0_usize)).write(__rhs);
+    let __rhs = (((v14).at((1_usize))?.read()) + ((v14).back().read()));
+    (v14).at((0_usize))?.write(__rhs);
     {
         (v14).front().with_mut(|__v| *__v = *__v + 1)
     };
-    assert!(((((v14).element((0_usize)).read()) == 6) && (((v14).at((2_usize)).read()) == 3)));
+    assert!(((((v14).element((0_usize)).read()) == 6) && (((v14).at((2_usize))?.read()) == 3)));
     object!(v15, (CxxVector<i32>), |v15| CxxVector::construct(
         (v15.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -669,7 +674,7 @@ fn main_0() -> i32 {
         front.with_mut(|__v| *__v = *__v + 1)
     };
     let mut vp: Ptr<CxxVector<i32>> = (v15.as_pointer());
-    let __rhs = (({ (*vp.upgrade().deref()).at((0_usize)) }).read());
+    let __rhs = (({ (*vp.upgrade().deref()).at((0_usize))? }).read());
     ({ (*vp.upgrade().deref()).back() }).write(__rhs);
     let mut last: Ptr<i32> = ({ (*vp.upgrade().deref()).back() });
     {
@@ -820,7 +825,7 @@ fn main_0() -> i32 {
             .as_pointer())
             .bind_parameter_object(),)
         ));
-        {
+        _ = {
             temporary!(__tmp_27: Value<RandomAccessIterator<i64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             CxxVector::insert_iterators(
                 (longs.as_pointer()).bind_lvalue(),
@@ -849,7 +854,7 @@ fn main_0() -> i32 {
             (doubles.clone()),
             ()
         ));
-        {
+        _ = {
             temporary!(__tmp_28: Value<RandomAccessIterator<f64> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             CxxVector::insert_iterators(
                 (doubles.as_pointer()).bind_lvalue(),
@@ -878,7 +883,7 @@ fn main_0() -> i32 {
         object!(wrapped, (CxxVector<Wrapped>), |wrapped| {
             CxxVector::construct((wrapped.clone()), ())
         });
-        {
+        _ = {
             temporary!(__tmp_29: Value<RandomAccessIterator<Wrapped> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             CxxVector::insert_iterators(
                 (wrapped.as_pointer()).bind_lvalue(),
@@ -913,7 +918,7 @@ fn main_0() -> i32 {
             .as_pointer())
             .bind_parameter_object(),)
         ));
-        {
+        _ = {
             temporary!(__tmp_30: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             CxxVector::insert_iterators(
                 (same.as_pointer()).bind_lvalue(),
@@ -940,7 +945,7 @@ fn main_0() -> i32 {
             })
         );
     }
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<i32>,)> for Wrapped {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {

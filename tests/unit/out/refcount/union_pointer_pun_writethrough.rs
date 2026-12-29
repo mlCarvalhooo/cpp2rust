@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,15 +10,15 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x: Value<i64> = Rc::new(RefCell::new((-1_i32 as i64)));
     let pp: Value<anon_0> = <Value<anon_0>>::default();
     anon_0::as_signed(pp.as_pointer()).write((x.as_pointer()));
     (anon_0::as_unsigned(pp.as_pointer()).read()).write(42_u64);
     assert!(({ ((*x.borrow()) == 42_i64) }));
-    return 0;
+    return Ok(0);
 }
 #[derive(VaArg, FnPtrArg, Trivial, ByteRepr, Clone, ZeroInitialization)]
 #[byte_size(8)]

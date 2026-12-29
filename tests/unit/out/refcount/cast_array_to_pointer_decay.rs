@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,15 +8,15 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn deref_0(mut p: Ptr<i32>) -> i32 {
-    return (p.read());
+pub fn deref_0(mut p: Ptr<i32>) -> Result<i32, Exc> {
+    return Ok((p.read()));
 }
-pub fn strlen_1(mut s: Ptr<i8>) -> i32 {
+pub fn strlen_1(mut s: Ptr<i8>) -> Result<i32, Exc> {
     let mut c: i32 = 0;
     'loop_: while ((s.postfix_inc().read()) != 0) {
         c.prefix_inc();
     }
-    return c;
+    return Ok(c);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -29,9 +31,9 @@ pub struct Row {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2])));
     let s: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         ('a' as i8),
@@ -39,7 +41,7 @@ fn main_0() -> i32 {
         ('c' as i8),
         ('\0' as i8),
     ])));
-    assert!(((({ deref_0(a.decay(),) }) + ({ strlen_1(s.decay(),) })) == 4));
+    assert!(((({ deref_0(a.decay(),)? }) + ({ strlen_1(s.decay(),)? })) == 4));
     let m: Value<Box<[Box<[i32]>]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         Box::<[_]>::from([1, 2, 3]),
         Box::<[_]>::from([4, 5, 6]),
@@ -68,6 +70,6 @@ fn main_0() -> i32 {
     let mut lit16: Ptr<Box<[u16]>> =
         (Ptr::<u16>::from_string_literal(&[97 as u16, 0 as u16]).to_array(2));
     assert!((((lit16.read())[(0) as usize] as i32) == ((97 as u16) as i32)));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

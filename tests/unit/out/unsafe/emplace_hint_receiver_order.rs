@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -11,29 +12,29 @@ pub unsafe fn receiver_0(
     mut m: *mut Map<i32, (i32, CxxVector<i32>)>,
     mut v: *mut CxxVector<i32>,
     mut calls: *mut i32,
-) -> *mut Map<i32, (i32, CxxVector<i32>)> {
+) -> Result<*mut Map<i32, (i32, CxxVector<i32>)>, Exc> {
     (*calls).prefix_inc();
     (*(*v).element((2_usize))) = 9;
-    return m;
+    return Ok(m);
 }
 pub unsafe fn hint_1(
     __return: *mut BidirectionalIterator<(i32, CxxVector<i32>)>,
     mut m: *mut Map<i32, (i32, CxxVector<i32>)>,
     mut v: *mut CxxVector<i32>,
     mut calls: *mut i32,
-) {
+) -> Result<(), Exc> {
     (*calls).prefix_inc();
     (*(*v).element((2_usize))) = 7;
     __return.write((*m).end());
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     {
         let mut select_receiver: i32 = 1;
         'loop_: while ((select_receiver) >= (0)) {
@@ -63,7 +64,7 @@ unsafe fn main_0() -> i32 {
                                         (&mut m as *mut Map<i32, (i32, CxxVector<i32>)>),
                                         (&mut v as *mut CxxVector<i32>),
                                         (&mut a as *mut i32),
-                                    )
+                                    )?
                                 };
                                 let _ = (temporary!(
                                     __tmp_1,
@@ -76,7 +77,7 @@ unsafe fn main_0() -> i32 {
                                                 (&mut m as *mut Map<i32, (i32, CxxVector<i32>)>),
                                                 (&mut v as *mut CxxVector<i32>),
                                                 (&mut b as *mut i32),
-                                            )
+                                            )?
                                         ))
                                         .bind_lvalue_const(),)
                                     )
@@ -118,7 +119,7 @@ unsafe fn main_0() -> i32 {
                                                 (&mut m as *mut Map<i32, (i32, CxxVector<i32>)>),
                                                 (&mut v as *mut CxxVector<i32>),
                                                 (&mut b as *mut i32),
-                                            )
+                                            )?
                                         ))
                                         .bind_lvalue_const(),)
                                     )
@@ -153,7 +154,7 @@ unsafe fn main_0() -> i32 {
             select_receiver.prefix_dec();
         }
     }
-    0
+    Ok(0)
 }
 pub struct OrphanRuleMarker;
 impl
@@ -172,7 +173,7 @@ impl
         let a = (a.as_ptr() as *mut CxxAllocator<(i32, CxxVector<i32>)>);
         let args_2 = (args_2.as_ptr() as *mut i32);
         let args_3 = (args_3.as_ptr() as *mut CxxVector<i32>);
-        &({
+        _ = &({
             let __p: *mut (i32, CxxVector<i32>) = (p as *mut ::libc::c_void).cast();
             (__p).write(((*args_2), ((*args_3).clone())));
             __p

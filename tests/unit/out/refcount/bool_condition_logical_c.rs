@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -13,21 +15,21 @@ pub const Code_CODE_FATAL: Code = 2;
 thread_local!(
     pub static side_effect_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn observe_1(mut v: i32) -> i32 {
+pub fn observe_1(mut v: i32) -> Result<i32, Exc> {
     (*side_effect_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return v;
+    return Ok(v);
 }
-pub fn returns_one_2() -> i32 {
-    return 1;
+pub fn returns_one_2() -> Result<i32, Exc> {
+    return Ok(1);
 }
-pub fn returns_zero_3() -> i32 {
-    return 0;
+pub fn returns_zero_3() -> Result<i32, Exc> {
+    return Ok(0);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut n: i32 = 3;
     let mut zero: i32 = 0;
     let storage: Value<i32> = Rc::new(RefCell::new(7));
@@ -53,11 +55,11 @@ fn main_0() -> i32 {
         assert!((true));
     }
     side_effect_0.with(|rc| *rc.borrow_mut() = 0);
-    if ((zero != 0) && (({ observe_1(1) }) != 0)) {
+    if ((zero != 0) && (({ observe_1(1)? }) != 0)) {
         assert!((false));
     }
     assert!((side_effect_0.with(|rc| *rc.borrow()) == 0));
-    if ((n != 0) || (({ observe_1(1) }) != 0)) {
+    if ((n != 0) || (({ observe_1(1)? }) != 0)) {
         assert!((true));
     }
     assert!((side_effect_0.with(|rc| *rc.borrow()) == 0));
@@ -114,22 +116,22 @@ fn main_0() -> i32 {
     if ((x > y) && ((n != 0) && (!(cp).is_null()))) {
         assert!((true));
     }
-    if ((x > y) && (({ returns_one_2() }) != 0)) {
+    if ((x > y) && (({ returns_one_2()? }) != 0)) {
         assert!((true));
     }
-    if ((x > y) && (!(({ returns_zero_3() }) != 0))) {
+    if ((x > y) && (!(({ returns_zero_3()? }) != 0))) {
         assert!((true));
     }
-    if ((x < y) || (({ returns_one_2() }) != 0)) {
+    if ((x < y) || (({ returns_one_2()? }) != 0)) {
         assert!((true));
     }
-    if ((x < y) || (!(({ returns_one_2() }) != 0))) {
+    if ((x < y) || (!(({ returns_one_2()? }) != 0))) {
         assert!((false));
     }
-    if (((!((p).is_null())) && (({ returns_one_2() }) != 0)) && (n != 0)) {
+    if (((!((p).is_null())) && (({ returns_one_2()? }) != 0)) && (n != 0)) {
         assert!((true));
     }
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = side_effect_0.with(|_| ());

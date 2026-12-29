@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     object!(src, (CxxVector<i32>), |src| Constructor::construct(
         (src),
         (
@@ -29,8 +30,9 @@ pub unsafe fn test_0() {
         ((*((Indirection::indirection((&mut it).bind_lvalue_const())).as_ptr() as *mut i32))
             == (1))
     );
+    Ok(())
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(src, (CxxVector<i32>), |src| Constructor::construct(
         (src),
         (
@@ -43,19 +45,20 @@ pub unsafe fn test_1() {
         ()
     ));
     let mut it: RandomAccessIterator<i32> = (src).begin();
-    MoveAssignable::move_assign((&mut dst).bind_lvalue(), (&mut src).bind_rvalue()).as_ptr();
+    _ = MoveAssignable::move_assign((&mut dst).bind_lvalue(), (&mut src).bind_rvalue()).as_ptr();
     assert!(
         ((&mut (*((Indirection::indirection((&mut it).bind_lvalue_const())).as_ptr() as *mut i32))
             as *mut i32)
             == (&mut (*(dst).element((0_usize))) as *mut i32))
     );
-    PrefixIncrement::prefix_increment((&mut it).bind_lvalue()).as_ptr();
+    _ = PrefixIncrement::prefix_increment((&mut it).bind_lvalue()).as_ptr();
     assert!(
         ((*((Indirection::indirection((&mut it).bind_lvalue_const())).as_ptr() as *mut i32))
             == (2))
     );
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     object!(a, (CxxVector<i32>), |a| Constructor::construct(
         (a),
         (
@@ -85,17 +88,18 @@ pub unsafe fn test_2() {
     );
     (*((Indirection::indirection((&mut it_a).bind_lvalue_const())).as_ptr() as *mut i32)) = 10;
     assert!(((*(b).element((0_usize))) == (10)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

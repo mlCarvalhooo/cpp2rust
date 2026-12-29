@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -13,44 +14,47 @@ use std::rc::Rc;
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct Vtable {
-    pub create: Option<unsafe fn(i32) -> *mut ::libc::c_void>,
-    pub get: Option<unsafe fn(*mut ::libc::c_void) -> i32>,
-    pub destroy: Option<unsafe fn(*mut ::libc::c_void)>,
+    pub create: Option<unsafe fn(i32) -> Result<*mut ::libc::c_void, Exc>>,
+    pub get: Option<unsafe fn(*mut ::libc::c_void) -> Result<i32, Exc>>,
+    pub destroy: Option<unsafe fn(*mut ::libc::c_void) -> Result<(), Exc>>,
 }
 pub static mut storage_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub unsafe fn int_create_1(mut val: i32) -> *mut ::libc::c_void {
+pub unsafe fn int_create_1(mut val: i32) -> Result<*mut ::libc::c_void, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut storage_0)) = val;
-    return ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut storage_0)) as *mut i32)
-        as *mut ::libc::c_void);
+    return Ok(
+        ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut storage_0)) as *mut i32)
+            as *mut ::libc::c_void),
+    );
 }
-pub unsafe fn int_get_2(mut p: *mut ::libc::c_void) -> i32 {
-    return (*(p as *mut i32));
+pub unsafe fn int_get_2(mut p: *mut ::libc::c_void) -> Result<i32, Exc> {
+    return Ok((*(p as *mut i32)));
 }
-pub unsafe fn int_destroy_3(mut p: *mut ::libc::c_void) {
+pub unsafe fn int_destroy_3(mut p: *mut ::libc::c_void) -> Result<(), Exc> {
     (*(p as *mut i32)) = 0;
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut vt: Vtable = Vtable {
-        create: Some(int_create_1 as unsafe fn(i32) -> *mut ::libc::c_void),
-        get: Some(int_get_2 as unsafe fn(*mut ::libc::c_void) -> i32),
-        destroy: Some(int_destroy_3 as unsafe fn(*mut ::libc::c_void)),
+        create: Some(int_create_1 as unsafe fn(i32) -> Result<*mut ::libc::c_void, Exc>),
+        get: Some(int_get_2 as unsafe fn(*mut ::libc::c_void) -> Result<i32, Exc>),
+        destroy: Some(int_destroy_3 as unsafe fn(*mut ::libc::c_void) -> Result<(), Exc>),
     };
     assert!((!((vt.create).is_none())));
     assert!((!((vt.get).is_none())));
     assert!((!((vt.destroy).is_none())));
-    let mut obj: *mut ::libc::c_void = (vt.create).unwrap()(42);
-    assert!((((vt.get).unwrap()(obj,)) == (42)));
-    (vt.destroy).unwrap()(obj);
+    let mut obj: *mut ::libc::c_void = (vt.create).unwrap()(42)?;
+    assert!((((vt.get).unwrap()(obj,)?) == (42)));
+    (vt.destroy).unwrap()(obj)?;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut storage_0)) == (0)));
     (vt.get) = None;
     assert!(((vt.get).is_none()));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const storage_0);

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -59,17 +60,17 @@ impl NoDefault {
         (&raw mut (*this).v).write(v);
     }
 }
-pub unsafe fn used_0(mut x: A) -> i32 {
-    return x.v;
+pub unsafe fn used_0(mut x: A) -> Result<i32, Exc> {
+    return Ok(x.v);
 }
-pub unsafe fn used_1(mut x: B) -> i32 {
-    return x.v;
+pub unsafe fn used_1(mut x: B) -> Result<i32, Exc> {
+    return Ok(x.v);
 }
-pub unsafe fn scaled_2(mut x: A, mut n: i32) -> i32 {
-    return ((x.v) * (n));
+pub unsafe fn scaled_2(mut x: A, mut n: i32) -> Result<i32, Exc> {
+    return Ok(((x.v) * (n)));
 }
-pub unsafe fn always_given_3(mut x: NoDefault) -> i32 {
-    return x.v;
+pub unsafe fn always_given_3(mut x: NoDefault) -> Result<i32, Exc> {
+    return Ok(x.v);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -83,27 +84,28 @@ impl S_NoDefault_ {
     pub unsafe fn constructor_1(this: *mut Self, mut v: i32) {
         (&raw mut (*this).v).write(v);
     }
-    pub unsafe fn get(this: LvalueRef<Const<Self>>, mut t: NoDefault) -> i32 {
+    pub unsafe fn get(this: LvalueRef<Const<Self>>, mut t: NoDefault) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const S_NoDefault_);
-        return (((*this).v) + (t.v));
+        return Ok((((*this).v) + (t.v)));
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((used_0(<A>::default(),)) == (1)));
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((used_0(<A>::default(),)?) == (1)));
     assert!(
         ((used_0({
             let mut __v: A = ZeroInitialization::zero_init();
             A::constructor_2(&raw mut __v, 5);
             __v
-        },)) == (5))
+        },)?)
+            == (5))
     );
-    assert!(((used_1(<B>::default(),)) == (2)));
+    assert!(((used_1(<B>::default(),)?) == (2)));
     assert!(
         ((scaled_2(
             {
@@ -112,7 +114,7 @@ unsafe fn main_0() -> i32 {
                 __v
             },
             (::std::mem::size_of::<A>() as i32),
-        )) == ((3) * (::std::mem::size_of::<A>() as i32)))
+        )?) == ((3) * (::std::mem::size_of::<A>() as i32)))
     );
     assert!(
         ((scaled_2(
@@ -122,14 +124,15 @@ unsafe fn main_0() -> i32 {
                 __v
             },
             2,
-        )) == (6))
+        )?) == (6))
     );
     assert!(
         ((always_given_3({
             let mut __v: NoDefault = ZeroInitialization::zero_init();
             NoDefault::constructor_1(&raw mut __v, 3);
             __v
-        },)) == (3))
+        },)?)
+            == (3))
     );
     object!(s, S_NoDefault_::constructor_1(1));
     assert!(
@@ -137,8 +140,9 @@ unsafe fn main_0() -> i32 {
             let mut __v: NoDefault = ZeroInitialization::zero_init();
             NoDefault::constructor_1(&raw mut __v, 4);
             __v
-        },)) == (5))
+        },)?)
+            == (5))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

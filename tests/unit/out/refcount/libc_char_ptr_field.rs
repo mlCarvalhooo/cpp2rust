@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut pw: Ptr<libcc2rs::Passwd> = match nix::unistd::User::from_uid(
         nix::unistd::Uid::from_raw((nix::unistd::geteuid().as_raw())),
     ) {
@@ -22,7 +24,7 @@ fn main_0() -> i32 {
         }
     };
     if !(!(pw).is_null()) {
-        return 0;
+        return Ok(0);
     }
     let mut home: Ptr<i8> = pw.with(|__s| __s.pw_dir.clone());
     let mut d: Ptr<libcc2rs::Dirent> = (match (Ptr::<i8>::from_string_literal(b"/tmp"))
@@ -50,6 +52,6 @@ fn main_0() -> i32 {
         }
     });
     let mut dname: Ptr<i8> = array_field_ptr!(d, d_name);
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,16 +8,19 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn foo_0(mut x: u32) {
+pub unsafe fn foo_0(mut x: u32) -> Result<(), Exc> {
     x = (x).wrapping_add(1_u32);
+    Ok(())
 }
-pub unsafe fn bar_1(x: LvalueRef<u32>) {
+pub unsafe fn bar_1(x: LvalueRef<u32>) -> Result<(), Exc> {
     let x = (x.as_ptr() as *mut u32);
     (*x) = (*x).wrapping_add(1_u32);
+    Ok(())
 }
-pub unsafe fn inc_2(x: LvalueRef<i32>) {
+pub unsafe fn inc_2(x: LvalueRef<i32>) -> Result<(), Exc> {
     let x = (x.as_ptr() as *mut i32);
     (*x).postfix_inc();
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -41,7 +45,7 @@ impl Default for Point {
         unsafe { Point { x: 0, y: 0 } }
     }
 }
-pub unsafe fn map_scalar_keys_3() {
+pub unsafe fn map_scalar_keys_3() -> Result<(), Exc> {
     let mut m: Map<i32, (i32, i32)> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     {
@@ -81,14 +85,15 @@ pub unsafe fn map_scalar_keys_3() {
         (((*(m).subscript_move((&mut (4)), || 0_i32)) == (77))
             && (((*(m).get((&3)).expect("out of range!")).1) == (1)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut m: Map<i16, (i16, u32)> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     (*(m).subscript_move((&mut (0_i16)), || 0_u32)) = 1_u32;
@@ -104,11 +109,11 @@ unsafe fn main_0() -> i32 {
     assert!(((*(m).subscript_move((&mut (0_i16)), || 0_u32)) == (1_u32)));
     assert!(((*(m).subscript_move((&mut (1_i16)), || 0_u32)) == (4_u32)));
     assert!(((*(m).subscript_move((&mut (2_i16)), || 0_u32)) == (3_u32)));
-    foo_0((*(m).subscript_move((&mut (0_i16)), || 0_u32)));
+    foo_0((*(m).subscript_move((&mut (0_i16)), || 0_u32)))?;
     assert!(((*(m).subscript_move((&mut (0_i16)), || 0_u32)) == (1_u32)));
     bar_1(LvalueRef::bind(
         &mut (*(m).subscript_move((&mut (2_i16)), || 0_u32)),
-    ));
+    ))?;
     assert!(((*(m).subscript_move((&mut (2_i16)), || 0_u32)) == (4_u32)));
     (*(m).subscript_move((&mut (0_i16)), || 0_u32)) = (*(m)
         .subscript_move((&mut (0_i16)), || 0_u32))
@@ -211,7 +216,7 @@ unsafe fn main_0() -> i32 {
             (&mut ((m).end())).bind_lvalue_const()
         ))
     );
-    {
+    _ = {
         temporary!(__tmp_4: BidirectionalIterator<(i16, u32)> = ZeroInitialization::zero_init());
         (*r).erase(
             &*(temporary!(
@@ -257,7 +262,7 @@ unsafe fn main_0() -> i32 {
             (&mut ((m).find((&8_i16)))).bind_lvalue_const()
         ))
     );
-    {
+    _ = {
         temporary!(__tmp_6: BidirectionalIterator<(i16, u32)> = ZeroInitialization::zero_init());
         MoveAssignable::move_assign(
             (&mut next).bind_lvalue(),
@@ -395,7 +400,7 @@ unsafe fn main_0() -> i32 {
         (((*Indirection::indirection((&mut (not_inserted).0).bind_lvalue_const()).as_ptr()).1)
             == (2))
     );
-    (m3).emplace(map_emplace_constructed::<
+    _ = (m3).emplace(map_emplace_constructed::<
         (i32, i32),
         CxxAllocator<(i32, i32)>,
         _,
@@ -468,7 +473,7 @@ unsafe fn main_0() -> i32 {
     assert!((((point_new).1) as bool));
     assert!((((*(points).subscript_move((&mut (1)), || <Point>::default_constructed())).x) == (3)));
     assert!((((*(points).subscript_move((&mut (1)), || <Point>::default_constructed())).y) == (4)));
-    {
+    _ = {
         temporary!(__tmp_11: Point = ZeroInitialization::zero_init());
         (points).emplace(map_emplace_constructed::<
             (i32, Point),
@@ -537,7 +542,7 @@ unsafe fn main_0() -> i32 {
         (*p) = 4;
         inc_2(LvalueRef::bind(
             &mut (*(t).subscript_move((&mut (3_i64)), || 0_i32)),
-        ));
+        ))?;
         swap(
             (&mut (*(t).subscript_move((&mut (1_i64)), || 0_i32))).bind_lvalue(),
             (&mut (*(t).subscript_move((&mut (2_i64)), || 0_i32))).bind_lvalue(),
@@ -550,8 +555,8 @@ unsafe fn main_0() -> i32 {
                 && ((*(t).subscript_move((&mut (3_i64)), || 0_i32)) == (2)))
         );
     }
-    map_scalar_keys_3();
-    return 0;
+    map_scalar_keys_3()?;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl
@@ -570,7 +575,7 @@ impl
         let a = (a.as_ptr() as *mut CxxAllocator<(i32, i32)>);
         let args_2 = (args_2.as_ptr() as *mut i32);
         let args_3 = (args_3.as_ptr() as *mut i32);
-        &({
+        _ = &({
             let __p: *mut (i32, i32) = (p as *mut ::libc::c_void).cast();
             (__p).write(((*args_2), (*args_3)));
             __p
@@ -588,7 +593,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<(i32, i32)>, (RvalueRef<(i32, i32)>,
         let (args,) = __args;
         let a = (a.as_ptr() as *mut CxxAllocator<(i32, i32)>);
         let args = (args.as_ptr() as *mut (i32, i32));
-        &({
+        _ = &({
             let __p: *mut (i32, i32) = (p as *mut ::libc::c_void).cast();
             Constructor::construct((__p), ((args).bind_rvalue(),));
             __p
@@ -611,7 +616,7 @@ impl
         let a = (a.as_ptr() as *mut CxxAllocator<(i32, Point)>);
         let args_2 = (args_2.as_ptr() as *mut i32);
         let args_3 = (args_3.as_ptr() as *mut Point);
-        &({
+        _ = &({
             let __p: *mut (i32, Point) = (p as *mut ::libc::c_void).cast();
             (__p).write(((*args_2), (*args_3)));
             __p

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -112,26 +113,28 @@ impl VecHolder {
         Constructor::construct((&raw mut (*this).items), ());
     }
 }
-pub unsafe fn bump_0(mut p: *mut NoCopy) {
+pub unsafe fn bump_0(mut p: *mut NoCopy) -> Result<(), Exc> {
     (*p).v.postfix_inc();
+    Ok(())
 }
-pub unsafe fn bump_ref_1(r: LvalueRef<Immovable>) {
+pub unsafe fn bump_ref_1(r: LvalueRef<Immovable>) -> Result<(), Exc> {
     let r = (r.as_ptr() as *mut Immovable);
     (*r).v.postfix_inc();
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, NoCopy::constructor_1(1));
     object!(b, NoCopy::constructor_3(RvalueRef::bind(&mut a)));
     assert!((((b.v) == (1)) && ((a.v) == (0))));
     assign!(a = RvalueRef(b));
     assert!((((a.v) == (1)) && ((b.v) == (0))));
-    bump_0((&mut a as *mut NoCopy));
+    bump_0((&mut a as *mut NoCopy))?;
     assert!(((a.v) == (2)));
     let mut p: PrivateCopy = <PrivateCopy>::default();
     p.v = 3;
@@ -141,7 +144,7 @@ unsafe fn main_0() -> i32 {
     assert!((((p.v) == (3)) && ((q.v) == (0))));
     let mut im: Immovable = <Immovable>::default();
     im.v = 4;
-    bump_ref_1(LvalueRef::bind(&mut im));
+    bump_ref_1(LvalueRef::bind(&mut im))?;
     let mut pim: *mut Immovable = (&mut im as *mut Immovable);
     assert!((((*pim).v) == (5)));
     object!(c, (Container), |c| {
@@ -153,7 +156,7 @@ unsafe fn main_0() -> i32 {
     object!(h, VecHolder::constructor_1());
     object!(h2, VecHolder::constructor_3(RvalueRef::bind(&mut h)));
     assert!((((h2.items).size()) == (0_usize)));
-    return 0;
+    return Ok(0);
 }
 impl CopyAssignable for PrivateCopy {
     unsafe fn copy_assign(this: LvalueRef<Self>, _: LvalueRef<Const<Self>>) -> LvalueRef<Self> {

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -43,15 +45,15 @@ impl Default for Item {
 }
 pub fn receiver_2(
     m: LvalueRef<Map<i32, (Value<i32>, Value<Item>)>>,
-) -> LvalueRef<Map<i32, (Value<i32>, Value<Item>)>> {
+) -> Result<LvalueRef<Map<i32, (Value<i32>, Value<Item>)>>, Exc> {
     let m = m.as_pointer();
     (*visits_1.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((m).clone());
+    return Ok(LvalueRef::bind((m).clone()));
 }
-pub fn place_3(n: LvalueRef<i32>) -> LvalueRef<i32> {
+pub fn place_3(n: LvalueRef<i32>) -> Result<LvalueRef<i32>, Exc> {
     let n = n.as_pointer();
     (*visits_1.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((n).clone());
+    return Ok(LvalueRef::bind((n).clone()));
 }
 thread_local!(
     pub static temporary_calls_4: Value<i32> = Rc::new(RefCell::new(0));
@@ -91,19 +93,19 @@ impl Nested {
         Temporary::constructor_1(field_ptr!(this, inner));
     }
 }
-pub fn make_temporary_5() -> Temporary {
-    return {
+pub fn make_temporary_5() -> Result<Temporary, Exc> {
+    return Ok({
         let __v: Value<Temporary> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         Temporary::constructor_1(__v.as_pointer());
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
-    };
+    });
 }
-pub fn make_nested_6() -> Nested {
-    return {
+pub fn make_nested_6() -> Result<Nested, Exc> {
+    return Ok({
         let __v: Value<Nested> = Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         Nested::constructor_1(__v.as_pointer());
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
-    };
+    });
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -119,12 +121,12 @@ impl Owner {
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, ptr).write(Some(new_object::<Temporary, _, _>(())));
     }
-    pub fn value(this: LvalueRef<Self>) -> LvalueRef<Const<i32>> {
+    pub fn value(this: LvalueRef<Self>) -> Result<LvalueRef<Const<i32>>, Exc> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(
+        return Ok(LvalueRef::bind(field_ptr!(
             ({ ((*this.upgrade().deref()).ptr).as_pointer() }),
             n
-        ));
+        )));
     }
     pub fn constructor_4(this: Ptr<Self>, _a0: RvalueRef<Owner>) {
         let _a0 = _a0.as_pointer();
@@ -213,7 +215,7 @@ thread_local!(
         Value<BidirectionalIterator<(Value<i32>, Value<i32>)>>,
         Value<bool>,
     )> = Rc::new(RefCell::new({
-        let __args = { ({ make_temporary_5() }).n };
+        let __args = { ({ make_temporary_5().unwrap() }).n };
         let (__it, __inserted) = Map::try_emplace(
             (global_values_7.with(|v| v.as_pointer()))
                 .bind_lvalue()
@@ -288,9 +290,9 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(
         ({
             (*(*global_temporary_14.with(Value::clone).borrow())
@@ -358,7 +360,7 @@ fn main_0() -> i32 {
     let _dtor_m = DestroyGuard::new(&m);
     let mut key: i32 = 0;
     let counter: Value<i32> = Rc::new(RefCell::new(0));
-    {
+    _ = {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -386,7 +388,8 @@ fn main_0() -> i32 {
         {
             let __args = (
                 <LvalueRef<i32>>::bind({
-                    let __tmp_2 = ({ place_3(LvalueRef::bind(counter.as_pointer())) }).as_pointer();
+                    let __tmp_2 =
+                        ({ place_3(LvalueRef::bind(counter.as_pointer()))? }).as_pointer();
                     __tmp_2.with_mut(|__v| {
                         __v.prefix_inc();
                     });
@@ -395,7 +398,7 @@ fn main_0() -> i32 {
                 <RvalueRef<i32>>::bind(temporary!(__tmp_3 = Rc::new(RefCell::new(2)))),
             );
             let (__it, __inserted) = Map::try_emplace(
-                (({ receiver_2(LvalueRef::bind(m.as_pointer())) }).as_pointer())
+                (({ receiver_2(LvalueRef::bind(m.as_pointer()))? }).as_pointer())
                     .bind_lvalue()
                     .as_pointer(),
                 (key),
@@ -539,7 +542,7 @@ fn main_0() -> i32 {
     let array: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([0, 0])));
     let mut index: i32 = 0;
     key.prefix_inc();
-    {
+    _ = {
         temporary!(__tmp_13: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -571,7 +574,7 @@ fn main_0() -> i32 {
         })
     );
     key.prefix_inc();
-    {
+    _ = {
         temporary!(__tmp_16: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -601,7 +604,7 @@ fn main_0() -> i32 {
                 && (made_0.with(|rc| *rc.borrow()) == 4)
         })
     );
-    {
+    _ = {
         temporary!(__tmp_19: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -631,7 +634,7 @@ fn main_0() -> i32 {
     let a: Value<i32> = Rc::new(RefCell::new(0));
     let b: Value<i32> = Rc::new(RefCell::new(0));
     let mut choose: bool = false;
-    {
+    _ = {
         temporary!(__tmp_22: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -672,7 +675,7 @@ fn main_0() -> i32 {
         })
     );
     choose = true;
-    {
+    _ = {
         temporary!(__tmp_25: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -712,7 +715,7 @@ fn main_0() -> i32 {
             (((*a.borrow()) == 1) && ((*b.borrow()) == 1)) && (made_0.with(|rc| *rc.borrow()) == 4)
         })
     );
-    {
+    _ = {
         temporary!(__tmp_26: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -820,7 +823,7 @@ fn main_0() -> i32 {
         Value<bool>,
     )> = Rc::new(RefCell::new({
         let __args = {
-            Map::erase_key((changed.as_pointer()), (key));
+            _ = Map::erase_key((changed.as_pointer()), (key));
             (*effects.prefix_inc())
         };
         let (__it, __inserted) = Map::try_emplace(
@@ -1437,7 +1440,7 @@ fn main_0() -> i32 {
                     Value<BidirectionalIterator<(Value<i32>, Value<i32>)>>,
                     Value<bool>,
                 )> = Rc::new(RefCell::new({
-                    let __args = { ({ make_temporary_5() }).n };
+                    let __args = { ({ make_temporary_5()? }).n };
                     let (__it, __inserted) = Map::try_emplace(
                         (values.as_pointer()).bind_lvalue().as_pointer(),
                         ({ (*keys.borrow())[(0) as usize] }),
@@ -1459,7 +1462,7 @@ fn main_0() -> i32 {
                     Value<BidirectionalIterator<(Value<i32>, Value<i32>)>>,
                     Value<bool>,
                 )> = Rc::new(RefCell::new({
-                    let __args = { ({ make_nested_6() }).inner.n };
+                    let __args = { ({ make_nested_6()? }).inner.n };
                     let (__it, __inserted) = Map::try_emplace(
                         (values.as_pointer()).bind_lvalue().as_pointer(),
                         ({ (*keys.borrow())[(1) as usize] }),
@@ -1484,7 +1487,7 @@ fn main_0() -> i32 {
                     temporary!(__tmp_42: Value<Temporary > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     {
                         let __args = (array_elem!(
-                            temporary!(__tmp_42 = Rc::new(RefCell::new(({ make_temporary_5() })))),
+                            temporary!(__tmp_42 = Rc::new(RefCell::new(({ make_temporary_5()? })))),
                             data,
                             index.postfix_inc()
                         )
@@ -1557,7 +1560,7 @@ fn main_0() -> i32 {
                             let _dtor_references = DestroyGuard::new(&references);
                             let ordinary: Value<i32> = Rc::new(RefCell::new(9));
                             if (hit != 0) {
-                                {
+                                _ = {
                                     let __args = (<LvalueRef<i32>>::bind(ordinary.as_pointer()),);
                                     let (__it, __inserted) = Map::try_emplace(
                                         (references.as_pointer()).bind_lvalue().as_pointer(),
@@ -1584,11 +1587,11 @@ fn main_0() -> i32 {
                                 temporary!(__tmp_44: Value<Nested > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 temporary!(__tmp_46: Value<Temporary > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 {
-                                    {
+                                    _ = {
                                         let __args = (<RvalueRef<i32>>::bind(if (choose != 0) {
                                             (match temporary!(
                                                 __tmp_44 =
-                                                    Rc::new(RefCell::new(({ make_nested_6() })))
+                                                    Rc::new(RefCell::new(({ make_nested_6()? })))
                                             ) {
                                                 __tmp_43 => {
                                                     field_ptr!(field_ptr!(__tmp_43, inner), n)
@@ -1596,8 +1599,9 @@ fn main_0() -> i32 {
                                             })
                                         } else {
                                             (match temporary!(
-                                                __tmp_46 =
-                                                    Rc::new(RefCell::new(({ make_temporary_5() })))
+                                                __tmp_46 = Rc::new(RefCell::new(
+                                                    ({ make_temporary_5()? })
+                                                ))
                                             ) {
                                                 __tmp_45 => array_field_ptr!(__tmp_45, data),
                                             })
@@ -1648,7 +1652,7 @@ fn main_0() -> i32 {
                             let ordinary_array: Value<Box<[i32]>> =
                                 Rc::new(RefCell::new(Box::<[_]>::from([9, 10])));
                             if (hit != 0) {
-                                {
+                                _ = {
                                     let __args = {
                                         let __v: Value<Held> =
                                             Rc::new(RefCell::new(ZeroInitialization::zero_init()));
@@ -1683,12 +1687,12 @@ fn main_0() -> i32 {
                                 temporary!(__tmp_50: Value<Temporary > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 temporary!(__tmp_51: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 {
-                                    {
+                                    _ = {
                                         let __args = (
                                             if (choose != 0) {
                                                 (match temporary!(
                                                     __tmp_48 = Rc::new(RefCell::new(
-                                                        ({ make_nested_6() })
+                                                        ({ make_nested_6()? })
                                                     ))
                                                 ) {
                                                     __tmp_47 => array_field_ptr!(
@@ -1699,7 +1703,7 @@ fn main_0() -> i32 {
                                             } else {
                                                 (match temporary!(
                                                     __tmp_50 = Rc::new(RefCell::new(
-                                                        ({ make_temporary_5() })
+                                                        ({ make_temporary_5()? })
                                                     ))
                                                 ) {
                                                     __tmp_49 => array_field_ptr!(__tmp_49, data),
@@ -2048,7 +2052,7 @@ fn main_0() -> i32 {
                             let _dtor_references = DestroyGuard::new(&references);
                             let ordinary: Value<i32> = Rc::new(RefCell::new(9));
                             if (hit != 0) {
-                                {
+                                _ = {
                                     let __args = (<LvalueRef<i32>>::bind(ordinary.as_pointer()),);
                                     let (__it, __inserted) = Map::try_emplace(
                                         (references.as_pointer()).bind_lvalue().as_pointer(),
@@ -2075,7 +2079,7 @@ fn main_0() -> i32 {
                                 temporary!(__tmp_59: Value<Option<Value<Temporary>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 temporary!(__tmp_60: Value<Option<Value<Temporary>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 {
-                                    {
+                                    _ = {
                                         let __args = (<LvalueRef<i32>>::bind({
                                             if (choose != 0) {
                                                 (field_ptr!(
@@ -2149,13 +2153,13 @@ fn main_0() -> i32 {
                             {
                                 temporary!(__tmp_61: Value<Owner > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                                 {
-                                    {
+                                    _ = {
                                         let __args = (<LvalueRef<Const<i32>>>::bind(
                                             ({
                                                 Owner::value(LvalueRef::bind(temporary!(
                                                     __tmp_61,
                                                     Owner::constructor_1(__tmp_61.as_pointer())
-                                                )))
+                                                )))?
                                             })
                                             .const_cast(),
                                         ),);
@@ -2322,7 +2326,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_text = DestroyGuard::new(&text);
-    {
+    _ = {
         let __args = (Ptr::<i8>::from_string_literal(b"original"),);
         let (__it, __inserted) = Map::try_emplace(
             (strings.as_pointer()).bind_lvalue().as_pointer(),
@@ -2415,13 +2419,13 @@ fn main_0() -> i32 {
                 })
         })
     );
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl ConstructibleFrom<(), OrphanRuleMarker> for Temporary {
     fn construct_from(p: Ptr<Self>, __args: ()) {
         let () = __args;
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Temporary::constructor_1(__p.clone());
             __p
@@ -2444,7 +2448,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Item::constructor_2(
                 __p.clone(),
@@ -2470,7 +2474,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Held::constructor_2(__p.clone(), LvalueRef::bind((args).clone()));
             __p
@@ -2492,7 +2496,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Held::constructor_2(__p.clone(), LvalueRef::bind((args).clone()));
             __p
@@ -2514,7 +2518,7 @@ impl
         let (args_2, args_3) = __args;
         let a = a.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Held::constructor_3(__p.clone(), (args_2).clone(), (args_3.read()));
             __p
@@ -2524,7 +2528,7 @@ impl
 impl ConstructibleFrom<(), OrphanRuleMarker> for Nested {
     fn construct_from(p: Ptr<Self>, __args: ()) {
         let () = __args;
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Nested::constructor_1(__p.clone());
             __p
@@ -2540,7 +2544,7 @@ impl ConstructibleFrom<(RvalueRef<Option<Value<Temporary>>>,), OrphanRuleMarker>
     ) {
         let (args,) = __args;
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Option<Value<Temporary>>>();
             (__p.clone()).write(args.with_mut(|__v: &mut Option<Value<Temporary>>| __v.take()));
             __p
@@ -2562,7 +2566,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.const_cast();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Held::constructor_2(__p.clone(), LvalueRef::bind((args).clone()));
             __p
@@ -2593,7 +2597,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p =
                 ((p).to_any()).reinterpret_cast::<(Value<Option<Value<Noncopy>>>, Value<i32>)>();
             (__p.clone()).write((
@@ -2609,7 +2613,7 @@ impl
 impl ConstructibleFrom<(), OrphanRuleMarker> for Noncopy {
     fn construct_from(p: Ptr<Self>, __args: ()) {
         let () = __args;
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             (__p.clone()).write(<Self>::default());
             __p
@@ -2630,7 +2634,7 @@ impl
     ) {
         let (args,) = __args;
         let a = a.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Vec<i8>>();
             (__p.clone()).write({
                 let mut __bytes = (args).to_c_bytes();
@@ -2656,7 +2660,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Vec<i8>>();
             (__p.clone()).write(args.with_mut(|__v: &mut Vec<i8>| __v.take_chars()));
             __p

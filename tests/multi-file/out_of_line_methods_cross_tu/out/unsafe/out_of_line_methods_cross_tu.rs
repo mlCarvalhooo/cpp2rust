@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,9 +18,9 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const S);
-        return (*this).v;
+        return Ok((*this).v);
     }
 }
 #[repr(C)]
@@ -42,7 +43,7 @@ pub struct D {
 }
 impl D {}
 pub unsafe trait Base {
-    unsafe fn apply(&mut self, x: i32) -> i32;
+    unsafe fn apply(&mut self, x: i32) -> Result<i32, Exc>;
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -62,39 +63,39 @@ pub struct Pair {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn pair_diff_0(mut p: *const Pair) -> i32 {
-    return (((*p).first) - ((*p).second));
+pub unsafe fn pair_diff_0(mut p: *const Pair) -> Result<i32, Exc> {
+    return Ok((((*p).first) - ((*p).second)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(s, S::constructor_1(1));
-    assert!(((S::get(LvalueRef::bind(&raw const s),)) == (1)));
-    S::set(LvalueRef::bind(&raw mut s), 4);
-    assert!(((S::get(LvalueRef::bind(&raw const s),)) == (4)));
-    assert!(((S::add(LvalueRef::bind(&raw mut s), 2,)) == (6)));
+    assert!(((S::get(LvalueRef::bind(&raw const s),)?) == (1)));
+    S::set(LvalueRef::bind(&raw mut s), 4)?;
+    assert!(((S::get(LvalueRef::bind(&raw const s),)?) == (4)));
+    assert!(((S::add(LvalueRef::bind(&raw mut s), 2,)?) == (6)));
     object!(m, M::constructor_1(2));
     object!(n, M::constructor_2(RvalueRef::bind(&mut m)));
     assert!(((n.v) == (2)));
     object!(c, M::constructor_3(LvalueRef::bind(&n)));
     assert!(((c.v) == (3)));
-    assert!(((move_m_1(5,)) == (5)));
+    assert!(((move_m_1(5,)?) == (5)));
     object!(d, D::constructor_1());
     assert!((((d.n) == (0)) && ((d.p).is_null())));
     object!(derived, Derived::constructor_1(3));
     let mut base: *mut dyn Base = (&mut derived as *mut Derived);
-    assert!((((*base).apply(5,)) == (15)));
+    assert!((((*base).apply(5,)?) == (15)));
     let mut pair: Pair = Pair {
         first: 7,
         second: 3,
     };
-    assert!(((pair_sum_2((&mut pair as *mut Pair).cast_const(),)) == (10)));
-    assert!(((pair_diff_0((&mut pair as *mut Pair).cast_const(),)) == (4)));
-    return 0;
+    assert!(((pair_sum_2((&mut pair as *mut Pair).cast_const(),)?) == (10)));
+    assert!(((pair_diff_0((&mut pair as *mut Pair).cast_const(),)?) == (4)));
+    return Ok(0);
 }
 impl S {
     pub unsafe fn constructor_1(this: *mut Self, mut x: i32) {
@@ -132,16 +133,17 @@ impl Destructible for S {
     }
 }
 impl S {
-    pub unsafe fn set(this: LvalueRef<Self>, mut x: i32) {
+    pub unsafe fn set(this: LvalueRef<Self>, mut x: i32) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this).v = x;
+        Ok(())
     }
 }
 impl S {
-    pub unsafe fn add(this: LvalueRef<Self>, mut x: i32) -> i32 {
+    pub unsafe fn add(this: LvalueRef<Self>, mut x: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this).v += x;
-        return (*this).v;
+        return Ok((*this).v);
     }
 }
 impl M {}
@@ -153,18 +155,18 @@ impl Destructible for D {
         let this = (this.as_ptr() as *mut D);
     }
 }
-pub unsafe fn move_m_1(mut x: i32) -> i32 {
+pub unsafe fn move_m_1(mut x: i32) -> Result<i32, Exc> {
     object!(m, M::constructor_1(x));
     object!(n, M::constructor_2(RvalueRef::bind(&mut m)));
-    return n.v;
+    return Ok(n.v);
 }
 impl Derived {}
-pub unsafe fn pair_sum_2(mut p: *const Pair) -> i32 {
-    return (((*p).first) + ((*p).second));
+pub unsafe fn pair_sum_2(mut p: *const Pair) -> Result<i32, Exc> {
+    return Ok((((*p).first) + ((*p).second)));
 }
 unsafe impl Base for Derived {
-    unsafe fn apply(&mut self, x: i32) -> i32 {
-        return ((self.factor) * (x));
+    unsafe fn apply(&mut self, x: i32) -> Result<i32, Exc> {
+        return Ok(((self.factor) * (x)));
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

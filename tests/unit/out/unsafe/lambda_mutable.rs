@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,36 +11,36 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut start: i32 = 5;
-    let mut next: FnPtr<fn() -> i32> = lambda!(
+    let mut next: FnPtr<fn() -> Result<i32, Exc>> = lambda!(
         {
             let start: i32 = start;
         },
-        || -> i32 {
-            return start.postfix_inc();
+        || -> Result<i32, Exc> {
+            return Ok(start.postfix_inc());
         }
     );
-    assert!(((next.call()) == (5)));
-    assert!(((next.call()) == (6)));
-    assert!(((next.call()) == (7)));
+    assert!(((next.call()?) == (5)));
+    assert!(((next.call()?) == (6)));
+    assert!(((next.call()?) == (7)));
     assert!(((start) == (5)));
     let mut total: i32 = 0;
-    let mut accumulate: FnPtr<fn(i32) -> i32> = lambda!(
+    let mut accumulate: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let total: i32 = total;
         },
-        |mut x: i32| -> i32 {
+        |mut x: i32| -> Result<i32, Exc> {
             total += x;
-            return total;
+            return Ok(total);
         }
     );
-    assert!(((accumulate.call(1,)) == (1)));
-    assert!(((accumulate.call(2,)) == (3)));
+    assert!(((accumulate.call(1,)?) == (1)));
+    assert!(((accumulate.call(2,)?) == (3)));
     assert!(((total) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

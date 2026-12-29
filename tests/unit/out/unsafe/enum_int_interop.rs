@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -55,47 +56,47 @@ pub static mut entries_3: std::cell::LazyCell<[Entry; 3]> = std::cell::LazyCell:
         },
     ]
 });
-pub unsafe fn as_int_4(mut c: Color) -> i32 {
-    return (c as i32);
+pub unsafe fn as_int_4(mut c: Color) -> Result<i32, Exc> {
+    return Ok((c as i32));
 }
-pub unsafe fn classify_option_5(mut option: i32) -> i32 {
+pub unsafe fn classify_option_5(mut option: i32) -> Result<i32, Exc> {
     'switch: {
         match { option } {
             __v if __v == (Option_OPT_NONE as i32) => {
-                return -1_i32;
+                return Ok(-1_i32);
             }
             __v if __v == (Option_OPT_A as i32) => {
-                return 1;
+                return Ok(1);
             }
             __v if __v == (Option_OPT_B as i32) => {
-                return 2;
+                return Ok(2);
             }
             __v if __v == (Option_OPT_C as i32) => {
-                return 3;
+                return Ok(3);
             }
             _ => {
-                return 0;
+                return Ok(0);
             }
         }
     };
     panic!("ub: non-void function does not return a value")
 }
-pub unsafe fn make_color_6(mut n: i32) -> Color {
-    return ((n) as Color);
+pub unsafe fn make_color_6(mut n: i32) -> Result<Color, Exc> {
+    return Ok(((n) as Color));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut c: Color = Color_RED;
     assert!(((c as i32) == (Color_RED as i32)));
     assert!(((c as i32) == (0)));
     assert!(((c as i32) != (1)));
     if ((c as i32) == (Color_GREEN as i32)) {
-        return 1;
+        return Ok(1);
     }
     'switch: {
         match { (c as i32) } {
@@ -103,13 +104,13 @@ unsafe fn main_0() -> i32 {
                 break 'switch;
             }
             __v if __v == 1 => {
-                return 1;
+                return Ok(1);
             }
             __v if __v == 2 => {
-                return 2;
+                return Ok(2);
             }
             _ => {
-                return 99;
+                return Ok(99);
             }
         }
     };
@@ -120,7 +121,7 @@ unsafe fn main_0() -> i32 {
     c = ((2) as Color);
     assert!(((c as i32) == (Color_BLUE as i32)));
     assert!(((c as i32) == (2)));
-    c = make_color_6(1);
+    c = make_color_6(1)?;
     assert!(((c as i32) == (Color_GREEN as i32)));
     let mut cmp: Color = (((c as i32) + (1)) as Color);
     assert!(((cmp as i32) == (Color_BLUE as i32)));
@@ -131,11 +132,11 @@ unsafe fn main_0() -> i32 {
     assert!(((oi) == (10)));
     o = ((20) as Option);
     assert!(((o as i32) == (Option_OPT_B as i32)));
-    let mut rc: i32 = classify_option_5((o as i32));
+    let mut rc: i32 = classify_option_5((o as i32))?;
     assert!(((rc) == (2)));
-    rc = classify_option_5(20);
+    rc = classify_option_5(20)?;
     assert!(((rc) == (2)));
-    rc = classify_option_5((Option_OPT_C as i32));
+    rc = classify_option_5((Option_OPT_C as i32))?;
     assert!(((rc) == (3)));
     let mut t: Tag = Tag_TAG_ONE;
     assert!(((t as i32) == (1)));
@@ -147,10 +148,10 @@ unsafe fn main_0() -> i32 {
     'switch: {
         match { (t as i32) } {
             __v if __v == (Tag_TAG_ZERO as i32) => {
-                return 90;
+                return Ok(90);
             }
             __v if __v == 1 => {
-                return 91;
+                return Ok(91);
             }
             __v if __v == 2 => {
                 break 'switch;
@@ -196,7 +197,7 @@ unsafe fn main_0() -> i32 {
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut entries_3))[(2) as usize].opt as i32)
             == (Option_OPT_C as i32))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const global_color_0);

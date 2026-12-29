@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -31,10 +32,10 @@ pub struct Slot {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: Slot = <Slot>::default();
     a.tag = Tag_enum_T_NUM_S;
     a.payload.signed_n = (-7_i32 as i64);
@@ -56,6 +57,6 @@ unsafe fn main_0() -> i32 {
     e.tag = Tag_enum_T_REF;
     e.payload.handle = ((&mut x as *mut i32) as *mut ::libc::c_void);
     assert!(((e.payload.handle) == ((&mut x as *mut i32) as *mut ::libc::c_void)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

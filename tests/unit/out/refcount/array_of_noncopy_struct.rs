@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -35,9 +37,9 @@ impl NonCopy {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let arr: Value<Box<[NonCopy]>> = Rc::new(RefCell::new(
         (0..3).map(|_| ZeroInitialization::zero_init()).collect(),
     ));
@@ -55,6 +57,6 @@ fn main_0() -> i32 {
     assert!(((({ ((*arr.borrow())[(1) as usize].data).element((0_usize)) }).read()) == 42));
     assert!(({ (*arr.borrow())[(2) as usize].tag } == 0));
     assert!(({ (((*arr.borrow())[(2) as usize].data).size() == 0_usize) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

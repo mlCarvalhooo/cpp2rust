@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,11 +22,11 @@ pub struct Point {
     #[offset(8)]
     pub y: f64,
 }
-pub fn take_1(mut value: i32, mut seen: Ptr<i32>) -> i32 {
+pub fn take_1(mut value: i32, mut seen: Ptr<i32>) -> Result<i32, Exc> {
     seen.write(value);
-    return value;
+    return Ok(value);
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(0));
     let mut old: i32 = (*x.borrow_mut()).postfix_inc();
     assert!(({ (old == 0) && ((*x.borrow()) == 1) }));
@@ -77,7 +79,7 @@ pub fn test_2() {
         })
     );
     let seen: Value<i32> = Rc::new(RefCell::new(0));
-    let mut passed: i32 = ({ take_1({ (*x.borrow_mut()).postfix_inc() }, (seen.as_pointer())) });
+    let mut passed: i32 = ({ take_1({ (*x.borrow_mut()).postfix_inc() }, (seen.as_pointer()))? });
     assert!(({ ((passed == 4) && ((*seen.borrow()) == 4)) && ((*x.borrow()) == 5) }));
     let mut sum: i32 = 0;
     {
@@ -90,8 +92,9 @@ pub fn test_2() {
         }
     }
     assert!((sum == 3));
+    Ok(())
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     let mut n: i32 = 3;
     let mut iterations: i32 = 0;
     'loop_: while (n.postfix_dec() != 0) {
@@ -119,15 +122,16 @@ pub fn test_3() {
         (({ (q).clone() } == { a.decay().offset((1) as isize) })
             && ({ (p).clone() } == { a.decay() }))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_2() });
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_2()? });
+    ({ test_3()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = global_counter_0.with(|_| ());

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,20 +11,20 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static made_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn make_1(__return: Ptr<Vec<i8>>, mut s: Ptr<i8>) {
+pub fn make_1(__return: Ptr<Vec<i8>>, mut s: Ptr<i8>) -> Result<(), Exc> {
     (*made_0.with(Value::clone).borrow_mut()).prefix_inc();
     __return.write({
         let mut __bytes = (s).to_c_bytes();
         __bytes.push(0);
         __bytes
     });
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut vec_, (CxxVector<u8>), |vec_| CxxVector::construct(
         (vec_),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -39,8 +41,8 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_str = DestroyGuard::new(&str);
-    write!(libcc2rs::cout(), "{:} a", i,);
-    libcc2rs::cout().write_all(
+    _ = write!(libcc2rs::cout(), "{:} a", i,);
+    _ = libcc2rs::cout().write_all(
         &([
             (&[((vec_).element((0_usize)).read()) as u8] as &[u8]),
             (&[((vec_).element((1_usize)).read()) as u8] as &[u8]),
@@ -56,8 +58,8 @@ fn main_0() -> i32 {
         ]
         .concat()),
     );
-    write!(libcc2rs::cout(), "0x{:x}", 27,);
-    libcc2rs::cout().write_all(
+    _ = write!(libcc2rs::cout(), "0x{:x}", 27,);
+    _ = libcc2rs::cout().write_all(
         &([
             (b" a\xc3\xa7ordas?" as &[u8]),
             (&[('\n' as i8) as u8] as &[u8]),
@@ -65,9 +67,9 @@ fn main_0() -> i32 {
         ]
         .concat()),
     );
-    write!(libcc2rs::cout(), "{:x}.\n", i,);
-    write!(libcc2rs::cout(), "Hello, World!\n",);
-    libcc2rs::cout().write_all(
+    _ = write!(libcc2rs::cout(), "{:x}.\n", i,);
+    _ = write!(libcc2rs::cout(), "Hello, World!\n",);
+    _ = libcc2rs::cout().write_all(
         &([
             (&[((vec_).element((0_usize)).read()) as u8] as &[u8]),
             (&[('\n' as i8) as u8] as &[u8]),
@@ -78,7 +80,7 @@ fn main_0() -> i32 {
     );
     {
         temporary!(__tmp_0: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        libcc2rs::cout().write_all(
+        _ = libcc2rs::cout().write_all(
             &([
                 (&(*temporary!(
                     __tmp_0,
@@ -86,7 +88,7 @@ fn main_0() -> i32 {
                         make_1(
                             __tmp_0.as_pointer(),
                             Ptr::<i8>::from_string_literal(b"once"),
-                        )
+                        )?
                     })
                 )
                 .upgrade()
@@ -104,14 +106,14 @@ fn main_0() -> i32 {
     };
     {
         temporary!(__tmp_1: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
-        libcc2rs::cout().write_all(
+        _ = libcc2rs::cout().write_all(
             &(*temporary!(
                 __tmp_1,
                 ({
                     make_1(
                         __tmp_1.as_pointer(),
                         Ptr::<i8>::from_string_literal(b"alone"),
-                    )
+                    )?
                 })
             )
             .upgrade()
@@ -124,11 +126,11 @@ fn main_0() -> i32 {
             .collect::<Vec<u8>>(),
         );
     };
-    write!(libcc2rs::cout(), "\n",);
+    _ = write!(libcc2rs::cout(), "\n",);
     assert!((made_0.with(|rc| *rc.borrow()) == 2));
     let mut bytes: Ptr<i8> = Ptr::<i8>::from_string_literal(b"\xe9\xc3\xa9");
     let mut ubytes: Ptr<u8> = bytes.reinterpret_cast::<u8>();
-    libcc2rs::cout().write_all(
+    _ = libcc2rs::cout().write_all(
         &([
             (&(bytes).to_c_u8_bytes() as &[u8]),
             (&[('|' as i8) as u8] as &[u8]),
@@ -139,7 +141,7 @@ fn main_0() -> i32 {
         ]
         .concat()),
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = made_0.with(|_| ());

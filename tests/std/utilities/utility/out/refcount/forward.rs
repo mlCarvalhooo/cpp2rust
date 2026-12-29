@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,11 +8,12 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut source: i32 = 1;
     let mut target: i32 = source;
     assert!((target == 1));
     assert!((source == 1));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -23,7 +26,7 @@ pub struct p9_move_trivially_copyable_Point {
     #[offset(4)]
     pub y: i32,
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut source: p9_move_trivially_copyable_Point =
         p9_move_trivially_copyable_Point { x: 1, y: 2 };
     let mut target: p9_move_trivially_copyable_Point = source;
@@ -52,6 +55,7 @@ pub fn test_1() {
             && ((points).element((0_usize)).with(|__s| __s.y) == 6))
     );
     assert!((({ (*element.borrow()).x } == 5) && ({ (*element.borrow()).y } == 6)));
+    Ok(())
 }
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(4)]
@@ -69,7 +73,7 @@ impl p10_move_constructor_A {
         field!(other, value).write(0);
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     object!(source, p10_move_constructor_A::constructor_1(1));
     object!(
         target,
@@ -84,16 +88,17 @@ pub fn test_2() {
     CxxVector::push_back((&mut values), (element.as_pointer()).bind_rvalue());
     assert!(((values).element((0_usize)).with(|__s| __s.value) == 2));
     assert!(({ (*element.borrow()).value } == 0));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for p9_move_trivially_copyable_Point {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

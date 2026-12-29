@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let str: Value<Vec<i8>> = Rc::new(RefCell::new({
         let mut __bytes = (Ptr::<i8>::from_string_literal(b"Hello, world!\n")).to_c_bytes();
         __bytes.push(0);
@@ -27,7 +29,7 @@ fn main_0() -> i32 {
                 .expect("Failed to open file"),
         ));
         let _dtor_ofs = DestroyGuard::new(&ofs);
-        {
+        _ = {
             temporary!(__tmp_1: Value<RandomAccessIterator<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             temporary!(__tmp_3: Value<RandomAccessIterator<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             match (
@@ -61,13 +63,13 @@ fn main_0() -> i32 {
                     }
                     (__tmp_4).with(|__out| {
                         let mut __out: &::std::fs::File = __out;
-                        __out.write_all(&__bytes)
+                        _ = __out.write_all(&__bytes);
                     });
                     ((__tmp_4).clone())
                 }
             }
         };
-        write!(ofs.as_pointer(), "{:}", 42,);
+        _ = write!(ofs.as_pointer(), "{:}", 42,);
     }
     let mut f: Ptr<CFile> = match CFile::open(
         &(file.decay()).to_c_u8_bytes(),
@@ -83,7 +85,7 @@ fn main_0() -> i32 {
         (::std::mem::size_of::<[i8; 32]>()),
         ((f).clone()),
     );
-    {
+    _ = {
         let __r = (f).with(|__f| __f.close());
         (f).delete();
         __r
@@ -95,13 +97,13 @@ fn main_0() -> i32 {
                 && (((*buf.borrow())[(15) as usize] as i32) == (('2' as i8) as i32))
         })
     );
-    match (file.decay()).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+    _ = match (file.decay()).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
         Ok(()) => 0,
         Err(__e) => {
             libcc2rs::cpp2rust_errno().write(__e as i32);
             -1
         }
     };
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

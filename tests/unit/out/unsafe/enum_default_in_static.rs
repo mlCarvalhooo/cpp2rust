@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -22,16 +23,16 @@ pub static mut config_0: std::cell::LazyCell<Config> =
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut config_0)).count) == (0)));
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut config_0)).mode as u32)
             == ((Mode_MODE_NONE as i32) as u32))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const config_0);

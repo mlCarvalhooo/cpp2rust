@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,9 +18,9 @@ pub struct C {
     __empty: u8,
 }
 impl C {
-    pub unsafe fn get(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn get(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut C);
-        return (*std::cell::LazyCell::force_mut(&mut *&raw mut inner_const_0));
+        return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut inner_const_0)));
     }
 }
 pub static mut inner_const_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 2 });
@@ -34,20 +35,20 @@ pub struct S {
     __empty: u8,
 }
 impl S {
-    pub unsafe fn f() -> i32 {
-        return (*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2));
+    pub unsafe fn f() -> Result<i32, Exc> {
+        return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)));
     }
 }
 pub static mut counter_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 10 });
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut c: C = <C>::default();
-    assert!(((C::get(LvalueRef::bind(&raw mut c),)) == (1)));
+    assert!(((C::get(LvalueRef::bind(&raw mut c),)?) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut inner_const_1)) == (2)));
     let mut s: S = <S>::default();
     let mut p: *mut S = (&mut s as *mut S);
@@ -60,9 +61,9 @@ unsafe fn main_0() -> i32 {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)) += 5;
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)) == (25)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut counter_2)) == (25)));
-    assert!(((S::f()) == (25)));
-    assert!(((S::f()) == (25)));
-    return 0;
+    assert!(((S::f()?) == (25)));
+    assert!(((S::f()?) == (25)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const inner_const_0);

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_getpwuid_0() {
+pub fn test_getpwuid_0() -> Result<(), Exc> {
     let mut pw: Ptr<libcc2rs::Passwd> = match nix::unistd::User::from_uid(
         nix::unistd::Uid::from_raw((nix::unistd::geteuid().as_raw())),
     ) {
@@ -26,9 +28,10 @@ pub fn test_getpwuid_0() {
             > 0_usize)
     );
     assert!((!((pw.with(|__s| __s.pw_dir.clone())).is_null())));
-    printf!(b"%s\n", pw.with(|__s| __s.pw_name.clone()));
+    _ = printf!(b"%s\n", pw.with(|__s| __s.pw_name.clone()));
+    Ok(())
 }
-pub fn test_getpwuid_missing_1() {
+pub fn test_getpwuid_missing_1() -> Result<(), Exc> {
     libcc2rs::cpp2rust_errno().write(0);
     let mut pw: Ptr<libcc2rs::Passwd> = match nix::unistd::User::from_uid(
         nix::unistd::Uid::from_raw((2147483646 as ::libc::uid_t)),
@@ -42,8 +45,9 @@ pub fn test_getpwuid_missing_1() {
     };
     assert!(((pw).is_null()));
     assert!(((libcc2rs::cpp2rust_errno().read()) == 0));
+    Ok(())
 }
-pub fn test_getpwuid_r_2() {
+pub fn test_getpwuid_r_2() -> Result<(), Exc> {
     let pw: Value<libcc2rs::Passwd> = Rc::new(RefCell::new(Default::default()));
     let buf: Value<Box<[i8]>> =
         Rc::new(RefCell::new((0..4096).map(|_| 0_i8).collect::<Box<[i8]>>()));
@@ -129,9 +133,10 @@ pub fn test_getpwuid_r_2() {
             }
         } == 0)
     );
-    printf!(b"%s\n", { (*pw.borrow()).pw_name.clone() });
+    _ = printf!(b"%s\n", { (*pw.borrow()).pw_name.clone() });
+    Ok(())
 }
-pub fn test_getpwuid_r_erange_3() {
+pub fn test_getpwuid_r_erange_3() -> Result<(), Exc> {
     let pw: Value<libcc2rs::Passwd> = Rc::new(RefCell::new(Default::default()));
     let tiny: Value<Box<[i8]>> = Rc::new(RefCell::new((0..1).map(|_| 0_i8).collect::<Box<[i8]>>()));
     let result: Value<Ptr<libcc2rs::Passwd>> =
@@ -182,16 +187,17 @@ pub fn test_getpwuid_r_erange_3() {
         } == libc::ERANGE)
     );
     assert!(({ ((*result.borrow()).is_null()) }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_getpwuid_0() });
-    ({ test_getpwuid_missing_1() });
-    ({ test_getpwuid_r_2() });
-    ({ test_getpwuid_r_erange_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_getpwuid_0()? });
+    ({ test_getpwuid_missing_1()? });
+    ({ test_getpwuid_r_2()? });
+    ({ test_getpwuid_r_erange_3()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

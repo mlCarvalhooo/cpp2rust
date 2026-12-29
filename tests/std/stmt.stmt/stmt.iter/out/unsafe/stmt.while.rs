@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -23,10 +24,10 @@ impl p2_condition_variable_created_each_iteration_ConvertsToBool {
         (&raw mut (*this).value).write(value);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)).prefix_inc();
     }
-    pub unsafe fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub unsafe fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this =
             (this.as_ptr() as *const p2_condition_variable_created_each_iteration_ConvertsToBool);
-        return (((*this).value) != (0));
+        return Ok((((*this).value) != (0)));
     }
 }
 impl Destructible for p2_condition_variable_created_each_iteration_ConvertsToBool {
@@ -36,7 +37,7 @@ impl Destructible for p2_condition_variable_created_each_iteration_ConvertsToBoo
         (*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_1)).prefix_inc();
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut remaining: i32 = 2;
     let mut iterations: i32 = 0;
     'loop_: loop {
@@ -44,9 +45,9 @@ pub unsafe fn test_2() {
             condition,
             p2_condition_variable_created_each_iteration_ConvertsToBool::constructor_1(remaining)
         );
-        if !(p2_condition_variable_created_each_iteration_ConvertsToBool::to_bool(LvalueRef::bind(
-            &raw const condition,
-        ))) {
+        if !(p2_condition_variable_created_each_iteration_ConvertsToBool::to_bool(
+            LvalueRef::bind(&raw const condition),
+        )?) {
             break;
         }
         iterations.prefix_inc();
@@ -60,6 +61,7 @@ pub unsafe fn test_2() {
     assert!(((iterations) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_0)) == (3)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_1)) == (3)));
+    Ok(())
 }
 pub static mut ctorCount_3: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut dtorCount_4: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
@@ -77,9 +79,9 @@ impl p2_continue_destroys_condition_variable_ConvertsToBool {
         (&raw mut (*this).value).write(value);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_3)).prefix_inc();
     }
-    pub unsafe fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub unsafe fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p2_continue_destroys_condition_variable_ConvertsToBool);
-        return (((*this).value) != (0));
+        return Ok((((*this).value) != (0)));
     }
 }
 impl Destructible for p2_continue_destroys_condition_variable_ConvertsToBool {
@@ -88,7 +90,7 @@ impl Destructible for p2_continue_destroys_condition_variable_ConvertsToBool {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_4)).prefix_inc();
     }
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     let mut remaining: i32 = 3;
     let mut continued: i32 = 0;
     let mut completed: i32 = 0;
@@ -99,7 +101,7 @@ pub unsafe fn test_5() {
         );
         if !(p2_continue_destroys_condition_variable_ConvertsToBool::to_bool(LvalueRef::bind(
             &raw const condition,
-        ))) {
+        ))?) {
             break;
         }
         remaining.prefix_dec();
@@ -110,24 +112,25 @@ pub unsafe fn test_5() {
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_3)) == (2)));
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_4)) == (1)));
         completed.prefix_inc();
-        break;
+        break 'loop_;
     }
     assert!(((continued) == (1)));
     assert!(((completed) == (1)));
     assert!(((remaining) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut ctorCount_3)) == (2)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut dtorCount_4)) == (2)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_2();
-    test_5();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_2()?;
+    test_5()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const ctorCount_0);

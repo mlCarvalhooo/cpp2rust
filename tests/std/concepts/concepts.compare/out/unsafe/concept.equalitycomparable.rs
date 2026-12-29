@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,22 +22,22 @@ impl p1_3_not_equal_Meters {
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_3_not_equal_Meters>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_3_not_equal_Meters);
         let other = (other.as_ptr() as *const p1_3_not_equal_Meters);
-        return (((*this).value) == ((*other).value));
+        return Ok((((*this).value) == ((*other).value)));
     }
     pub unsafe fn operator_ne(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_3_not_equal_Meters>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_3_not_equal_Meters);
         let other = (other.as_ptr() as *const p1_3_not_equal_Meters);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut not_equal_calls_0)).prefix_inc();
-        return (((*this).value) != ((*other).value));
+        return Ok((((*this).value) != ((*other).value)));
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut three: p1_3_not_equal_Meters = p1_3_not_equal_Meters { value: 3 };
     let mut also_three: p1_3_not_equal_Meters = p1_3_not_equal_Meters { value: 3 };
     let mut four: p1_3_not_equal_Meters = p1_3_not_equal_Meters { value: 4 };
@@ -44,21 +45,22 @@ pub unsafe fn test_1() {
         (p1_3_not_equal_Meters::operator_eq(
             LvalueRef::bind(&raw const three),
             LvalueRef::bind(&also_three),
-        ))
+        )?)
     );
     assert!(
         (!(p1_3_not_equal_Meters::operator_ne(
             LvalueRef::bind(&raw const three),
             LvalueRef::bind(&also_three),
-        )))
+        )?))
     );
     assert!(
         (p1_3_not_equal_Meters::operator_ne(
             LvalueRef::bind(&raw const three),
             LvalueRef::bind(&four),
-        ))
+        )?)
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut not_equal_calls_0)) == (2)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -69,23 +71,26 @@ pub struct p1_2_reversed_operands_Meters {
     pub value: i32,
 }
 impl p1_2_reversed_operands_Meters {
-    pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, other: LvalueRef<Const<i32>>) -> bool {
+    pub unsafe fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        other: LvalueRef<Const<i32>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_2_reversed_operands_Meters);
         let other = (other.as_ptr() as *const i32);
-        return (((*this).value) == (*other));
+        return Ok((((*this).value) == (*other)));
     }
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut three: p1_2_reversed_operands_Meters = p1_2_reversed_operands_Meters { value: 3 };
     {
         temporary!(__tmp_0: i32 = ZeroInitialization::zero_init());
         assert!(
             ({
-                temporary!(__tmp_0 = 3);
+                _ = temporary!(__tmp_0 = 3);
                 p1_2_reversed_operands_Meters::operator_eq(
                     LvalueRef::bind(&raw const three),
                     LvalueRef::bind(&mut __tmp_0),
-                )
+                )?
             })
         )
     };
@@ -93,11 +98,11 @@ pub unsafe fn test_2() {
         temporary!(__tmp_1: i32 = ZeroInitialization::zero_init());
         assert!(
             ({
-                temporary!(__tmp_1 = 3);
+                _ = temporary!(__tmp_1 = 3);
                 p1_2_reversed_operands_Meters::operator_eq(
                     LvalueRef::bind(&raw const three),
                     LvalueRef::bind(&mut __tmp_1),
-                )
+                )?
             })
         )
     };
@@ -105,11 +110,11 @@ pub unsafe fn test_2() {
         temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
         assert!(
             (!({
-                temporary!(__tmp_2 = 4);
+                _ = temporary!(__tmp_2 = 4);
                 p1_2_reversed_operands_Meters::operator_eq(
                     LvalueRef::bind(&raw const three),
                     LvalueRef::bind(&mut __tmp_2),
-                )
+                )?
             }))
         )
     };
@@ -117,14 +122,15 @@ pub unsafe fn test_2() {
         temporary!(__tmp_3: i32 = ZeroInitialization::zero_init());
         assert!(
             (!({
-                temporary!(__tmp_3 = 4);
+                _ = temporary!(__tmp_3 = 4);
                 p1_2_reversed_operands_Meters::operator_eq(
                     LvalueRef::bind(&raw const three),
                     LvalueRef::bind(&mut __tmp_3),
-                )
+                )?
             }))
         )
     };
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -135,13 +141,16 @@ pub struct p1_different_types_Meters {
     pub value: i32,
 }
 impl p1_different_types_Meters {
-    pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, other: LvalueRef<Const<i32>>) -> bool {
+    pub unsafe fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        other: LvalueRef<Const<i32>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_different_types_Meters);
         let other = (other.as_ptr() as *const i32);
-        return (((*this).value) == (*other));
+        return Ok((((*this).value) == (*other)));
     }
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     object!(lengths, (CxxVector<p1_different_types_Meters>), |lengths| {
         Constructor::construct(
             (lengths),
@@ -230,6 +239,7 @@ pub unsafe fn test_3() {
             ))
         )
     };
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -243,18 +253,18 @@ impl p1_not_equal_only_Code {
     pub unsafe fn operator_ne(
         this: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_not_equal_only_Code>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const p1_not_equal_only_Code);
         let other = (other.as_ptr() as *const p1_not_equal_only_Code);
-        return (((*this).value) != ((*other).value));
+        return Ok((((*this).value) != ((*other).value)));
     }
 }
 const _: () = assert!(!(false), "!std::equality_comparable<Code>");
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     let mut a: p1_not_equal_only_Code = p1_not_equal_only_Code { value: 1 };
     let mut b: p1_not_equal_only_Code = p1_not_equal_only_Code { value: 2 };
     assert!(
-        (p1_not_equal_only_Code::operator_ne(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))
+        (p1_not_equal_only_Code::operator_ne(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?)
     );
     assert!(
         (!({
@@ -262,22 +272,23 @@ pub unsafe fn test_4() {
             p1_not_equal_only_Code::operator_ne(
                 LvalueRef::bind(&raw const a),
                 LvalueRef::bind(_other),
-            )
+            )?
         }))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_2();
-    test_3();
-    test_4();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    test_4()?;
+    return Ok(0);
 }
 impl Cpp17EqualityComparable<i32, LvalueRef<Self>, LvalueRef<Const<i32>>>
     for p1_different_types_Meters
@@ -286,10 +297,10 @@ impl Cpp17EqualityComparable<i32, LvalueRef<Self>, LvalueRef<Const<i32>>>
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Self>, b: LvalueRef<Const<i32>>) {
         let a = (a.as_ptr() as *mut Self);
         let b = (b.as_ptr() as *const i32);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p1_different_types_Meters {

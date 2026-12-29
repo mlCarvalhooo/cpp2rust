@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -15,34 +16,38 @@ use std::rc::Rc;
 pub struct Pod {
     pub v: i32,
 }
-pub unsafe fn zero_0() -> *mut i32 {
-    return std::ptr::null_mut();
+pub unsafe fn zero_0() -> Result<*mut i32, Exc> {
+    return Ok(std::ptr::null_mut());
 }
-pub unsafe fn zero_1() -> i64 {
-    return 0_i64;
+pub unsafe fn zero_1() -> Result<i64, Exc> {
+    return Ok(0_i64);
 }
-pub unsafe fn destroy_2(mut p: *mut i32) {}
-pub unsafe fn destroy_3(mut p: *mut Pod) {}
+pub unsafe fn destroy_2(mut p: *mut i32) -> Result<(), Exc> {
+    Ok(())
+}
+pub unsafe fn destroy_3(mut p: *mut Pod) -> Result<(), Exc> {
+    Ok(())
+}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut i: i32 = 0_i32;
     let mut d: f64 = 0_f64;
-    let mut p: *mut i32 = zero_0();
+    let mut p: *mut i32 = zero_0()?;
     assert!(((i) == (0)));
     assert!(((d) == (0_f64)));
     assert!(((p).is_null()));
-    assert!(((zero_1()) == (0_i64)));
+    assert!(((zero_1()?) == (0_i64)));
     let mut x: i32 = 5;
-    destroy_2((&mut x as *mut i32));
+    destroy_2((&mut x as *mut i32))?;
     assert!(((x) == (5)));
     let mut pod: Pod = Pod { v: 7 };
-    destroy_3((&mut pod as *mut Pod));
+    destroy_3((&mut pod as *mut Pod))?;
     assert!(((pod.v) == (7)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

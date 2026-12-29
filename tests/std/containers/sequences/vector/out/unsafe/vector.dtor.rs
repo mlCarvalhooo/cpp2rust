@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -44,7 +45,7 @@ impl Holder {
         Constructor::construct((&raw mut (*this).items), ());
     }
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) = 0;
     {
         object!(v, (CxxVector<Counted>), |v| Constructor::construct(
@@ -54,8 +55,9 @@ pub unsafe fn test_1() {
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) == (0)));
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) == (3)));
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     {
         object!(h, (Holder), |h| {
             Constructor::construct((&raw mut (*h).items), ((2_usize),));
@@ -63,8 +65,9 @@ pub unsafe fn test_2() {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) = 0;
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) == (2)));
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) = 0;
     let mut p: *mut CxxVector<Counted> = {
         let __p: *mut CxxVector<Counted> = Box::leak(Box::new(<CxxVector<Counted>>::zero_init()));
@@ -75,18 +78,19 @@ pub unsafe fn test_3() {
     Destructible::destroy((p).bind_lvalue());
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_0)) == (4)));
     c_free((p as *mut ::libc::c_void));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_2();
-    test_3();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

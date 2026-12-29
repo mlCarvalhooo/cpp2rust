@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,7 +18,7 @@ pub struct p6_array_of_pointers_to_data_members_HasThreeInts {
     pub second: i32,
     pub third: i32,
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut members: [DataMemberPointer; 3] = [
         DataMemberPointer::from_offset(::std::mem::offset_of!(
             p6_array_of_pointers_to_data_members_HasThreeInts,
@@ -85,15 +86,16 @@ pub unsafe fn test_0() {
             .cast::<i32>())
             == (6))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

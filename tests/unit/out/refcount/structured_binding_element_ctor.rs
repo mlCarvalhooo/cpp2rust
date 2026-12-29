@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -60,18 +62,18 @@ impl Two {
         Elem::constructor_3(field_ptr!(this, b), RvalueRef::bind(field_ptr!(_a0, b)));
     }
 }
-pub fn make_two_2(__return: Ptr<Two>) {
+pub fn make_two_2(__return: Ptr<Two>) -> Result<(), Exc> {
     {
         Elem::constructor_1(field_ptr!(__return.clone(), a), 1);
         Elem::constructor_1(field_ptr!(__return.clone(), b), 2);
     };
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(t, (Two), |t| {
         Elem::constructor_1(field_ptr!(t.clone(), a), 1);
         Elem::constructor_1(field_ptr!(t.clone(), b), 2);
@@ -102,7 +104,7 @@ fn main_0() -> i32 {
     let mut before_copies: i32 = copies_0.with(|rc| *rc.borrow());
     let mut before_moves: i32 = moves_1.with(|rc| *rc.borrow());
     object!(__decomp_6, (Two), |__decomp_6| ({
-        make_two_2(__decomp_6.clone())
+        make_two_2(__decomp_6.clone())?
     }));
     assert!((copies_0.with(|rc| *rc.borrow()) == before_copies));
     assert!((moves_1.with(|rc| *rc.borrow()) == before_moves));
@@ -151,7 +153,7 @@ fn main_0() -> i32 {
     assert!((copies_0.with(|rc| *rc.borrow()) == (before_copies + 2)));
     assert!(({ (*x.upgrade().deref()).v } == ({ (*(*p.borrow()).0.borrow()).v } + 100)));
     assert!(({ (*y.upgrade().deref()).v } == ({ (*(*p.borrow()).1.borrow()).v } + 100)));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Elem {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

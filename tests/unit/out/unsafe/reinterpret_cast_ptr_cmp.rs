@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -34,7 +35,7 @@ pub struct P {
     pub a: *mut i32,
     pub arr: [*mut i32; 3],
 }
-pub unsafe fn typed_0() {
+pub unsafe fn typed_0() -> Result<(), Exc> {
     let mut w: W = <W>::default();
     let mut p: *mut S = (&mut w.arr[(2) as usize] as *mut S);
     let mut q: *mut S = ((((&mut w as *mut W) as *mut libc::c_char)
@@ -81,21 +82,22 @@ pub unsafe fn typed_0() {
         )) as *mut *mut i32)
             == (b))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut i1: i32 = 42;
     let mut ptr1: *mut i32 = (&mut i1 as *mut i32);
     let mut ptr2: *mut libc::c_char = ((&mut i1 as *mut i32) as *mut libc::c_char);
     let mut vptr1: *mut ::libc::c_void = (ptr1 as *mut ::libc::c_void);
     let mut vptr2: *mut ::libc::c_void = (ptr2 as *mut ::libc::c_void);
     assert!(((vptr1) == (vptr2)));
-    typed_0();
-    return 0;
+    typed_0()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

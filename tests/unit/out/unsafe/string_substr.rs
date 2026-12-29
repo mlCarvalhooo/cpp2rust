@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,13 +19,16 @@ pub struct Text {
 pub unsafe fn receiver_0(
     s: LvalueRef<Vec<libc::c_char>>,
     calls: LvalueRef<i32>,
-) -> LvalueRef<Vec<libc::c_char>> {
+) -> Result<LvalueRef<Vec<libc::c_char>>, Exc> {
     let s = (s.as_ptr() as *mut Vec<libc::c_char>);
     let calls = (calls.as_ptr() as *mut i32);
     (*calls).prefix_inc();
-    return LvalueRef::bind(s);
+    return Ok(LvalueRef::bind(s));
 }
-pub unsafe fn temporary_1(__return: *mut Vec<libc::c_char>, calls: LvalueRef<i32>) {
+pub unsafe fn temporary_1(
+    __return: *mut Vec<libc::c_char>,
+    calls: LvalueRef<i32>,
+) -> Result<(), Exc> {
     let calls = (calls.as_ptr() as *mut i32);
     (*calls).prefix_inc();
     __return.write(
@@ -37,15 +41,15 @@ pub unsafe fn temporary_1(__return: *mut Vec<libc::c_char>, calls: LvalueRef<i32
         )
         .to_vec(),
     );
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut s: Vec<libc::c_char> = std::slice::from_raw_parts(
         (c"hello".as_ptr()),
         (0..)
@@ -57,7 +61,7 @@ unsafe fn main_0() -> i32 {
     let _dtor_s = DestroyGuard::new(&raw mut s);
     let mut calls: i32 = 0;
     let mut out: Vec<libc::c_char> = match (
-        (((receiver_0(LvalueRef::bind(&mut s), LvalueRef::bind(&mut calls))).as_ptr()
+        (((receiver_0(LvalueRef::bind(&mut s), LvalueRef::bind(&mut calls))?).as_ptr()
             as *mut Vec<libc::c_char>) as *const Vec<libc::c_char>),
         { (calls as usize) },
     ) {
@@ -75,7 +79,7 @@ unsafe fn main_0() -> i32 {
         (calls),
     );
     calls = 0;
-    {
+    _ = {
         temporary!(__tmp_4: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_2: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
@@ -83,7 +87,7 @@ unsafe fn main_0() -> i32 {
                 (&mut (*(temporary!(
                     __tmp_2 = match ((temporary!(
                         __tmp_4,
-                        temporary_1(&raw mut __tmp_4, LvalueRef::bind(&mut calls),)
+                        temporary_1(&raw mut __tmp_4, LvalueRef::bind(&mut calls),)?
                     ) as *const Vec<libc::c_char>),)
                     {
                         (__tmp_3,) => {
@@ -106,7 +110,7 @@ unsafe fn main_0() -> i32 {
         ((out).as_ptr()),
         (calls),
     );
-    {
+    _ = {
         temporary!(__tmp_5: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             out = std::mem::replace(
@@ -134,7 +138,7 @@ unsafe fn main_0() -> i32 {
         ((out).as_ptr()),
         ((s).as_ptr()),
     );
-    {
+    _ = {
         temporary!(__tmp_7: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             out = std::mem::replace(
@@ -170,7 +174,7 @@ unsafe fn main_0() -> i32 {
         ((s).as_ptr()),
     );
     let mut p: *const Vec<libc::c_char> = (&mut s as *mut Vec<libc::c_char>).cast_const();
-    {
+    _ = {
         temporary!(__tmp_9: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             out = std::mem::replace(
@@ -191,7 +195,7 @@ unsafe fn main_0() -> i32 {
         c"pointer: %s\n".as_ptr() as *const libc::c_char,
         ((out).as_ptr()),
     );
-    {
+    _ = {
         temporary!(__tmp_14: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_12: Vec<libc::c_char> = ZeroInitialization::zero_init());
         temporary!(__tmp_10: Vec<libc::c_char> = ZeroInitialization::zero_init());
@@ -244,7 +248,7 @@ unsafe fn main_0() -> i32 {
         c"nested: %s\n".as_ptr() as *const libc::c_char,
         ((out).as_ptr()),
     );
-    {
+    _ = {
         temporary!(__tmp_15: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             out = std::mem::replace(
@@ -276,7 +280,7 @@ unsafe fn main_0() -> i32 {
     .to_vec();
     let _dtor_field = DestroyGuard::new(&raw mut field);
     let mut text: Text = Text { value: &mut field };
-    {
+    _ = {
         temporary!(__tmp_17: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             out = std::mem::replace(
@@ -329,7 +333,7 @@ unsafe fn main_0() -> i32 {
         )
     });
     let mut index: usize = 0_usize;
-    {
+    _ = {
         temporary!(__tmp_19: Vec<libc::c_char> = ZeroInitialization::zero_init());
         {
             out = std::mem::replace(
@@ -357,6 +361,6 @@ unsafe fn main_0() -> i32 {
         ((out).as_ptr()),
         (index),
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

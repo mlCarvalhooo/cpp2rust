@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -110,7 +112,7 @@ impl State {
         CxxVector::construct((field_ptr!(this, rows)), ());
     }
 }
-pub fn sum_0(mut p: Ptr<i32>, mut n: i32) -> i32 {
+pub fn sum_0(mut p: Ptr<i32>, mut n: i32) -> Result<i32, Exc> {
     let mut s: i32 = 0;
     {
         let mut i: i32 = 0;
@@ -121,9 +123,9 @@ pub fn sum_0(mut p: Ptr<i32>, mut n: i32) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
-pub fn fill_1(mut s: Ptr<State>) {
+pub fn fill_1(mut s: Ptr<State>) -> Result<(), Exc> {
     {
         let mut i: i32 = 0;
         'loop_: while (i < 2) {
@@ -190,6 +192,7 @@ pub fn fill_1(mut s: Ptr<State>) {
             .bind_rvalue(),
         )
     };
+    Ok(())
 }
 thread_local!(
     pub static copies_2: Value<i32> = Rc::new(RefCell::new(0));
@@ -253,9 +256,9 @@ impl Default for Counted {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(s, (State), |s| {
         (field_ptr!(s.clone(), count)).write(0_i32);
         (field_ptr!(s.clone(), grid)).write(
@@ -269,11 +272,11 @@ fn main_0() -> i32 {
         CxxVector::construct((field_ptr!(s.clone(), elems)), ());
         CxxVector::construct((field_ptr!(s.clone(), rows)), ());
     });
-    ({ fill_1((s.as_pointer())) });
+    ({ fill_1((s.as_pointer()))? });
     assert!(
         ({
             ((*s.borrow()).grid[(1) as usize][(2) as usize] == 5)
-                && (({ sum_0(array_field_ptr!(s.as_pointer(), grid).offset(1).decay(), 3) }) == 12)
+                && (({ sum_0(array_field_ptr!(s.as_pointer(), grid).offset(1).decay(), 3)? }) == 12)
         })
     );
     assert!(((elem!(field_ref!(s.as_pointer(), arr).decay(), 1_usize).read()) == 7));
@@ -300,7 +303,7 @@ fn main_0() -> i32 {
             sum_0(
                 array_field_ptr!(({ ((*s.borrow()).elems).element((2_usize)) }), hist),
                 4,
-            )
+            )?
         }) == 26)
             && (((({
                 ((*({ ((*s.borrow()).elems).element((2_usize)) })
@@ -511,7 +514,7 @@ fn main_0() -> i32 {
     );
     assert!((3 == 3_usize));
     (*cc.borrow_mut())[2_usize].v = 8;
-    {
+    _ = {
         for __i in 0..3 {
             assign!(*(cb.as_pointer()).decay().offset(__i) = *(cc.decay()).offset(__i));
         }
@@ -522,7 +525,7 @@ fn main_0() -> i32 {
             && (move_assigns_5.with(|rc| *rc.borrow()) == 0))
             && ({ (*cb.borrow())[2_usize].v } == 8))
     );
-    {
+    _ = {
         for __i in 0..3 {
             assign!(*(ca.as_pointer()).decay().offset(__i) = RvalueRef(*(cb.decay()).offset(__i)));
         }
@@ -555,7 +558,7 @@ fn main_0() -> i32 {
         std::array::from_fn::<_, 2, _>(|_| CxxVector::zero_init()),
     )));
     let _dtor_vc = DestroyGuard::new(&vc);
-    {
+    _ = {
         for __i in 0..2 {
             assign!(*(vc.as_pointer()).decay().offset(__i) = RvalueRef(*(vb.decay()).offset(__i)));
         }
@@ -564,7 +567,7 @@ fn main_0() -> i32 {
     assert!(
         ({ (((*vc.borrow())[0_usize]).size() == 1_usize) && (((*vb.borrow())[0_usize]).empty()) })
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<()> for Counted {
     fn construct(__return: Ptr<Self>, __args: ()) {

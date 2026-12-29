@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -47,20 +49,20 @@ impl ConstMoveAssign {
     pub fn operator_assign_2(
         this: LvalueRef<Self>,
         o: RvalueRef<ConstMoveAssign>,
-    ) -> LvalueRef<ConstMoveAssign> {
+    ) -> Result<LvalueRef<ConstMoveAssign>, Exc> {
         let this = this.as_pointer();
         let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 1));
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
     pub fn operator_assign_3(
         this: LvalueRef<Self>,
         o: RvalueRef<Const<ConstMoveAssign>>,
-    ) -> LvalueRef<ConstMoveAssign> {
+    ) -> Result<LvalueRef<ConstMoveAssign>, Exc> {
         let this = this.as_pointer();
         let o = o.const_cast();
         field!(this, mark).write((o.with(|__s| __s.mark) + 10));
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
 }
 impl Default for ConstMoveAssign {
@@ -68,16 +70,16 @@ impl Default for ConstMoveAssign {
         { ConstMoveAssign { mark: 0 } }
     }
 }
-pub fn make_0(__return: Ptr<MoveOnly>, mut v: i32) {
+pub fn make_0(__return: Ptr<MoveOnly>, mut v: i32) -> Result<(), Exc> {
     object!(m, MoveOnly::constructor_1(v));
     MoveOnly::constructor_3(__return.clone(), RvalueRef::bind(m.as_pointer()));
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, MoveOnly::constructor_1(1));
     object!(b, MoveOnly::constructor_1(2));
     object!(c, MoveOnly::constructor_1(3));
@@ -87,7 +89,7 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_0: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(__tmp_0, MoveOnly::constructor_1(__tmp_0.as_pointer(), 3));
+            _ = temporary!(__tmp_0, MoveOnly::constructor_1(__tmp_0.as_pointer(), 3));
             assign!(b = RvalueRef(__tmp_0))
         })
     };
@@ -98,7 +100,7 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_1: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(__tmp_1, MoveOnly::constructor_1(__tmp_1.as_pointer(), 5));
+            _ = temporary!(__tmp_1, MoveOnly::constructor_1(__tmp_1.as_pointer(), 5));
             assign!(a = RvalueRef(__tmp_1))
         })
     };
@@ -106,7 +108,7 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_2: Value<MoveOnly > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(__tmp_2, ({ make_0(__tmp_2.as_pointer(), 6,) }));
+            _ = temporary!(__tmp_2, ({ make_0(__tmp_2.as_pointer(), 6,)? }));
             assign!(a = RvalueRef(__tmp_2))
         })
     };
@@ -136,14 +138,14 @@ fn main_0() -> i32 {
     ConstMoveAssign::operator_assign_2(
         LvalueRef::bind(m1.as_pointer()),
         RvalueRef::bind(m.as_pointer()),
-    );
+    )?;
     ConstMoveAssign::operator_assign_3(
         LvalueRef::bind(m2.as_pointer()),
         RvalueRef::bind(cm.as_pointer()),
-    );
+    )?;
     assert!(({ (*m1.borrow()).mark } == 1));
     assert!(({ (*m2.borrow()).mark } == 10));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for MoveOnly {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

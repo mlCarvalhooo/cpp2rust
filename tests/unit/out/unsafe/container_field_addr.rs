@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -28,14 +29,15 @@ impl S {
         Constructor::construct((&raw mut (*this).v), ());
     }
 }
-pub unsafe fn add_0(mut v: *mut CxxVector<i32>, mut k: i32) {
+pub unsafe fn add_0(mut v: *mut CxxVector<i32>, mut k: i32) -> Result<(), Exc> {
     CxxVector::push_back((v).bind_lvalue(), (k));
+    Ok(())
 }
-pub unsafe fn run_1(mut h: *mut S) {
+pub unsafe fn run_1(mut h: *mut S) -> Result<(), Exc> {
     ({
         let _v: *mut CxxVector<i32> = (&mut (*h).v as *mut CxxVector<i32>);
         let _k: i32 = (*h).tag;
-        add_0(_v, _k)
+        add_0(_v, _k)?
     });
     let mut pv: *mut CxxVector<i32> = (&mut (*h).v as *mut CxxVector<i32>);
     CxxVector::push_back((pv).bind_lvalue(), (((*(pv).cast_const()).size()) as i32));
@@ -44,24 +46,25 @@ pub unsafe fn run_1(mut h: *mut S) {
             && ((*((*h).v).element((1_usize))) == (1)))
     );
     assert!((((*h).tag) == (7)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(local, S::constructor_1());
     local.tag = 7;
-    run_1((&mut local as *mut S));
+    run_1((&mut local as *mut S))?;
     let mut heap: *mut S = {
         let __p: *mut S = Box::leak(Box::new(<S>::zero_init()));
         S::constructor_1(__p);
         __p
     };
     (*heap).tag = 7;
-    run_1(heap);
+    run_1(heap)?;
     {
         let __p = heap;
         if !__p.is_null() {
@@ -69,6 +72,6 @@ unsafe fn main_0() -> i32 {
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

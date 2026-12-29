@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,17 +8,17 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn make_std_pair_0(__return: Ptr<(Value<i32>, Value<bool>)>, mut x: i32) {
+pub fn make_std_pair_0(__return: Ptr<(Value<i32>, Value<bool>)>, mut x: i32) -> Result<(), Exc> {
     __return.write((Rc::new(RefCell::new((x))), Rc::new(RefCell::new((x > 0)))));
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(__decomp_1, ((Value<i32>, Value<bool>)), |__decomp_1| ({
-        make_std_pair_0(__decomp_1.clone(), 5)
+        make_std_pair_0(__decomp_1.clone(), 5)?
     }));
     let value: Ptr<i32> = ({ (*__decomp_1.borrow()).get_value::<0>().as_pointer() });
     let positive: Ptr<bool> = ({ (*__decomp_1.borrow()).get_value::<1>().as_pointer() });
@@ -55,6 +57,6 @@ fn main_0() -> i32 {
     };
     assert!(({ ((*(*p.borrow()).0.borrow()) == 3) }));
     assert!(({ ((*(*p.borrow()).1.borrow()) == 6) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

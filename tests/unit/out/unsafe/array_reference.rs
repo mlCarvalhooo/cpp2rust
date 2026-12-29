@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,24 +8,24 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn len_0(s: *const [libc::c_char; 5]) -> i32 {
+pub unsafe fn len_0(s: *const [libc::c_char; 5]) -> Result<i32, Exc> {
     let mut n: i32 = 0;
     'loop_: while (((*s)[(n) as usize] as i32) != (('\0' as libc::c_char) as i32)) {
         n.prefix_inc();
     }
-    return n;
+    return Ok(n);
 }
-pub unsafe fn len5_1(mut s: *const libc::c_char) -> i32 {
+pub unsafe fn len5_1(mut s: *const libc::c_char) -> Result<i32, Exc> {
     let mut n: i32 = 0;
     'loop_: while (((*s.offset((n) as isize)) as i32) != (('\0' as libc::c_char) as i32)) {
         n.prefix_inc();
     }
-    return n;
+    return Ok(n);
 }
-pub unsafe fn sum_2(a: *const [i32; 3]) -> i32 {
-    return ((((*a)[(0) as usize]) + ((*a)[(1) as usize])) + ((*a)[(2) as usize]));
+pub unsafe fn sum_2(a: *const [i32; 3]) -> Result<i32, Exc> {
+    return Ok(((((*a)[(0) as usize]) + ((*a)[(1) as usize])) + ((*a)[(2) as usize])));
 }
-pub unsafe fn fill_3(a: *mut [i32; 3], mut v: i32) {
+pub unsafe fn fill_3(a: *mut [i32; 3], mut v: i32) -> Result<(), Exc> {
     {
         let mut i: i32 = 0;
         'loop_: while ((i) < (3)) {
@@ -34,29 +35,35 @@ pub unsafe fn fill_3(a: *mut [i32; 3], mut v: i32) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
-pub unsafe fn sum_twice_4(a: *const [i32; 3]) -> i32 {
-    return ((sum_2(a)) + (sum_2(a)));
+pub unsafe fn sum_twice_4(a: *const [i32; 3]) -> Result<i32, Exc> {
+    return Ok(((sum_2(a)?) + (sum_2(a)?)));
 }
-pub unsafe fn sum_ptr_5(mut p: *const i32) -> i32 {
-    return (((*p.offset((0) as isize)) + (*p.offset((1) as isize))) + (*p.offset((2) as isize)));
+pub unsafe fn sum_ptr_5(mut p: *const i32) -> Result<i32, Exc> {
+    return Ok(
+        (((*p.offset((0) as isize)) + (*p.offset((1) as isize))) + (*p.offset((2) as isize)))
+    );
 }
-pub unsafe fn sum_decayed_6(a: *const [i32; 3]) -> i32 {
-    return sum_ptr_5((*a).as_ptr());
+pub unsafe fn sum_decayed_6(a: *const [i32; 3]) -> Result<i32, Exc> {
+    return Ok(sum_ptr_5((*a).as_ptr())?);
 }
-pub unsafe fn bump_ptr_7(mut p: *mut i32) {
+pub unsafe fn bump_ptr_7(mut p: *mut i32) -> Result<(), Exc> {
     (*p.offset((0) as isize)) += 1;
+    Ok(())
 }
-pub unsafe fn bump_decayed_8(a: *mut [i32; 3]) {
-    bump_ptr_7((*a).as_mut_ptr());
+pub unsafe fn bump_decayed_8(a: *mut [i32; 3]) -> Result<(), Exc> {
+    bump_ptr_7((*a).as_mut_ptr())?;
+    Ok(())
 }
-pub unsafe fn fill_and_sum_9(a: *mut [i32; 3], mut v: i32, out: LvalueRef<i32>) {
+pub unsafe fn fill_and_sum_9(a: *mut [i32; 3], mut v: i32, out: LvalueRef<i32>) -> Result<(), Exc> {
     let out = (out.as_ptr() as *mut i32);
-    fill_3(a, v);
-    (*out) = sum_twice_4(a);
+    fill_3(a, v)?;
+    (*out) = sum_twice_4(a)?;
+    Ok(())
 }
-pub unsafe fn pick_10(s: *const [libc::c_char; 5]) -> *const [libc::c_char; 5] {
-    return s;
+pub unsafe fn pick_10(s: *const [libc::c_char; 5]) -> Result<*const [libc::c_char; 5], Exc> {
+    return Ok(s);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -67,16 +74,19 @@ pub struct Point {
     pub x: i32,
     pub y: i32,
 }
-pub unsafe fn sum_points_11(p: *const [Point; 2]) -> i32 {
-    return (((((*p)[(0) as usize].x) + ((*p)[(0) as usize].y)) + ((*p)[(1) as usize].x))
-        + ((*p)[(1) as usize].y));
+pub unsafe fn sum_points_11(p: *const [Point; 2]) -> Result<i32, Exc> {
+    return Ok(
+        (((((*p)[(0) as usize].x) + ((*p)[(0) as usize].y)) + ((*p)[(1) as usize].x))
+            + ((*p)[(1) as usize].y)),
+    );
 }
-pub unsafe fn shift_points_12(p: *mut [Point; 2], mut d: i32) {
+pub unsafe fn shift_points_12(p: *mut [Point; 2], mut d: i32) -> Result<(), Exc> {
     (*p)[(0) as usize].x += d;
     (*p)[(1) as usize].y += d;
+    Ok(())
 }
-pub unsafe fn total_len_13(names: *mut [*const libc::c_char; 2]) -> i32 {
-    return ((len5_1((*names)[(0) as usize])) + (len5_1((*names)[(1) as usize])));
+pub unsafe fn total_len_13(names: *mut [*const libc::c_char; 2]) -> Result<i32, Exc> {
+    return Ok(((len5_1((*names)[(0) as usize])?) + (len5_1((*names)[(1) as usize])?)));
 }
 pub static mut kTable_14: std::cell::LazyCell<[[i32; 3]; 2]> =
     std::cell::LazyCell::new(|| unsafe { [[1, 2, 3], [4, 5, 6]] });
@@ -92,25 +102,25 @@ pub struct Arrays {
 }
 pub static mut global_15: std::cell::LazyCell<[i32; 2]> =
     std::cell::LazyCell::new(|| unsafe { [1, 2] });
-pub unsafe fn get_global_16() -> *mut [i32; 2] {
-    return &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_15));
+pub unsafe fn get_global_16() -> Result<*mut [i32; 2], Exc> {
+    return Ok(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut global_15)));
 }
-pub unsafe fn address_17(r: *mut [i32; 2]) -> *mut [i32; 2] {
-    return (r);
+pub unsafe fn address_17(r: *mut [i32; 2]) -> Result<*mut [i32; 2], Exc> {
+    return Ok((r));
 }
-pub unsafe fn sum_pointee_18(mut p: *const [i32; 2]) -> i32 {
-    return (((*p)[(0) as usize]) + ((*p)[(1) as usize]));
+pub unsafe fn sum_pointee_18(mut p: *const [i32; 2]) -> Result<i32, Exc> {
+    return Ok((((*p)[(0) as usize]) + ((*p)[(1) as usize])));
 }
-pub unsafe fn test_addresses_19() {
+pub unsafe fn test_addresses_19() -> Result<(), Exc> {
     let mut a: [i32; 2] = [1, 2];
-    let mut pa: *mut [i32; 2] = address_17(&mut a);
+    let mut pa: *mut [i32; 2] = address_17(&mut a)?;
     assert!((((pa) == (&mut a as *mut [i32; 2])) && (((*pa)[(1) as usize]) == (2))));
     (*pa)[(0) as usize] = 5;
     assert!(
         (((a[(0) as usize]) == (5))
-            && ((sum_pointee_18((address_17(&mut a,)).cast_const(),)) == (7)))
+            && ((sum_pointee_18((address_17(&mut a,)?).cast_const(),)?) == (7)))
     );
-    let mut pg: *mut [i32; 2] = (get_global_16());
+    let mut pg: *mut [i32; 2] = (get_global_16()?);
     (*pg)[(1) as usize] = 9;
     assert!(
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut global_15))[(1) as usize]) == (9))
@@ -145,63 +155,64 @@ pub unsafe fn test_addresses_19() {
     assert!((((*pc)[(1) as usize]) == (8)));
     let rp: *mut [i32; 2] = (rg);
     assert!((((*rp)[(1) as usize]) == (8)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((len_0(&std::mem::transmute(*b"beta\0"),)) == (4)));
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((len_0(&std::mem::transmute(*b"beta\0"),)?) == (4)));
     let mut buf: [libc::c_char; 5] = std::mem::transmute(*b"abcd\0");
-    assert!(((len_0(&buf,)) == (4)));
+    assert!(((len_0(&buf,)?) == (4)));
     let mut arr: [i32; 3] = [1, 2, 3];
-    assert!(((sum_2(&arr,)) == (6)));
+    assert!(((sum_2(&arr,)?) == (6)));
     {
         temporary!(__tmp_0: [ i32 ; 3] = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_0 = [1, 2, 3,]);
-                sum_2(&mut __tmp_0)
+                _ = temporary!(__tmp_0 = [1, 2, 3,]);
+                sum_2(&mut __tmp_0)?
             }) == (6))
         )
     };
-    fill_3(&mut arr, 7);
-    assert!(((sum_2(&arr,)) == (21)));
-    assert!(((sum_twice_4(&arr,)) == (42)));
+    fill_3(&mut arr, 7)?;
+    assert!(((sum_2(&arr,)?) == (21)));
+    assert!(((sum_twice_4(&arr,)?) == (42)));
     let mut out: i32 = 0;
-    fill_and_sum_9(&mut arr, 2, LvalueRef::bind(&mut out));
+    fill_and_sum_9(&mut arr, 2, LvalueRef::bind(&mut out))?;
     assert!(((out) == (12)));
     assert!(((arr[(0) as usize]) == (2)));
     let lit: *const [libc::c_char; 5] = &std::mem::transmute(*b"beta\0");
-    assert!(((len_0(lit,)) == (4)));
+    assert!(((len_0(lit,)?) == (4)));
     assert!(
-        (((*pick_10(&std::mem::transmute(*b"beta\0"),))[(0) as usize] as i32)
+        (((*pick_10(&std::mem::transmute(*b"beta\0"),)?)[(0) as usize] as i32)
             == (('b' as libc::c_char) as i32))
     );
-    assert!(((len_0(pick_10(&buf,),)) == (4)));
+    assert!(((len_0(pick_10(&buf,)?,)?) == (4)));
     let mut pts: [Point; 2] = [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }];
-    assert!(((sum_points_11(&pts,)) == (10)));
-    shift_points_12(&mut pts, 10);
+    assert!(((sum_points_11(&pts,)?) == (10)));
+    shift_points_12(&mut pts, 10)?;
     assert!(((pts[(0) as usize].x) == (11)));
     assert!(((pts[(1) as usize].y) == (14)));
-    assert!(((sum_points_11(&pts,)) == (30)));
-    assert!(((sum_decayed_6(&arr,)) == (sum_2(&arr,))));
-    bump_decayed_8(&mut arr);
+    assert!(((sum_points_11(&pts,)?) == (30)));
+    assert!(((sum_decayed_6(&arr,)?) == (sum_2(&arr,)?)));
+    bump_decayed_8(&mut arr)?;
     assert!(((arr[(0) as usize]) == (3)));
     let mut names: [*const libc::c_char; 2] = [c"ab".as_ptr(), c"cde".as_ptr()];
-    assert!(((total_len_13(&mut names,)) == (5)));
+    assert!(((total_len_13(&mut names,)?) == (5)));
     let mut rows: [[i32; 3]; 2] = [[1, 2, 3], [4, 5, 6]];
     let mut p: *mut [i32; 3] = rows.as_mut_ptr();
     p.prefix_inc();
     assert!((((*p).as_mut_ptr()) == (&mut rows[(1) as usize][(0) as usize] as *mut i32)));
     let r: *mut [i32; 3] = &mut (*p);
     assert!((((*r)[(0) as usize]) == (4)));
-    assert!(((sum_2(r,)) == (15)));
-    assert!(((sum_2(&(*p),)) == (15)));
+    assert!(((sum_2(r,)?) == (15)));
+    assert!(((sum_2(&(*p),)?) == (15)));
     let mut q: *mut [i32; 3] = rows.as_mut_ptr();
-    assert!(((sum_2(&(*q.offset((1) as isize)),)) == (15)));
+    assert!(((sum_2(&(*q.offset((1) as isize)),)?) == (15)));
     assert!(
         (((*q.offset((1) as isize)).as_mut_ptr())
             == (&mut rows[(1) as usize][(0) as usize] as *mut i32))
@@ -277,8 +288,8 @@ unsafe fn main_0() -> i32 {
                 [(1) as usize])
                 == (2)))
     );
-    test_addresses_19();
-    return 0;
+    test_addresses_19()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const kTable_14);

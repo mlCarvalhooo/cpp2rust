@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,27 +19,28 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub unsafe fn const_method(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn const_method(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const S);
-        return (((*this).v) * (2));
+        return Ok((((*this).v) * (2)));
     }
-    pub unsafe fn mut_method(this: LvalueRef<Self>) {
+    pub unsafe fn mut_method(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut S);
         (*this).v += 1;
+        Ok(())
     }
     pub unsafe fn constructor_1(this: *mut Self, mut init: i32) {
         (&raw mut (*this).v).write(init);
-        S::mut_method(LvalueRef::bind(this));
+        S::mut_method(LvalueRef::bind(this)).expect("unsupported exception");
         (*std::cell::LazyCell::force_mut(&mut *&raw mut total_0)) +=
-            S::const_method(LvalueRef::bind((this).cast_const()));
+            S::const_method(LvalueRef::bind((this).cast_const())).expect("unsupported exception");
     }
 }
 impl Destructible for S {
     unsafe fn destroy(this: LvalueRef<Self>) {
         let this = (this.as_ptr() as *mut S);
-        S::mut_method(LvalueRef::bind(this));
+        S::mut_method(LvalueRef::bind(this)).unwrap();
         (*std::cell::LazyCell::force_mut(&mut *&raw mut total_0)) +=
-            S::const_method(LvalueRef::bind((this).cast_const()));
+            S::const_method(LvalueRef::bind((this).cast_const())).unwrap();
     }
 }
 #[repr(C)]
@@ -67,10 +69,10 @@ impl Point {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     {
         object!(s, S::constructor_1(3));
         assert!(((s.v) == (4)));
@@ -83,7 +85,7 @@ unsafe fn main_0() -> i32 {
     object!(q, Point::constructor_2(7));
     assert!(((q.x) == (7)));
     assert!(((q.y) == (80)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const total_0);

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -51,10 +53,10 @@ impl Default for Item {
         { Item { value: 0 } }
     }
 }
-pub fn argument_4(item: LvalueRef<Item>) -> LvalueRef<Item> {
+pub fn argument_4(item: LvalueRef<Item>) -> Result<LvalueRef<Item>, Exc> {
     let item = item.as_pointer();
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((item).clone());
+    return Ok(LvalueRef::bind((item).clone()));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -85,10 +87,10 @@ impl Default for RefItem {
         { RefItem { value: 0 } }
     }
 }
-pub fn reference_5(counter: LvalueRef<i32>) -> LvalueRef<i32> {
+pub fn reference_5(counter: LvalueRef<i32>) -> Result<LvalueRef<i32>, Exc> {
     let counter = counter.as_pointer();
     (*calls_0.with(Value::clone).borrow_mut()).prefix_inc();
-    return LvalueRef::bind((counter).clone());
+    return Ok(LvalueRef::bind((counter).clone()));
 }
 thread_local!(
     pub static global_map_6: Value<Map<i32, (Value<i32>, Value<i32>)>> = {
@@ -138,9 +140,9 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut ok: bool = ((global_counter_8.with(|rc| *rc.borrow()) == 1)
         && (!(*(*global_hit_10.with(Value::clone).borrow()).1.borrow())))
         && ((*(*Indirection::indirection(
@@ -356,7 +358,7 @@ fn main_0() -> i32 {
     let items: Value<Map<i32, (Value<i32>, Value<Item>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_items = DestroyGuard::new(&items);
     let mut key: i32 = 0;
-    {
+    _ = {
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (<RvalueRef<i32>>::bind(temporary!(
@@ -394,7 +396,7 @@ fn main_0() -> i32 {
         Value<bool>,
     )> = Rc::new(RefCell::new({
         let __args = (<LvalueRef<Item>>::bind(
-            ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
+            ({ argument_4(LvalueRef::bind(source.as_pointer()))? }).as_pointer(),
         ),);
         let (__it, __inserted) = Map::try_emplace(
             (items.as_pointer()).bind_lvalue().as_pointer(),
@@ -433,7 +435,7 @@ fn main_0() -> i32 {
         Value<bool>,
     )> = Rc::new(RefCell::new({
         let __args = (<RvalueRef<Item>>::bind(
-            ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
+            ({ argument_4(LvalueRef::bind(source.as_pointer()))? }).as_pointer(),
         ),);
         let (__it, __inserted) = Map::try_emplace(
             (items.as_pointer()).bind_lvalue().as_pointer(),
@@ -468,7 +470,7 @@ fn main_0() -> i32 {
         Value<bool>,
     )> = Rc::new(RefCell::new({
         let __args = (<LvalueRef<Item>>::bind(
-            ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
+            ({ argument_4(LvalueRef::bind(source.as_pointer()))? }).as_pointer(),
         ),);
         let (__it, __inserted) = Map::try_emplace(
             (items.as_pointer()).bind_lvalue().as_pointer(),
@@ -508,7 +510,7 @@ fn main_0() -> i32 {
         Value<bool>,
     )> = Rc::new(RefCell::new({
         let __args = (<RvalueRef<Item>>::bind(
-            ({ argument_4(LvalueRef::bind(source.as_pointer())) }).as_pointer(),
+            ({ argument_4(LvalueRef::bind(source.as_pointer()))? }).as_pointer(),
         ),);
         let (__it, __inserted) = Map::try_emplace(
             (items.as_pointer()).bind_lvalue().as_pointer(),
@@ -547,7 +549,7 @@ fn main_0() -> i32 {
     let _dtor_refs = DestroyGuard::new(&refs);
     key = 0;
     let counter: Value<i32> = Rc::new(RefCell::new(0));
-    {
+    _ = {
         temporary!(__tmp_1: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             let __args = (
@@ -581,7 +583,7 @@ fn main_0() -> i32 {
         {
             let __args = (
                 <LvalueRef<i32>>::bind(
-                    ({ reference_5(LvalueRef::bind(counter.as_pointer())) }).as_pointer(),
+                    ({ reference_5(LvalueRef::bind(counter.as_pointer()))? }).as_pointer(),
                 ),
                 <RvalueRef<i32>>::bind(temporary!(__tmp_2 = Rc::new(RefCell::new(2)))),
             );
@@ -619,7 +621,7 @@ fn main_0() -> i32 {
         {
             let __args = (
                 <LvalueRef<i32>>::bind(
-                    ({ reference_5(LvalueRef::bind(counter.as_pointer())) }).as_pointer(),
+                    ({ reference_5(LvalueRef::bind(counter.as_pointer()))? }).as_pointer(),
                 ),
                 <RvalueRef<i32>>::bind(temporary!(__tmp_3 = Rc::new(RefCell::new(2)))),
             );
@@ -755,7 +757,7 @@ fn main_0() -> i32 {
                 == 40) as i32))
             != 0
     };
-    printf!(
+    _ = printf!(
         b"%d %d %d %d %d\n",
         rows,
         calls_0.with(|rc| *rc.borrow()),
@@ -763,7 +765,7 @@ fn main_0() -> i32 {
         copies_2.with(|rc| *rc.borrow()),
         moves_3.with(|rc| *rc.borrow())
     );
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 pub struct OrphanRuleMarker;
 impl
@@ -781,7 +783,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Item::constructor_2(__p.clone(), (args.read()));
             __p
@@ -803,7 +805,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Item::constructor_3(__p.clone(), LvalueRef::bind((args).clone()));
             __p
@@ -825,7 +827,7 @@ impl
         let (args,) = __args;
         let a = a.as_pointer();
         let args = args.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             Item::constructor_4(__p.clone(), RvalueRef::bind((args).clone()));
             __p
@@ -848,7 +850,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<Self>();
             RefItem::constructor_2(
                 __p.clone(),

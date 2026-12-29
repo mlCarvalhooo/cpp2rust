@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -73,11 +75,11 @@ impl Default for Dropped {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let c: Value<Counted> = Rc::new(RefCell::new(<Counted>::default()));
-    let f: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let f: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             #[copy_constructor(Counted::constructor_2)]
             #[move_constructor(Counted::constructor_3)]
@@ -87,16 +89,18 @@ fn main_0() -> i32 {
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
-        || -> i32 {
-            return (({ (*c.borrow()).copies } * 10) + { (*c.borrow()).moves });
+        || -> Result<i32, Exc> {
+            return Ok((({ (*c.borrow()).copies } * 10) + { (*c.borrow()).moves }));
         }
     )));
-    assert!(({ (({ (*f.borrow()).call() }) == 10) }));
-    let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).copy_from()));
-    assert!(({ (({ (*g.borrow()).call() }) == 20) }));
-    assert!(({ (({ (*f.borrow()).call() }) == 10) }));
-    let h: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
-    assert!(({ (({ (*h.borrow()).call() }) == 11) }));
+    assert!(({ (({ (*f.borrow()).call()? }) == 10) }));
+    let g: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*f.borrow()).copy_from()));
+    assert!(({ (({ (*g.borrow()).call()? }) == 20) }));
+    assert!(({ (({ (*f.borrow()).call()? }) == 10) }));
+    let h: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*f.borrow()).move_from()));
+    assert!(({ (({ (*h.borrow()).call()? }) == 11) }));
     let mut returned: i32 = {
         temporary!(__tmp_0: Value<Counted > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(
@@ -116,12 +120,12 @@ fn main_0() -> i32 {
                             Rc::try_unwrap(__v).ok().unwrap().into_inner()
                         }));
                     },
-                    |__return: Ptr<Counted>| {
+                    |__return: Ptr<Counted>| -> Result<(), Exc> {
                         Counted::constructor_2(__return.clone(), LvalueRef::bind(c.as_pointer()));
-                        return;
+                        return Ok(());
                     }
                 )
-                .call(__tmp_0.as_pointer())
+                .call(__tmp_0.as_pointer())?
             })
         )
         .with(|__s| __s.copies)
@@ -132,7 +136,7 @@ fn main_0() -> i32 {
             .map(|_| <Counted>::default())
             .collect::<Box<[Counted]>>(),
     ));
-    let a: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let a: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             #[copy_constructor(Counted::constructor_2, 2)]
             #[move_constructor(Counted::constructor_3, 2)]
@@ -149,66 +153,70 @@ fn main_0() -> i32 {
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
-        || -> i32 {
-            return ({ (*arr.borrow())[(0) as usize].copies } + {
+        || -> Result<i32, Exc> {
+            return Ok(({ (*arr.borrow())[(0) as usize].copies } + {
                 (*arr.borrow())[(1) as usize].copies
-            });
+            }));
         }
     )));
-    assert!(({ (({ (*a.borrow()).call() }) == 2) }));
-    let a2: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*a.borrow()).copy_from()));
-    assert!(({ (({ (*a2.borrow()).call() }) == 4) }));
-    let a3: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*a.borrow()).move_from()));
-    assert!(({ (({ (*a3.borrow()).call() }) == 2) }));
+    assert!(({ (({ (*a.borrow()).call()? }) == 2) }));
+    let a2: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*a.borrow()).copy_from()));
+    assert!(({ (({ (*a2.borrow()).call()? }) == 4) }));
+    let a3: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*a.borrow()).move_from()));
+    assert!(({ (({ (*a3.borrow()).call()? }) == 2) }));
     {
-        let m: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
+        let m: Value<FnPtr<fn() -> Result<(), Exc>>> = Rc::new(RefCell::new(lambda!(
             {
                 #[copy_constructor(Dropped::constructor_2)]
                 #[move_constructor(Dropped::constructor_3)]
                 let d: Value<Dropped> = Rc::new(RefCell::new(<Dropped>::default()));
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         )));
         let _dtor_m = DestroyGuard::new(&m);
-        let m2: Value<FnPtr<fn()>> = Rc::new(RefCell::new((*m.borrow()).move_from()));
+        let m2: Value<FnPtr<fn() -> Result<(), Exc>>> =
+            Rc::new(RefCell::new((*m.borrow()).move_from()));
         let _dtor_m2 = DestroyGuard::new(&m2);
     }
     assert!((drops_0.with(|rc| *rc.borrow()) == 2));
     {
-        let k: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
+        let k: Value<FnPtr<fn() -> Result<(), Exc>>> = Rc::new(RefCell::new(lambda!(
             {
                 #[copy_constructor(Dropped::constructor_2)]
                 #[move_constructor(Dropped::constructor_3)]
                 let d: Value<Dropped> = Rc::new(RefCell::new(<Dropped>::default()));
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         )));
         let _dtor_k = DestroyGuard::new(&k);
-        let k2: Value<FnPtr<fn()>> = Rc::new(RefCell::new((*k.borrow()).copy_from()));
+        let k2: Value<FnPtr<fn() -> Result<(), Exc>>> =
+            Rc::new(RefCell::new((*k.borrow()).copy_from()));
         let _dtor_k2 = DestroyGuard::new(&k2);
     }
     assert!((drops_0.with(|rc| *rc.borrow()) == 4));
     {
-        let inner: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
+        let inner: Value<FnPtr<fn() -> Result<(), Exc>>> = Rc::new(RefCell::new(lambda!(
             {
                 #[copy_constructor(Dropped::constructor_2)]
                 #[move_constructor(Dropped::constructor_3)]
                 let d: Value<Dropped> = Rc::new(RefCell::new(<Dropped>::default()));
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         )));
         let _dtor_inner = DestroyGuard::new(&inner);
-        let outer: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
+        let outer: Value<FnPtr<fn() -> Result<(), Exc>>> = Rc::new(RefCell::new(lambda!(
             {
-                let inner: Value<FnPtr<fn()>> =
+                let inner: Value<FnPtr<fn() -> Result<(), Exc>>> =
                     Rc::new(RefCell::new((*inner.borrow()).copy_from()));
             },
-            || {}
+            || -> Result<(), Exc> { Ok(()) }
         )));
         let _dtor_outer = DestroyGuard::new(&outer);
     }
     assert!((drops_0.with(|rc| *rc.borrow()) == 6));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = drops_0.with(|_| ());

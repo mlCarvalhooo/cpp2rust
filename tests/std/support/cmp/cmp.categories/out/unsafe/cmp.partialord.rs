@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let less: *const libcc2rs::PartialOrdering = &(libcc2rs::PARTIAL_ORDERING_LESS);
     let unordered: *const libcc2rs::PartialOrdering = &(libcc2rs::PARTIAL_ORDERING_UNORDERED);
     assert!(
@@ -56,8 +57,9 @@ pub unsafe fn test_0() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         }))
     );
+    Ok(())
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut less: libcc2rs::PartialOrdering = (libcc2rs::PARTIAL_ORDERING_LESS);
     let mut equivalent: libcc2rs::PartialOrdering = (libcc2rs::PARTIAL_ORDERING_EQUIVALENT);
     let mut greater: libcc2rs::PartialOrdering = (libcc2rs::PARTIAL_ORDERING_GREATER);
@@ -79,8 +81,9 @@ pub unsafe fn test_1() {
     );
     assert!((!(libcc2rs::is_eq((less)))));
     assert!((!(!(libcc2rs::is_eq((equivalent))))));
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut unordered: libcc2rs::PartialOrdering = (libcc2rs::PARTIAL_ORDERING_UNORDERED);
     assert!((!(libcc2rs::is_eq((unordered)))));
     assert!((!(libcc2rs::is_lt((unordered)))));
@@ -88,17 +91,18 @@ pub unsafe fn test_2() {
     assert!((!(libcc2rs::is_lteq((unordered)))));
     assert!((!(libcc2rs::is_gteq((unordered)))));
     assert!((!(libcc2rs::is_eq((unordered)))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

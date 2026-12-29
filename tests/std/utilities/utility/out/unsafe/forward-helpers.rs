@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,13 +8,14 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut value: i32 = 1;
     let mut forwarded: i32 = value;
     assert!(((forwarded) == (1)));
     let lvalue: *mut i32 = &mut value;
     (*lvalue) = 2;
     assert!(((value) == (2)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -65,31 +67,32 @@ impl p6_forward_like_Holder {
 pub unsafe fn take_1(
     __return: *mut p6_forward_like_Movable,
     self_: LvalueRef<p6_forward_like_Holder>,
-) {
+) -> Result<(), Exc> {
     let self_ = (self_.as_ptr() as *mut p6_forward_like_Holder);
     p6_forward_like_Movable::constructor_2(__return, LvalueRef::bind(&(*self_).member));
-    return;
+    return Ok(());
 }
 pub unsafe fn take_2(
     __return: *mut p6_forward_like_Movable,
     self_: RvalueRef<p6_forward_like_Holder>,
-) {
+) -> Result<(), Exc> {
     let self_ = (self_.as_ptr() as *mut p6_forward_like_Holder);
     p6_forward_like_Movable::constructor_3(__return, RvalueRef::bind(&mut (*self_).member));
-    return;
+    return Ok(());
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     object!(holder, p6_forward_like_Holder::constructor_1());
     object!(copied, (p6_forward_like_Movable), |copied| take_1(
         copied,
         LvalueRef::bind(&mut holder),
-    ));
+    )?);
     assert!((((copied.value) == (1)) && ((holder.member.value) == (1))));
     object!(moved, (p6_forward_like_Movable), |moved| take_2(
         moved,
         RvalueRef::bind(&mut holder),
-    ));
+    )?);
     assert!((((moved.value) == (1)) && ((holder.member.value) == (0))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
@@ -106,7 +109,7 @@ impl p9_move_Movable {
         (*other).value = 0;
     }
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     let mut number: i32 = 1;
     let mut moved: i32 = number;
     assert!((((moved) == (1)) && ((number) == (1))));
@@ -148,6 +151,7 @@ pub unsafe fn test_4() {
             .to_vec()
         })
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -184,33 +188,34 @@ impl p10_forward_in_template_A {
 pub unsafe fn make_5(
     __return: *mut p10_forward_in_template_A,
     source: LvalueRef<p10_forward_in_template_A>,
-) {
+) -> Result<(), Exc> {
     let source = (source.as_ptr() as *mut p10_forward_in_template_A);
     p10_forward_in_template_A::constructor_2(__return, LvalueRef::bind(source));
-    return;
+    return Ok(());
 }
 pub unsafe fn make_6(
     __return: *mut p10_forward_in_template_A,
     source: RvalueRef<p10_forward_in_template_A>,
-) {
+) -> Result<(), Exc> {
     let source = (source.as_ptr() as *mut p10_forward_in_template_A);
     p10_forward_in_template_A::constructor_3(__return, RvalueRef::bind(source));
-    return;
+    return Ok(());
 }
-pub unsafe fn test_7() {
+pub unsafe fn test_7() -> Result<(), Exc> {
     object!(a, p10_forward_in_template_A::constructor_1(1));
     object!(copied, (p10_forward_in_template_A), |copied| make_5(
         copied,
         LvalueRef::bind(&mut a),
-    ));
+    )?);
     assert!(((((copied.value) == (1)) && ((copied.copies) == (1))) && ((copied.moves) == (0))));
     assert!(((a.value) == (1)));
     object!(moved, (p10_forward_in_template_A), |moved| make_6(
         moved,
         RvalueRef::bind(&mut a),
-    ));
+    )?);
     assert!(((((moved.value) == (1)) && ((moved.copies) == (0))) && ((moved.moves) == (1))));
     assert!(((a.value) == (0)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -267,7 +272,7 @@ impl p11_move_if_noexcept_ThrowingMove {
         (*other).value = 0;
     }
 }
-pub unsafe fn test_8() {
+pub unsafe fn test_8() -> Result<(), Exc> {
     object!(
         moved_from,
         p11_move_if_noexcept_NoexceptMove::constructor_1(1)
@@ -286,19 +291,20 @@ pub unsafe fn test_8() {
         p11_move_if_noexcept_ThrowingMove::constructor_2(LvalueRef::bind(&copied_from))
     );
     assert!((((copied.value) == (2)) && ((copied_from.value) == (2))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_3();
-    test_4();
-    test_7();
-    test_8();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_3()?;
+    test_4()?;
+    test_7()?;
+    test_8()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

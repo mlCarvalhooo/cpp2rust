@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -18,15 +20,15 @@ pub struct F {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!((4usize == ::std::mem::size_of::<i32>()));
     let mut f: Ptr<F> =
         libcc2rs::c_malloc(((4usize as usize).wrapping_add(4_usize))).reinterpret_cast::<F>();
     assert!((!((f).is_null())));
     field!(f, n).write(4);
-    {
+    _ = {
         let mut __tmp_0 = { (array_field_ptr!(f, tail)).to_any() };
         (__tmp_0).memcpy(
             &((Ptr::<i8>::from_string_literal(b"xyz")).to_any()),
@@ -57,7 +59,7 @@ fn main_0() -> i32 {
         libcc2rs::c_malloc(((4usize as usize).wrapping_add(8_usize))).reinterpret_cast::<F>();
     assert!((!((g).is_null())));
     field!(g, n).write(8);
-    {
+    _ = {
         let mut __tmp_1 = { (array_field_ptr!(g, tail)).to_any() };
         (__tmp_1).memcpy(
             &((Ptr::<i8>::from_string_literal(b"abcdefg")).to_any()),
@@ -68,6 +70,6 @@ fn main_0() -> i32 {
     assert!((((array_elem!(g, tail, 6).read()) as i32) == ('g' as i32)));
     assert!((((array_elem!(g, tail, 7).read()) as i32) == ('\0' as i32)));
     libcc2rs::c_free(((g).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

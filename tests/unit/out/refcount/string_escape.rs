@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut special: Ptr<i8> = Ptr::<i8>::from_string_literal(
         b"\x07\x08\t\n\x0b\x0c\r !\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~\xff",
     );
@@ -33,7 +35,7 @@ fn main_0() -> i32 {
             i.postfix_inc();
         }
     }
-    return 0;
+    return Ok(0);
 }
 thread_local!(
     static expected_0: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([

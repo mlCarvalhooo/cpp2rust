@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -13,7 +14,7 @@ pub struct pair {
     pub a: i32,
     pub b: i32,
 }
-pub unsafe fn sum_mixed_0(mut count: i32, __args: Box<[VaArg]>) -> i32 {
+pub unsafe fn sum_mixed_0(mut count: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     let mut total: i32 = 0;
@@ -37,15 +38,15 @@ pub unsafe fn sum_mixed_0(mut count: i32, __args: Box<[VaArg]>) -> i32 {
             i.postfix_inc();
         }
     };
-    return total;
+    return Ok(total);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(
         ((sum_mixed_0(
             3,
@@ -57,22 +58,22 @@ unsafe fn main_0() -> i32 {
                 (2).into(),
                 (30_i64).into(),
             ])
-        )) == (60))
+        )?) == (60))
     );
-    assert!(((sum_mixed_0(1, Box::new([(0).into(), (42).into(),]))) == (42)));
+    assert!(((sum_mixed_0(1, Box::new([(0).into(), (42).into(),]))?) == (42)));
     assert!(
         ((sum_mixed_0(
             2,
             Box::new([(1).into(), (3.7_f64).into(), (2).into(), (100_i64).into(),])
-        )) == (103))
+        )?) == (103))
     );
     let mut p: pair = pair { a: 7, b: 8 };
     assert!(
         ((sum_mixed_0(
             2,
             Box::new([(3).into(), (p).into(), (0).into(), (5).into(),])
-        )) == (61))
+        )?) == (61))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

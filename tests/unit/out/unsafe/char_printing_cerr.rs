@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(vec_, (CxxVector<u8>), |vec_| Constructor::construct(
         (vec_),
         (
@@ -31,8 +32,8 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_str = DestroyGuard::new(&raw mut str);
-    write!((*libcc2rs::cerr_unsafe()), "{:} a", i,);
-    (*libcc2rs::cerr_unsafe()).write_all(
+    _ = write!((*libcc2rs::cerr_unsafe()), "{:} a", i,);
+    _ = (*libcc2rs::cerr_unsafe()).write_all(
         &([
             (&[(*(vec_).element((0_usize))) as u8] as &[u8]),
             (&[(*(vec_).element((1_usize))) as u8] as &[u8]),
@@ -48,8 +49,8 @@ unsafe fn main_0() -> i32 {
         ]
         .concat()),
     );
-    write!((*libcc2rs::cerr_unsafe()), "0x{:x}", 27,);
-    (*libcc2rs::cerr_unsafe()).write_all(
+    _ = write!((*libcc2rs::cerr_unsafe()), "0x{:x}", 27,);
+    _ = (*libcc2rs::cerr_unsafe()).write_all(
         &([
             (b" a\xc3\xa7ordas?" as &[u8]),
             (&[('\n' as libc::c_char) as u8] as &[u8]),
@@ -57,9 +58,9 @@ unsafe fn main_0() -> i32 {
         ]
         .concat()),
     );
-    write!((*libcc2rs::cerr_unsafe()), "{:x}.\n", i,);
-    write!((*libcc2rs::cerr_unsafe()), "Hello, World!\n",);
-    (*libcc2rs::cerr_unsafe()).write_all(
+    _ = write!((*libcc2rs::cerr_unsafe()), "{:x}.\n", i,);
+    _ = write!((*libcc2rs::cerr_unsafe()), "Hello, World!\n",);
+    _ = (*libcc2rs::cerr_unsafe()).write_all(
         &([
             (&[(*(vec_).element((0_usize))) as u8] as &[u8]),
             (&[('\n' as libc::c_char) as u8] as &[u8]),
@@ -68,6 +69,6 @@ unsafe fn main_0() -> i32 {
         ]
         .concat()),
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut list: *mut libc::ifaddrs = std::ptr::null_mut();
     assert!(((libc::getifaddrs((&mut list as *mut *mut libc::ifaddrs))) == (0)));
     assert!((!((list).is_null())));
@@ -89,6 +90,6 @@ unsafe fn main_0() -> i32 {
         ((libc::if_nametoindex(((c"cpp2rust_no_such_if".as_ptr().cast_mut()).cast_const())))
             == (0_u32))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

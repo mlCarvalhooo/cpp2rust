@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -37,22 +39,25 @@ impl Key {
         field!(this, k).write(o.with(|__s| __s.k));
         (*moves_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn operator_lt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Key>>) -> bool {
+    pub fn operator_lt(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<Key>>,
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.k) } < { o.with(|__s| __s.k) });
+        return Ok(({ this.with(|__s| __s.k) } < { o.with(|__s| __s.k) }));
     }
 }
-pub fn make_key_3(__return: Ptr<Key>, mut k: i32) {
+pub fn make_key_3(__return: Ptr<Key>, mut k: i32) -> Result<(), Exc> {
     (*made_2.with(Value::clone).borrow_mut()).prefix_inc();
     Key::constructor_1(__return.clone(), k);
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut ok: bool = true;
     let m: Value<Map<Key, (Value<Key>, Value<i32>)>> = Rc::new(RefCell::new(Map::new()));
     let _dtor_m = DestroyGuard::new(&m);
@@ -115,7 +120,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_5: Value<Key > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(
             __tmp_5,
-            ({ make_key_3(__tmp_5.as_pointer(), 4,) })
+            ({ make_key_3(__tmp_5.as_pointer(), 4,)? })
         ),)
         {
             (__tmp_4,) => ({ (*m.borrow_mut()).subscript_move((__tmp_4), || 0_i32) }),
@@ -126,7 +131,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_7: Value<Key > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(
             __tmp_7,
-            ({ make_key_3(__tmp_7.as_pointer(), 4,) })
+            ({ make_key_3(__tmp_7.as_pointer(), 4,)? })
         ),)
         {
             (__tmp_6,) => ({ (*m.borrow_mut()).subscript_move((__tmp_6), || 0_i32) }),
@@ -249,7 +254,7 @@ fn main_0() -> i32 {
                     == 12)) as i32))
             != 0
     };
-    Map::erase(
+    _ = Map::erase(
         (m.as_pointer()),
         ((Rc::new(RefCell::new(Map::find(
             (m.as_pointer()),
@@ -328,13 +333,13 @@ fn main_0() -> i32 {
                 as i32))
             != 0
     };
-    printf!(
+    _ = printf!(
         b"%d %d %d\n",
         copies_0.with(|rc| *rc.borrow()),
         moves_1.with(|rc| *rc.borrow()),
         made_2.with(|rc| *rc.borrow())
     );
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Key {
     type Result = bool;
@@ -342,7 +347,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }

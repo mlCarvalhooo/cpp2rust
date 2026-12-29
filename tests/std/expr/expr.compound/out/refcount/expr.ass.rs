@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,14 +8,14 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn next_0(mut pp: Ptr<Ptr<i32>>, calls: LvalueRef<i32>) -> Ptr<Ptr<i32>> {
+pub fn next_0(mut pp: Ptr<Ptr<i32>>, calls: LvalueRef<i32>) -> Result<Ptr<Ptr<i32>>, Exc> {
     let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return (pp).clone();
+    return Ok((pp).clone());
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let a: Value<i32> = Rc::new(RefCell::new(1));
     let mut b: i32 = 42;
     let r: Ptr<i32> = (match ({ b }, a.as_pointer()) {
@@ -93,7 +95,7 @@ pub fn test_1() {
     let calls: Value<i32> = Rc::new(RefCell::new(0));
     {
         match ({ 1 }, {
-            ({ next_0((q.as_pointer()), LvalueRef::bind(calls.as_pointer())) })
+            ({ next_0((q.as_pointer()), LvalueRef::bind(calls.as_pointer()))? })
         }) {
             (__tmp_16, __tmp_17) => __tmp_17.with_mut(|__tmp_17| {
                 (*__tmp_17) = (*__tmp_17).offset((__tmp_16 as isize));
@@ -102,13 +104,14 @@ pub fn test_1() {
     };
     assert!(({ ((*calls.borrow()) == 1) }));
     assert!(({ ({ (*q.borrow()).clone() } == { arr.decay().offset((1) as isize) }) }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

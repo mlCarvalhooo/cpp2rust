@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,9 +29,9 @@ impl p2_condition_variable_created_each_iteration_ConvertsToBool {
         field!(this, value).write(value);
         (*ctorCount_0.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.value) != 0);
+        return Ok((this.with(|__s| __s.value) != 0));
     }
 }
 impl Destructible for p2_condition_variable_created_each_iteration_ConvertsToBool {
@@ -38,7 +40,7 @@ impl Destructible for p2_condition_variable_created_each_iteration_ConvertsToBoo
         (*dtorCount_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let mut remaining: i32 = 2;
     let mut iterations: i32 = 0;
     'loop_: loop {
@@ -49,7 +51,7 @@ pub fn test_2() {
         if !({
             p2_condition_variable_created_each_iteration_ConvertsToBool::to_bool(LvalueRef::bind(
                 condition.as_pointer(),
-            ))
+            ))?
         }) {
             break;
         }
@@ -62,6 +64,7 @@ pub fn test_2() {
     assert!((iterations == 2));
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 3));
     assert!((dtorCount_1.with(|rc| *rc.borrow()) == 3));
+    Ok(())
 }
 thread_local!(
     pub static ctorCount_3: Value<i32> = Rc::new(RefCell::new(0));
@@ -84,9 +87,9 @@ impl p2_continue_destroys_condition_variable_ConvertsToBool {
         field!(this, value).write(value);
         (*ctorCount_3.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.value) != 0);
+        return Ok((this.with(|__s| __s.value) != 0));
     }
 }
 impl Destructible for p2_continue_destroys_condition_variable_ConvertsToBool {
@@ -95,7 +98,7 @@ impl Destructible for p2_continue_destroys_condition_variable_ConvertsToBool {
         (*dtorCount_4.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-pub fn test_5() {
+pub fn test_5() -> Result<(), Exc> {
     let mut remaining: i32 = 3;
     let mut continued: i32 = 0;
     let mut completed: i32 = 0;
@@ -107,7 +110,7 @@ pub fn test_5() {
         if !({
             p2_continue_destroys_condition_variable_ConvertsToBool::to_bool(LvalueRef::bind(
                 condition.as_pointer(),
-            ))
+            ))?
         }) {
             break;
         }
@@ -119,22 +122,23 @@ pub fn test_5() {
         assert!((ctorCount_3.with(|rc| *rc.borrow()) == 2));
         assert!((dtorCount_4.with(|rc| *rc.borrow()) == 1));
         completed.prefix_inc();
-        break;
+        break 'loop_;
     }
     assert!((continued == 1));
     assert!((completed == 1));
     assert!((remaining == 1));
     assert!((ctorCount_3.with(|rc| *rc.borrow()) == 2));
     assert!((dtorCount_4.with(|rc| *rc.borrow()) == 2));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_2() });
-    ({ test_5() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_2()? });
+    ({ test_5()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = ctorCount_0.with(|_| ());

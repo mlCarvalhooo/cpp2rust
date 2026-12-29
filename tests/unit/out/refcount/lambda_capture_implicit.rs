@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,53 +10,53 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<i32> = Rc::new(RefCell::new(1));
     let b: Value<i32> = Rc::new(RefCell::new(2));
     let c: Value<i32> = Rc::new(RefCell::new(3));
-    let by_value: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
+    let by_value: Value<FnPtr<fn(i32) -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let a: Value<i32> = Rc::new(RefCell::new((*a.borrow())));
             let b: Value<i32> = Rc::new(RefCell::new((*b.borrow())));
             let c: Value<i32> = Rc::new(RefCell::new((*c.borrow())));
         },
-        |mut x: i32| -> i32 {
-            return ((((*a.borrow()) + (*b.borrow())) + (*c.borrow())) + x);
+        |mut x: i32| -> Result<i32, Exc> {
+            return Ok(((((*a.borrow()) + (*b.borrow())) + (*c.borrow())) + x));
         }
     )));
-    assert!(({ (({ (*by_value.borrow()).call(10,) }) == 16) }));
+    assert!(({ (({ (*by_value.borrow()).call(10,)? }) == 16) }));
     (*a.borrow_mut()) = 100;
-    assert!(({ (({ (*by_value.borrow()).call(10,) }) == 16) }));
-    let by_ref: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
+    assert!(({ (({ (*by_value.borrow()).call(10,)? }) == 16) }));
+    let by_ref: Value<FnPtr<fn(i32) -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let a: Ptr<i32> = a.as_pointer();
             let b: Ptr<i32> = b.as_pointer();
             let c: Ptr<i32> = c.as_pointer();
         },
-        |mut x: i32| -> i32 {
-            return ((((a.read()) + (b.read())) + (c.read())) + x);
+        |mut x: i32| -> Result<i32, Exc> {
+            return Ok(((((a.read()) + (b.read())) + (c.read())) + x));
         }
     )));
-    assert!(({ (({ (*by_ref.borrow()).call(10,) }) == 115) }));
+    assert!(({ (({ (*by_ref.borrow()).call(10,)? }) == 115) }));
     (*b.borrow_mut()) = 200;
-    assert!(({ (({ (*by_ref.borrow()).call(10,) }) == 313) }));
-    let mixed: Value<FnPtr<fn(i32) -> i32>> = Rc::new(RefCell::new(lambda!(
+    assert!(({ (({ (*by_ref.borrow()).call(10,)? }) == 313) }));
+    let mixed: Value<FnPtr<fn(i32) -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             let c: Ptr<i32> = c.as_pointer();
             let a: Value<i32> = Rc::new(RefCell::new((*a.borrow())));
             let b: Value<i32> = Rc::new(RefCell::new((*b.borrow())));
         },
-        |mut x: i32| -> i32 {
+        |mut x: i32| -> Result<i32, Exc> {
             {
                 c.with_mut(|__v| *__v = *__v + x)
             };
-            return (((*a.borrow()) + (*b.borrow())) + (c.read()));
+            return Ok((((*a.borrow()) + (*b.borrow())) + (c.read())));
         }
     )));
-    assert!(({ (({ (*mixed.borrow()).call(1,) }) == ((100 + 200) + 4)) }));
+    assert!(({ (({ (*mixed.borrow()).call(1,)? }) == ((100 + 200) + 4)) }));
     assert!(({ ((*c.borrow()) == 4) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

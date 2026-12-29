@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,27 +8,27 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn foo_0() -> i32 {
+pub unsafe fn foo_0() -> Result<i32, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut kX1_4)) += 1;
-    return (((*std::cell::LazyCell::force_mut(&mut *&raw mut kX1_4))
+    return Ok((((*std::cell::LazyCell::force_mut(&mut *&raw mut kX1_4))
         + (*std::cell::LazyCell::force_mut(&mut *&raw mut kX2_5)))
-        + (*std::cell::LazyCell::force_mut(&mut *&raw mut static_i_1)));
+        + (*std::cell::LazyCell::force_mut(&mut *&raw mut static_i_1))));
 }
 static mut static_i_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0_i32 });
 static mut static_f_2: std::cell::LazyCell<f32> = std::cell::LazyCell::new(|| unsafe { 0_f32 });
 static mut static_b_3: std::cell::LazyCell<bool> = std::cell::LazyCell::new(|| unsafe { false });
 static mut kX1_4: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 1 });
 static mut kX2_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 2 });
-pub unsafe fn from_local_class_6() -> i32 {
-    return {
+pub unsafe fn from_local_class_6() -> Result<i32, Exc> {
+    return Ok({
         temporary!(__tmp_0: S_8 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: S_8 = ZeroInitialization::zero_init());
         ((S_8::get(LvalueRef::bind(
             &(*(temporary!(__tmp_0 = <S_8>::default()))),
-        ))) + (S_8::get(LvalueRef::bind(
+        ))?) + (S_8::get(LvalueRef::bind(
             &(*(temporary!(__tmp_1 = <S_8>::default()))),
-        ))))
-    };
+        ))?))
+    });
 }
 static mut x_7: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 3 });
 #[repr(C)]
@@ -39,21 +40,21 @@ pub struct S_8 {
     __empty: u8,
 }
 impl S_8 {
-    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const S_8);
-        return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut x_7)).prefix_inc());
+        return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut x_7)).prefix_inc()));
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((((foo_0()) + (foo_0())) + (foo_0())) == (15)));
-    assert!(((from_local_class_6()) == (9)));
-    assert!(((from_local_class_6()) == (13)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((((foo_0()?) + (foo_0()?)) + (foo_0()?)) == (15)));
+    assert!(((from_local_class_6()?) == (9)));
+    assert!(((from_local_class_6()?) == (13)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

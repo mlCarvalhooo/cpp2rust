@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,41 +8,41 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn get_0(mut s: Ptr<i8>) -> Ptr<i8> {
-    return (s).clone();
+pub fn get_0(mut s: Ptr<i8>) -> Result<Ptr<i8>, Exc> {
+    return Ok((s).clone());
 }
-pub fn get_1(mut s: Ptr<i32>) -> Ptr<i32> {
-    return (s).clone();
+pub fn get_1(mut s: Ptr<i32>) -> Result<Ptr<i32>, Exc> {
+    return Ok((s).clone());
 }
-pub fn get_2(mut s: Ptr<u8>) -> Ptr<u8> {
-    return (s).clone();
+pub fn get_2(mut s: Ptr<u8>) -> Result<Ptr<u8>, Exc> {
+    return Ok((s).clone());
 }
-pub fn get_3(mut s: Ptr<u16>) -> Ptr<u16> {
-    return (s).clone();
+pub fn get_3(mut s: Ptr<u16>) -> Result<Ptr<u16>, Exc> {
+    return Ok((s).clone());
 }
-pub fn get_4(mut s: Ptr<u32>) -> Ptr<u32> {
-    return (s).clone();
+pub fn get_4(mut s: Ptr<u32>) -> Result<Ptr<u32>, Exc> {
+    return Ok((s).clone());
 }
-pub fn second_5(s: Ptr<i8>) -> i8 {
-    return (elem!(s, 1).read());
+pub fn second_5(s: Ptr<i8>) -> Result<i8, Exc> {
+    return Ok((elem!(s, 1).read()));
 }
-pub fn second_6(s: Ptr<i32>) -> i32 {
-    return (elem!(s, 1).read());
+pub fn second_6(s: Ptr<i32>) -> Result<i32, Exc> {
+    return Ok((elem!(s, 1).read()));
 }
-pub fn second_7(s: Ptr<u8>) -> u8 {
-    return (elem!(s, 1).read());
+pub fn second_7(s: Ptr<u8>) -> Result<u8, Exc> {
+    return Ok((elem!(s, 1).read()));
 }
-pub fn second_8(s: Ptr<u16>) -> u16 {
-    return (elem!(s, 1).read());
+pub fn second_8(s: Ptr<u16>) -> Result<u16, Exc> {
+    return Ok((elem!(s, 1).read()));
 }
-pub fn second_9(s: Ptr<u32>) -> u32 {
-    return (elem!(s, 1).read());
+pub fn second_9(s: Ptr<u32>) -> Result<u32, Exc> {
+    return Ok((elem!(s, 1).read()));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut c: Ptr<i8> = Ptr::<i8>::from_string_literal(b"A");
     let mut w: Ptr<i32> = Ptr::<i32>::from_string_literal(&[65 as i32, 258 as i32, 0 as i32]);
     let mut b: Ptr<u8> = Ptr::<u8>::from_string_literal(&[196 as u8, 130 as u8, 0 as u8]);
@@ -56,12 +58,12 @@ fn main_0() -> i32 {
             && ((elem!(l, 2).read()) == 0_u32))
     );
     assert!(
-        (((elem!(({ get_0(Ptr::<i8>::from_string_literal(b"A"),) }), 0).read()) as i32)
+        (((elem!(({ get_0(Ptr::<i8>::from_string_literal(b"A"),)? }), 0).read()) as i32)
             == (('A' as i8) as i32))
     );
     assert!(
         ((elem!(
-            ({ get_1(Ptr::<i32>::from_string_literal(&[258 as i32, 0 as i32,]),) }),
+            ({ get_1(Ptr::<i32>::from_string_literal(&[258 as i32, 0 as i32,]),)? }),
             0
         )
         .read())
@@ -72,7 +74,7 @@ fn main_0() -> i32 {
             ({
                 get_2(Ptr::<u8>::from_string_literal(&[
                     196 as u8, 130 as u8, 0 as u8,
-                ]))
+                ]))?
             }),
             0
         )
@@ -81,7 +83,7 @@ fn main_0() -> i32 {
     );
     assert!(
         (((elem!(
-            ({ get_3(Ptr::<u16>::from_string_literal(&[258 as u16, 0 as u16,]),) }),
+            ({ get_3(Ptr::<u16>::from_string_literal(&[258 as u16, 0 as u16,]),)? }),
             0
         )
         .read()) as i32)
@@ -89,27 +91,27 @@ fn main_0() -> i32 {
     );
     assert!(
         ((elem!(
-            ({ get_4(Ptr::<u32>::from_string_literal(&[258 as u32, 0 as u32,]),) }),
+            ({ get_4(Ptr::<u32>::from_string_literal(&[258 as u32, 0 as u32,]),)? }),
             0
         )
         .read())
             == 258_u32)
     );
     assert!(
-        ((({ second_5(Ptr::<i8>::from_string_literal(b"AB"),) }) as i32) == (('B' as i8) as i32))
+        ((({ second_5(Ptr::<i8>::from_string_literal(b"AB"),)? }) as i32) == (('B' as i8) as i32))
     );
     assert!(
         (({
             second_6(Ptr::<i32>::from_string_literal(&[
                 65 as i32, 258 as i32, 0 as i32,
-            ]))
+            ]))?
         }) == 258)
     );
     assert!(
         ((({
             second_7(Ptr::<u8>::from_string_literal(&[
                 196 as u8, 130 as u8, 0 as u8,
-            ]))
+            ]))?
         }) as i32)
             == 130)
     );
@@ -117,7 +119,7 @@ fn main_0() -> i32 {
         ((({
             second_8(Ptr::<u16>::from_string_literal(&[
                 65 as u16, 258 as u16, 0 as u16,
-            ]))
+            ]))?
         }) as i32)
             == 258)
     );
@@ -125,7 +127,7 @@ fn main_0() -> i32 {
         (({
             second_9(Ptr::<u32>::from_string_literal(&[
                 65 as u32, 258 as u32, 0 as u32,
-            ]))
+            ]))?
         }) == 258_u32)
     );
     let mut nw: usize = ((::std::mem::size_of::<[i32; 4]>() as usize)
@@ -174,24 +176,24 @@ fn main_0() -> i32 {
         ((({
             second_6(Ptr::<i32>::from_string_literal(&[
                 65 as i32, 258 as i32, 0 as i32,
-            ]))
+            ]))?
         }) == (258 as i32))
             && ((({
                 second_8(Ptr::<u16>::from_string_literal(&[
                     65 as u16, 258 as u16, 0 as u16,
-                ]))
+                ]))?
             }) as i32)
                 == ((258 as u16) as i32)))
     );
     assert!(
         (((elem!(
-            ({ get_4(Ptr::<u32>::from_string_literal(&[258 as u32, 0 as u32,]),) }),
+            ({ get_4(Ptr::<u32>::from_string_literal(&[258 as u32, 0 as u32,]),)? }),
             0
         )
         .read())
             == (258 as u32))
             && ((elem!(
-                ({ get_4(Ptr::<u32>::from_string_literal(&[258 as u32, 0 as u32,]),) }),
+                ({ get_4(Ptr::<u32>::from_string_literal(&[258 as u32, 0 as u32,]),)? }),
                 1
             )
             .read())
@@ -204,6 +206,6 @@ fn main_0() -> i32 {
     assert!((((wa[(0) as usize] == 65) && (wa[(1) as usize] == 258)) && (wa[(2) as usize] == 0)));
     wa[(0) as usize] = (66 as i32);
     assert!((wa[(0) as usize] == (('B' as i8) as i32)));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

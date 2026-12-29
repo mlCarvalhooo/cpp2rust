@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,17 +11,17 @@ use std::rc::{Rc, Weak};
 pub fn select_rows_0(
     mut rows: Ptr<CxxVector<CxxVector<i32>>>,
     mut calls: Ptr<i32>,
-) -> Ptr<CxxVector<CxxVector<i32>>> {
+) -> Result<Ptr<CxxVector<CxxVector<i32>>>, Exc> {
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return rows;
+    return Ok(rows);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(rows, (CxxVector<CxxVector<i32>>), |rows| {
         temporary!(__tmp_0: Value<Box<[ CxxVector<i32> ]> > = Rc::new(RefCell::new((0..1).map(|_| ZeroInitialization::zero_init()).collect())));
         CxxVector::construct(
@@ -50,7 +52,7 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_2: Value<Ptr< i32 > > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::emplace_back(
-            ({ select_rows_0((alias).clone(), (calls.as_pointer())) }).bind_lvalue(),
+            ({ select_rows_0((alias).clone(), (calls.as_pointer()))? }).bind_lvalue(),
             (
                 <RvalueRef<Ptr<i32>>>::bind(temporary!(
                     __tmp_1 = Rc::new(RefCell::new(
@@ -76,14 +78,14 @@ fn main_0() -> i32 {
             ),
         );
     };
-    printf!(
+    _ = printf!(
         b"calls=%d size=%zu last=%d\n",
         (*calls.borrow()),
         (*rows.borrow()).size(),
         (({ (*({ (*rows.borrow()).element((1_usize)) }).upgrade().deref()).element((2_usize)) })
             .read())
     );
-    0
+    Ok(0)
 }
 pub struct OrphanRuleMarker;
 impl
@@ -102,7 +104,7 @@ impl
         let a = a.as_pointer();
         let args_2 = args_2.as_pointer();
         let args_3 = args_3.as_pointer();
-        &({
+        _ = &({
             let __p = ((p).to_any()).reinterpret_cast::<CxxVector<i32>>();
             CxxVector::construct_range(
                 (__p.clone()),

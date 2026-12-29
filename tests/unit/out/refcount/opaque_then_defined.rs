@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -26,9 +28,9 @@ pub struct node {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let n: Value<node> = Rc::new(RefCell::new(node {
         value: 42,
         next: Ptr::<node>::null(),
@@ -39,6 +41,6 @@ fn main_0() -> i32 {
     };
     assert!((l.head.with(|__s| __s.value) == 42));
     assert!((l.size == 1));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

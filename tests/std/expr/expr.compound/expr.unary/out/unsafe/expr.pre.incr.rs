@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -15,7 +16,7 @@ use std::rc::Rc;
 pub struct p1_result_is_updated_operand_Counter {
     pub n: i32,
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut x: i32 = 0;
     let r: *mut i32 = &mut (*x.prefix_inc());
     (*r) = 5;
@@ -54,8 +55,9 @@ pub unsafe fn test_0() {
         }
     }
     assert!((((sum) == (30)) && ((y) == (11))));
+    Ok(())
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut counter: u32 = 0_u32;
     let pre: *mut u32 = &mut (*counter.prefix_dec());
     assert!((((pre) == (&mut counter as *mut u32)) && ((counter) == (!0_u32))));
@@ -69,6 +71,7 @@ pub unsafe fn test_1() {
     let mut p: *mut i32 = a.as_mut_ptr().offset((2) as isize);
     let mut n: *mut i32 = (*p.prefix_dec());
     assert!((((*n) == (2)) && ((n) == (p))));
+    Ok(())
 }
 pub static mut global_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
@@ -80,7 +83,7 @@ pub struct p1_operand_kinds_Pair {
     pub n: i32,
     pub d: f64,
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     assert!(
         (((*(*std::cell::LazyCell::force_mut(&mut *&raw mut global_2)).prefix_inc()) == (1))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut global_2)) == (1)))
@@ -123,18 +126,19 @@ pub unsafe fn test_3() {
         }
     }
     assert!(((count) == (4)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_3();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_3()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const global_2);

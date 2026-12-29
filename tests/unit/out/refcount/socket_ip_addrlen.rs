@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,10 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn check_name_0(mut addr: Ptr<libcc2rs::Sockaddr>, mut expected: libc::socklen_t) {
+pub fn check_name_0(
+    mut addr: Ptr<libcc2rs::Sockaddr>,
+    mut expected: libc::socklen_t,
+) -> Result<(), Exc> {
     let mut receiver: i32 = {
         let __family = match (addr.with(|__s| __s.sa_family) as i32) {
             ::libc::AF_INET => nix::sys::socket::AddressFamily::Inet,
@@ -349,14 +354,15 @@ pub fn check_name_0(mut addr: Ptr<libcc2rs::Sockaddr>, mut expected: libc::sockl
     assert!(({ (((*received.borrow()) as i32) == ((*sent.borrow()) as i32)) }));
     assert!((FdRegistry::close((sender)) == 0));
     assert!((FdRegistry::close((receiver)) == 0));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let in_: Value<libcc2rs::SockaddrIn> = Rc::new(RefCell::new(Default::default()));
-    {
+    _ = {
         let mut __tmp_13 = { (in_.as_pointer()).to_any() };
         (__tmp_13).memset((0) as u8, (16usize));
         ((__tmp_13).clone())
@@ -367,7 +373,7 @@ fn main_0() -> i32 {
         check_name_0(
             (in_.as_pointer()).reinterpret_cast::<libcc2rs::Sockaddr>(),
             (16usize as libc::socklen_t),
-        )
+        )?
     });
     let in6: Value<libcc2rs::SockaddrIn6> = Rc::new(RefCell::new(Default::default()));
     let mut fd: i32 = {
@@ -417,6 +423,6 @@ fn main_0() -> i32 {
     );
     assert!(({ (((*len.borrow()) as usize) == 28usize) }));
     assert!((FdRegistry::close((fd)) == 0));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

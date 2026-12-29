@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -26,14 +28,14 @@ thread_local!(
 pub struct Table_char_ {}
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut pa: Ptr<usize> = (c_0.with(|v| v.as_pointer()));
     assert!(((pa.read()).wrapping_add(1_usize) == 6_usize));
     let mut G: Ptr<usize> = (table_size_1.with(|v| v.as_pointer()));
     assert!(((G.read()) >= 256_usize));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = c_0.with(|_| ());

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -36,7 +38,7 @@ pub struct Shape {
     #[offset(44)]
     pub tail: i32,
 }
-pub fn sum_0(mut p: Ptr<i32>, mut n: i32) -> i32 {
+pub fn sum_0(mut p: Ptr<i32>, mut n: i32) -> Result<i32, Exc> {
     let mut s: i32 = 0;
     {
         let mut i: i32 = 0;
@@ -47,16 +49,17 @@ pub fn sum_0(mut p: Ptr<i32>, mut n: i32) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
-pub fn set_y_1(mut p: Ptr<Point>, mut y: i32) {
+pub fn set_y_1(mut p: Ptr<Point>, mut y: i32) -> Result<(), Exc> {
     field!(p, y).write(y);
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let s: Value<Shape> = Rc::new(RefCell::new(Shape {
         id: 1,
         coords: Box::<[_]>::from([10, 20, 30, 40]),
@@ -78,18 +81,18 @@ fn main_0() -> i32 {
             == 3_i64)
     );
     assert!(((elem!(c, -1_i32).read()) == 30));
-    assert!((({ sum_0(array_field_ptr!(s.as_pointer(), coords), 4,) }) == 101));
+    assert!((({ sum_0(array_field_ptr!(s.as_pointer(), coords), 4,)? }) == 101));
     assert!(
         (({
             sum_0(
                 (array_field_ptr!(s.as_pointer(), coords).offset((2) as isize)),
                 2,
-            )
+            )?
         }) == 70)
     );
     let mut p: Ptr<Point> = (array_field_ptr!(s.as_pointer(), points).offset((1) as isize));
     assert!((p.with(|__s| __s.x) == 3));
-    ({ set_y_1(p.offset((1) as isize), 60) });
+    ({ set_y_1(p.offset((1) as isize), 60)? });
     assert!((array_elem!(s.as_pointer(), points, 2).with(|__s| __s.y) == 60));
     let mut py: Ptr<i32> = (field_ptr!(
         array_field_ptr!(s.as_pointer(), points).offset((0) as isize),
@@ -125,6 +128,6 @@ fn main_0() -> i32 {
     assert!(
         (((t.coords[(1) as usize] == 21) && (t.points[(2) as usize].y == 60)) && (t.tail == 99))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

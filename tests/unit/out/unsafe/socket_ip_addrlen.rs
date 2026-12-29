@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,10 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn check_name_0(mut addr: *mut libc::sockaddr, mut expected: libc::socklen_t) {
+pub unsafe fn check_name_0(
+    mut addr: *mut libc::sockaddr,
+    mut expected: libc::socklen_t,
+) -> Result<(), Exc> {
     let mut receiver: i32 = libc::socket(((*addr).sa_family as i32), (libc::SOCK_DGRAM), (0));
     let mut sender: i32 = libc::socket(((*addr).sa_family as i32), (libc::SOCK_DGRAM), (0));
     assert!(((receiver) >= (0)));
@@ -178,16 +182,17 @@ pub unsafe fn check_name_0(mut addr: *mut libc::sockaddr, mut expected: libc::so
     assert!(((received as i32) == (sent as i32)));
     assert!(((libc::close((sender))) == (0)));
     assert!(((libc::close((receiver))) == (0)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut in_: ::libc::sockaddr_in = std::mem::zeroed();
-    {
+    _ = {
         let mut __tmp_2 = { ((&mut in_ as *mut ::libc::sockaddr_in) as *mut ::libc::c_void) };
         let byte_0 = (__tmp_2) as *mut u8;
         for offset in 0..(::std::mem::size_of::<::libc::sockaddr_in>()) {
@@ -202,7 +207,7 @@ unsafe fn main_0() -> i32 {
             ((&mut in_ as *mut ::libc::sockaddr_in) as *mut libc::sockaddr);
         let _expected: libc::socklen_t =
             (::std::mem::size_of::<::libc::sockaddr_in>() as libc::socklen_t);
-        check_name_0(_addr, _expected)
+        check_name_0(_addr, _expected)?
     });
     let mut in6: ::libc::sockaddr_in6 = std::mem::zeroed();
     let mut fd: i32 = libc::socket((libc::AF_INET6), (libc::SOCK_DGRAM), (0));
@@ -218,6 +223,6 @@ unsafe fn main_0() -> i32 {
     );
     assert!(((len as usize) == (::std::mem::size_of::<::libc::sockaddr_in6>())));
     assert!(((libc::close((fd))) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

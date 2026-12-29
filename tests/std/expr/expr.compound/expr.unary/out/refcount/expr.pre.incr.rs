@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -15,7 +17,7 @@ pub struct p1_result_is_updated_operand_Counter {
     #[offset(0)]
     pub n: i32,
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(0));
     let r: Ptr<i32> = {
         let __tmp_0 = x.as_pointer();
@@ -73,8 +75,9 @@ pub fn test_0() {
         }
     }
     assert!(((sum == 30) && (y == 11)));
+    Ok(())
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let counter: Value<u32> = Rc::new(RefCell::new(0_u32));
     let pre: Ptr<u32> = {
         let __tmp_3 = counter.as_pointer();
@@ -105,6 +108,7 @@ pub fn test_1() {
     let mut p: Ptr<i32> = a.decay().offset((2) as isize);
     let mut n: Ptr<i32> = (*p.prefix_dec()).clone();
     assert!((((n.read()) == 2) && ({ (n).clone() } == { (p).clone() })));
+    Ok(())
 }
 thread_local!(
     pub static global_2: Value<i32> = Rc::new(RefCell::new(0));
@@ -120,7 +124,7 @@ pub struct p1_operand_kinds_Pair {
     #[offset(8)]
     pub d: f64,
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     assert!(
         ({
             ((*(*global_2.with(Value::clone).borrow_mut()).prefix_inc()) == 1)
@@ -178,16 +182,17 @@ pub fn test_3() {
         }
     }
     assert!((count == 4));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_3()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = global_2.with(|_| ());

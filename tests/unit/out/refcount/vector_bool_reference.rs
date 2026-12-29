@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut v1, (CxxVector<bool>), |v1| CxxVector::construct(
         (v1),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -22,19 +24,19 @@ fn main_0() -> i32 {
     ));
     let mut r1: Ptr<bool> = (v1).element((0_usize));
     assert!(((((v1).element((0_usize))).read()) && ((r1).read())));
-    {
+    _ = {
         (r1).write((false));
         ((r1).clone())
     };
     assert!((!(((v1).element((0_usize))).read())));
     let it: Value<RandomAccessIterator<bool>> = Rc::new(RefCell::new((v1).begin()));
     let mut r2: Ptr<bool> = Indirection::indirection((it.as_pointer()).bind_lvalue_const());
-    {
+    _ = {
         (r2).write((true));
         ((r2).clone())
     };
     assert!((((v1).element((0_usize))).read()));
-    {
+    _ = {
         temporary!(__tmp_1: Value<Ptr<bool> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(
             __tmp_1 = Rc::new(RefCell::new((v1).element((0_usize))))
@@ -77,6 +79,6 @@ fn main_0() -> i32 {
             .read();
         assert!(((b) && (i == 1)));
     }
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

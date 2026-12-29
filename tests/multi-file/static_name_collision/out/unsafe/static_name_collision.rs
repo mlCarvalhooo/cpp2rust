@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -11,34 +12,34 @@ pub static mut same_name_different_type_0: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 1 });
 pub static mut same_name_same_type_1: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 5 });
-pub unsafe fn a_foo_2() -> i32 {
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_different_type_0));
+pub unsafe fn a_foo_2() -> Result<i32, Exc> {
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_different_type_0)));
 }
-pub unsafe fn a_bar_3() -> i32 {
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_same_type_1));
+pub unsafe fn a_bar_3() -> Result<i32, Exc> {
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_same_type_1)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((a_foo_2()) == (1)));
-    assert!(((b_foo_4()) == (1_f32)));
-    assert!(((a_bar_3()) == (5)));
-    assert!(((b_bar_5()) == (6)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((a_foo_2()?) == (1)));
+    assert!(((b_foo_4()?) == (1_f32)));
+    assert!(((a_bar_3()?) == (5)));
+    assert!(((b_bar_5()?) == (6)));
+    return Ok(0);
 }
 pub static mut same_name_different_type_6: std::cell::LazyCell<f32> =
     std::cell::LazyCell::new(|| unsafe { 1_f32 });
 pub static mut same_name_same_type_7: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 6 });
-pub unsafe fn b_foo_4() -> f32 {
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_different_type_6));
+pub unsafe fn b_foo_4() -> Result<f32, Exc> {
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_different_type_6)));
 }
-pub unsafe fn b_bar_5() -> i32 {
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_same_type_7));
+pub unsafe fn b_bar_5() -> Result<i32, Exc> {
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut same_name_same_type_7)));
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const same_name_different_type_0);

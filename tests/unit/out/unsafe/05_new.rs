@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -24,7 +25,10 @@ pub struct D {
     __empty: u8,
 }
 impl D {
-    pub unsafe fn operator_call(this: LvalueRef<Const<Self>>, mut ptr: *const A) {
+    pub unsafe fn operator_call(
+        this: LvalueRef<Const<Self>>,
+        mut ptr: *const A,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *const D);
         {
             let __p = ptr;
@@ -32,15 +36,16 @@ impl D {
                 ::std::mem::drop(Box::from_raw(__p.cast_mut()))
             }
         };
+        Ok(())
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut d: *mut i32 = (Box::leak(Box::new(0)) as *mut i32);
     (*d) = 5;
     {
@@ -61,8 +66,8 @@ unsafe fn main_0() -> i32 {
         D::operator_call(
             LvalueRef::bind(&(*(temporary!(__tmp_0 = <D>::default())))),
             (Box::leak(Box::new(<A>::default())) as *mut A).cast_const(),
-        )
+        )?
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

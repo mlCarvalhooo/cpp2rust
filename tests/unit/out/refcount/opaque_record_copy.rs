@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -26,13 +28,13 @@ pub struct Wrapper_Probe_ {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut a: Wrapper_Probe_ = <Wrapper_Probe_>::default();
     a.tag = 3;
     let mut b: Wrapper_Probe_ = a;
     assert!((b.tag == 3));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

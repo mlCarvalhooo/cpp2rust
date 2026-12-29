@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,22 +8,28 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn cmp_eq_0(mut rc: i32) -> i32 {
-    return (((rc) == (-1_i32)) as i32);
+pub unsafe fn cmp_eq_0(mut rc: i32) -> Result<i32, Exc> {
+    return Ok((((rc) == (-1_i32)) as i32));
 }
-pub unsafe fn cmp_or_ptr_1(mut p: *const libc::c_char, mut q: *const libc::c_char) -> i32 {
-    return (((!(p).is_null()) || (!(q).is_null())) as i32);
+pub unsafe fn cmp_or_ptr_1(
+    mut p: *const libc::c_char,
+    mut q: *const libc::c_char,
+) -> Result<i32, Exc> {
+    return Ok((((!(p).is_null()) || (!(q).is_null())) as i32));
 }
-pub unsafe fn both_null_2(mut s1: *const libc::c_char, mut s2: *const libc::c_char) -> i32 {
-    return ((((s1).is_null()) && ((s2).is_null())) as i32);
+pub unsafe fn both_null_2(
+    mut s1: *const libc::c_char,
+    mut s2: *const libc::c_char,
+) -> Result<i32, Exc> {
+    return Ok(((((s1).is_null()) && ((s2).is_null())) as i32));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: i32 = 0;
     let mut b: i32 = 0_i32;
     if ({
@@ -71,12 +78,12 @@ unsafe fn main_0() -> i32 {
     let mut both: i32 = (((!(p1).is_null()) && (!(p2).is_null())) as i32);
     assert!(((either) == (1)));
     assert!(((both) == (0)));
-    assert!(((cmp_eq_0(-1_i32,)) == (1)));
-    assert!(((cmp_eq_0(0,)) == (0)));
-    assert!(((cmp_or_ptr_1(p1, p2,)) == (1)));
-    assert!(((cmp_or_ptr_1(std::ptr::null(), std::ptr::null(),)) == (0)));
-    assert!(((both_null_2(std::ptr::null(), std::ptr::null(),)) == (1)));
-    assert!(((both_null_2(p1, std::ptr::null(),)) == (0)));
-    return 0;
+    assert!(((cmp_eq_0(-1_i32,)?) == (1)));
+    assert!(((cmp_eq_0(0,)?) == (0)));
+    assert!(((cmp_or_ptr_1(p1, p2,)?) == (1)));
+    assert!(((cmp_or_ptr_1(std::ptr::null(), std::ptr::null(),)?) == (0)));
+    assert!(((both_null_2(std::ptr::null(), std::ptr::null(),)?) == (1)));
+    assert!(((both_null_2(p1, std::ptr::null(),)?) == (0)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

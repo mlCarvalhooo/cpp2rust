@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -8,21 +9,22 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut next_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn bump_1(mut v: *mut CxxVector<i32>, mut x: i32) -> i32 {
+pub unsafe fn bump_1(mut v: *mut CxxVector<i32>, mut x: i32) -> Result<i32, Exc> {
     (*(*v).element((0_usize))) += x;
-    return (*std::cell::LazyCell::force_mut(&mut *&raw mut next_0)).postfix_inc();
+    return Ok((*std::cell::LazyCell::force_mut(&mut *&raw mut next_0)).postfix_inc());
 }
-pub unsafe fn push_and_size_2(v: LvalueRef<CxxVector<i32>>) -> i32 {
+pub unsafe fn push_and_size_2(v: LvalueRef<CxxVector<i32>>) -> Result<i32, Exc> {
     let v = (v.as_ptr() as *mut CxxVector<i32>);
     CxxVector::push_back((v).bind_lvalue(), (42));
-    return (((*v).size()) as i32);
+    return Ok((((*v).size()) as i32));
 }
-pub unsafe fn at_after_push_3(mut v: *mut CxxVector<i32>) -> i32 {
-    return (*match ({ (((push_and_size_2(LvalueRef::bind(&mut (*v)))) - (1)) as usize) },) {
-        (mut __tmp_0,) => &mut *(*v).at((__tmp_0)),
-    });
+pub unsafe fn at_after_push_3(mut v: *mut CxxVector<i32>) -> Result<i32, Exc> {
+    return Ok((*{
+        let mut __tmp_0 = { (((push_and_size_2(LvalueRef::bind(&mut (*v)))?) - (1)) as usize) };
+        (*v).at((__tmp_0))?
+    }));
 }
-pub unsafe fn conditional_receiver_4(mut first: bool) {
+pub unsafe fn conditional_receiver_4(mut first: bool) -> Result<(), Exc> {
     object!(a, (CxxVector<i32>), |a| Constructor::construct(
         (a),
         (
@@ -51,7 +53,7 @@ pub unsafe fn conditional_receiver_4(mut first: bool) {
     } else {
         (&mut b as *mut CxxVector<i32>)
     })
-    .at((0_usize)))
+    .at((0_usize))?)
     .postfix_inc();
     (*(*if first {
         (&mut a as *mut CxxVector<i32>)
@@ -63,14 +65,15 @@ pub unsafe fn conditional_receiver_4(mut first: bool) {
         (((*(a).element((0_usize))) == (if first { 2 } else { 1 }))
             && ((*(b).element((1_usize))) == (if first { 5 } else { 9 })))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         ((4_usize), (&mut (1)).bind_lvalue_const())
@@ -109,7 +112,7 @@ unsafe fn main_0() -> i32 {
     let mut p: *mut i32 = (&mut (*(v).element((0_usize))) as *mut i32);
     (*(v).element(((*p) as usize))) = 9;
     assert!(((*(v).element((1_usize))) == (9)));
-    (*match ({ (bump_1((&mut v as *mut CxxVector<i32>), 10) as usize) },) {
+    (*match ({ (bump_1((&mut v as *mut CxxVector<i32>), 10)? as usize) },) {
         (mut __tmp_5,) => &mut *(v).element((__tmp_5)),
     }) = 2;
     assert!(((*(v).element((0_usize))) == (2)));
@@ -117,7 +120,7 @@ unsafe fn main_0() -> i32 {
         ((({
             let _v: *mut CxxVector<i32> = (&mut v as *mut CxxVector<i32>);
             let _x: i32 = (*(v).element((2_usize)));
-            bump_1(_v, _x)
+            bump_1(_v, _x)?
         }) == (1))
             && ((*(v).element((0_usize))) == (3)))
     );
@@ -125,18 +128,18 @@ unsafe fn main_0() -> i32 {
         (pushed),
         ()
     ));
-    assert!(((at_after_push_3((&mut pushed as *mut CxxVector<i32>),)) == (42)));
+    assert!(((at_after_push_3((&mut pushed as *mut CxxVector<i32>),)?) == (42)));
     assert!(
-        (((*match ({ (((push_and_size_2(LvalueRef::bind(&mut pushed),)) - (2)) as usize) },) {
-            (mut __tmp_6,) => {
-                &mut *(pushed).at((__tmp_6))
-            }
+        (((*{
+            let mut __tmp_6 =
+                { (((push_and_size_2(LvalueRef::bind(&mut pushed))?) - (2)) as usize) };
+            (pushed).at((__tmp_6))?
         }) == (42))
             && (((pushed).size()) == (2_usize)))
     );
-    conditional_receiver_4(true);
-    conditional_receiver_4(false);
-    return 0;
+    conditional_receiver_4(true)?;
+    conditional_receiver_4(false)?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const next_0);

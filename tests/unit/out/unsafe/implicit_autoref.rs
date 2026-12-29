@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -25,16 +26,17 @@ impl Holder {
         Constructor::construct((&raw mut (*this).v), ());
     }
 }
-pub unsafe fn write_through_0(mut p: *mut i32) {
+pub unsafe fn write_through_0(mut p: *mut i32) -> Result<(), Exc> {
     (*p) = 42;
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct((v), ()));
     CxxVector::push_back((&mut v).bind_lvalue(), (10));
     CxxVector::push_back((&mut v).bind_lvalue(), (20));
@@ -51,8 +53,8 @@ unsafe fn main_0() -> i32 {
     assert!(((*(*p).element((1_usize))) == (30)));
     assert!(((b) == (40)));
     assert!(((*((*hp).v).element((1_usize))) == (60)));
-    write_through_0((&mut *(*p).at((0_usize))));
+    write_through_0(((*p).at((0_usize))?))?;
     assert!(((*(*p).element((0_usize))) == (42)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

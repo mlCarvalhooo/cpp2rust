@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -19,17 +20,17 @@ pub struct HasTwoInts {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::null();
     let mut obj: HasTwoInts = HasTwoInts {
         first: 3,
         second: 4,
     };
-    return (*(&mut obj as *mut HasTwoInts)
+    return Ok((*(&mut obj as *mut HasTwoInts)
         .wrapping_byte_offset((pm).offset())
-        .cast::<i32>());
+        .cast::<i32>()));
 }
 pub unsafe fn __cpp2rust_init_globals() {}

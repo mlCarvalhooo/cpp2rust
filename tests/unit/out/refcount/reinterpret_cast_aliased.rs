@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let val: Value<u64> = Rc::new(RefCell::new(578437695752307201_u64));
     let mut view1: Ptr<u32> = (val.as_pointer()).reinterpret_cast::<u32>();
     let mut view2: Ptr<u32> = (val.as_pointer()).reinterpret_cast::<u32>();
@@ -20,6 +22,6 @@ fn main_0() -> i32 {
     elem!(view2, 1).write(4293844428_u32);
     assert!(((elem!(view1, 1).read()) == 4293844428_u32));
     assert!(({ ((*val.borrow()) == 18441921396093008810_u64) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

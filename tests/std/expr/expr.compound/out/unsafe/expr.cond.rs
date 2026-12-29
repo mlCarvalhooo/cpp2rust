@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,25 +17,25 @@ pub struct p7_4_pointer_to_member_and_null_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn second_or_null_0(mut choose_second: bool) -> DataMemberPointer {
-    return if choose_second {
+pub unsafe fn second_or_null_0(mut choose_second: bool) -> Result<DataMemberPointer, Exc> {
+    return Ok(if choose_second {
         DataMemberPointer::from_offset(::std::mem::offset_of!(
             p7_4_pointer_to_member_and_null_HasTwoInts,
             second
         ) as isize)
     } else {
         DataMemberPointer::null()
-    };
+    });
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut obj: p7_4_pointer_to_member_and_null_HasTwoInts =
         p7_4_pointer_to_member_and_null_HasTwoInts {
             first: 3,
             second: 4,
         };
-    assert!(((second_or_null_0(false,)).is_null()));
+    assert!(((second_or_null_0(false,)?).is_null()));
     assert!(
-        ((second_or_null_0(true,))
+        ((second_or_null_0(true,)?)
             == (DataMemberPointer::from_offset(::std::mem::offset_of!(
                 p7_4_pointer_to_member_and_null_HasTwoInts,
                 second
@@ -42,10 +43,11 @@ pub unsafe fn test_1() {
     );
     assert!(
         ((*(&mut obj as *mut p7_4_pointer_to_member_and_null_HasTwoInts)
-            .wrapping_byte_offset((second_or_null_0(true,)).offset())
+            .wrapping_byte_offset((second_or_null_0(true,)?).offset())
             .cast::<i32>())
             == (4))
     );
+    Ok(())
 }
 pub static mut constructed_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
@@ -70,21 +72,24 @@ impl p7_1_class_prvalue_operands_S {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut constructed_2)).prefix_inc();
     }
 }
-pub unsafe fn make_3(__return: *mut p7_1_class_prvalue_operands_S, mut v: i32) {
+pub unsafe fn make_3(__return: *mut p7_1_class_prvalue_operands_S, mut v: i32) -> Result<(), Exc> {
     p7_1_class_prvalue_operands_S::constructor_1(__return, v);
-    return;
+    return Ok(());
 }
-pub unsafe fn pick_4(__return: *mut p7_1_class_prvalue_operands_S, mut first: bool) {
+pub unsafe fn pick_4(
+    __return: *mut p7_1_class_prvalue_operands_S,
+    mut first: bool,
+) -> Result<(), Exc> {
     if first {
         p7_1_class_prvalue_operands_S::constructor_1(__return, 1);
     } else {
-        make_3(__return, 2);
+        make_3(__return, 2)?;
     };
-    return;
+    return Ok(());
 }
-pub unsafe fn read_5(s: LvalueRef<Const<p7_1_class_prvalue_operands_S>>) -> i32 {
+pub unsafe fn read_5(s: LvalueRef<Const<p7_1_class_prvalue_operands_S>>) -> Result<i32, Exc> {
     let s = (s.as_ptr() as *const p7_1_class_prvalue_operands_S);
-    return (*s).value;
+    return Ok((*s).value);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -97,7 +102,7 @@ pub struct p7_1_class_prvalue_operands_Holder {
 impl p7_1_class_prvalue_operands_Holder {
     pub unsafe fn constructor_1(this: *mut Self, mut first: bool) {
         if first {
-            make_3(&raw mut (*this).held, 3);
+            make_3(&raw mut (*this).held, 3).expect("unsupported exception");
         } else {
             p7_1_class_prvalue_operands_S::constructor_1(&raw mut (*this).held, 4);
         };
@@ -123,7 +128,7 @@ impl p7_1_class_prvalue_operands_Holder {
         );
     }
 }
-pub unsafe fn test_6() {
+pub unsafe fn test_6() -> Result<(), Exc> {
     let mut yes: bool = true;
     let mut no: bool = false;
     object!(
@@ -142,7 +147,7 @@ pub unsafe fn test_6() {
         |from_call| if no {
             p7_1_class_prvalue_operands_S::constructor_1(from_call, 7);
         } else {
-            make_3(from_call, 8);
+            make_3(from_call, 8)?;
         }
     );
     assert!(((from_call.value) == (8)));
@@ -150,7 +155,7 @@ pub unsafe fn test_6() {
         p7_1_class_prvalue_operands_S::constructor_1(nested, 9);
     } else {
         if yes {
-            make_3(nested, 10);
+            make_3(nested, 10)?;
         } else {
             p7_1_class_prvalue_operands_S::constructor_1(nested, 11);
         };
@@ -162,7 +167,7 @@ pub unsafe fn test_6() {
         |parenthesized| if yes {
             p7_1_class_prvalue_operands_S::constructor_1(parenthesized, 12);
         } else {
-            make_3(parenthesized, 13);
+            make_3(parenthesized, 13)?;
         }
     );
     assert!(((parenthesized.value) == (12)));
@@ -178,11 +183,11 @@ pub unsafe fn test_6() {
     assert!(((converted.value) == (15)));
     {
         temporary!(__tmp_0: p7_1_class_prvalue_operands_S = ZeroInitialization::zero_init());
-        assert!((((*temporary!(__tmp_0, pick_4(&raw mut __tmp_0, true,))).value) == (1)))
+        assert!((((*temporary!(__tmp_0, pick_4(&raw mut __tmp_0, true,)?)).value) == (1)))
     };
     {
         temporary!(__tmp_1: p7_1_class_prvalue_operands_S = ZeroInitialization::zero_init());
-        assert!((((*temporary!(__tmp_1, pick_4(&raw mut __tmp_1, false,))).value) == (2)))
+        assert!((((*temporary!(__tmp_1, pick_4(&raw mut __tmp_1, false,)?)).value) == (2)))
     };
     {
         temporary!(__tmp_2: p7_1_class_prvalue_operands_Holder = ZeroInitialization::zero_init());
@@ -212,15 +217,15 @@ pub unsafe fn test_6() {
         temporary!(__tmp_4: p7_1_class_prvalue_operands_S = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_4,
                     if no {
                         p7_1_class_prvalue_operands_S::constructor_1(&raw mut __tmp_4, 16);
                     } else {
-                        make_3(&raw mut __tmp_4, 17);
+                        make_3(&raw mut __tmp_4, 17)?;
                     }
                 );
-                read_5(LvalueRef::bind(&mut __tmp_4))
+                read_5(LvalueRef::bind(&mut __tmp_4))?
             }) == (17))
         )
     };
@@ -230,7 +235,7 @@ pub unsafe fn test_6() {
             (((*temporary!(
                 __tmp_5,
                 if yes {
-                    make_3(&raw mut __tmp_5, 18);
+                    make_3(&raw mut __tmp_5, 18)?;
                 } else {
                     p7_1_class_prvalue_operands_S::constructor_1(&raw mut __tmp_5, 19);
                 }
@@ -257,17 +262,18 @@ pub unsafe fn test_6() {
         }
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut constructed_2)) == (12)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_6();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_6()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const constructed_2);

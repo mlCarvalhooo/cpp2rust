@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -55,9 +57,9 @@ pub struct FieldIsLibcType {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let p: Value<libcc2rs::Pollfd> = Rc::new(RefCell::new(Default::default()));
     (*p.borrow_mut()).fd = -1_i32;
     (*p.borrow_mut()).events = 0_i16;
@@ -85,6 +87,6 @@ fn main_0() -> i32 {
     let mut filt: FieldIsLibcType = <FieldIsLibcType>::default();
     filt.addr.sa_family = 2_u16;
     assert!(((filt.addr.sa_family as i32) == 2));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

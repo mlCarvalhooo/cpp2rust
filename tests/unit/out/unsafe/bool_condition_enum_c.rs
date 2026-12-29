@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -14,10 +15,10 @@ pub const Code_CODE_FATAL: Code = 2;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut code: Code = Code_CODE_OK;
     let mut err: Code = Code_CODE_ERR;
     if (code != 0) {
@@ -36,6 +37,6 @@ unsafe fn main_0() -> i32 {
     assert!(((t9) == (1)));
     let mut b4: bool = (code != 0);
     assert!((!(b4)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

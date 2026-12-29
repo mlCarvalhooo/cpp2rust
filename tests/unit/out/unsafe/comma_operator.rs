@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -33,21 +34,21 @@ impl Counted {
         (&raw mut (*this).value).write((((*other).value) + (100)));
     }
 }
-pub unsafe fn twice_0(v: LvalueRef<Const<i64>>) -> i64 {
+pub unsafe fn twice_0(v: LvalueRef<Const<i64>>) -> Result<i64, Exc> {
     let v = (v.as_ptr() as *const i64);
-    return ((*v) * (2_i64));
+    return Ok(((*v) * (2_i64)));
 }
-pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
+pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> Result<i32, Exc> {
     let p = (p.as_ptr() as *const Pair);
-    return (((*p).first) + ((*p).second));
+    return Ok((((*p).first) + ((*p).second)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 1;
     let mut y: i32 = {
         x = 2;
@@ -119,8 +120,8 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_0: i64 = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_0 = (a as i64));
-                twice_0(LvalueRef::bind(&mut __tmp_0))
+                _ = temporary!(__tmp_0 = (a as i64));
+                twice_0(LvalueRef::bind(&mut __tmp_0))?
             }) == (10_i64))
         )
     };
@@ -130,7 +131,8 @@ unsafe fn main_0() -> i32 {
                 a = 7;
                 &mut p1
             }))
-        ),)) == (3))
+        ),)?)
+            == (3))
     );
     assert!(((a) == (7)));
     object!(c, (Counted), |c| {
@@ -139,6 +141,6 @@ unsafe fn main_0() -> i32 {
     });
     assert!(((a) == (8)));
     assert!(((c.value) == (4)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

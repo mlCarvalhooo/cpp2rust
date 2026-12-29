@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,13 +8,15 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn set_0(r: LvalueRef<i32>) {
+pub unsafe fn set_0(r: LvalueRef<i32>) -> Result<(), Exc> {
     let r = (r.as_ptr() as *mut i32);
     (*r) = 7;
+    Ok(())
 }
-pub unsafe fn set_through_1(v: LvalueRef<Const<i32>>) {
+pub unsafe fn set_through_1(v: LvalueRef<Const<i32>>) -> Result<(), Exc> {
     let v = (v.as_ptr() as *const i32);
-    set_0(LvalueRef::bind((&raw const (*v) as *mut i32)));
+    set_0(LvalueRef::bind((&raw const (*v) as *mut i32)))?;
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -24,11 +27,12 @@ pub struct Object {
     pub f: i32,
     pub a: [i32; 2],
 }
-pub unsafe fn set_eleven_2(r: LvalueRef<Const<i32>>) {
+pub unsafe fn set_eleven_2(r: LvalueRef<Const<i32>>) -> Result<(), Exc> {
     let r = (r.as_ptr() as *const i32);
     (*(&raw const (*r) as *mut i32)) = 11;
+    Ok(())
 }
-pub unsafe fn test_writes_through_const_3() {
+pub unsafe fn test_writes_through_const_3() -> Result<(), Exc> {
     let mut x: i32 = 1;
     let c: *const i32 = &x;
     let m: *mut i32 = (&raw const (*c) as *mut i32);
@@ -37,7 +41,7 @@ pub unsafe fn test_writes_through_const_3() {
     let u: *mut u32 = (&raw const (*c) as *mut u32);
     (*u) = 3_u32;
     assert!(((x) == (3)));
-    set_eleven_2(LvalueRef::bind(&x));
+    set_eleven_2(LvalueRef::bind(&x))?;
     assert!(((x) == (11)));
     let mut s: Object = Object { f: 1, a: [2, 3] };
     let cs: *const Object = &s;
@@ -58,14 +62,15 @@ pub unsafe fn test_writes_through_const_3() {
     (*w) += 1;
     (*(q).cast_mut().offset((0) as isize)) += 1;
     assert!(((x) == (15)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let a: i32 = 1;
     let mut p: *const i32 = (&a as *const i32);
     let mut q: *mut i32 =
@@ -73,12 +78,12 @@ unsafe fn main_0() -> i32 {
     assert!(((p) == ((q).cast_const())));
     let mut v: i32 = 1;
     let cr: *const i32 = &v;
-    set_0(LvalueRef::bind((&raw const (*cr) as *mut i32)));
+    set_0(LvalueRef::bind((&raw const (*cr) as *mut i32)))?;
     assert!(((v) == (7)));
     v = 0;
-    set_through_1(LvalueRef::bind(&v));
+    set_through_1(LvalueRef::bind(&v))?;
     assert!(((v) == (7)));
-    test_writes_through_const_3();
-    return 0;
+    test_writes_through_const_3()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

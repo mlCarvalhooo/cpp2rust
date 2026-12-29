@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -26,14 +28,15 @@ impl Holder {
         CxxVector::construct((field_ptr!(this, v)), ());
     }
 }
-pub fn write_through_0(mut p: Ptr<i32>) {
+pub fn write_through_0(mut p: Ptr<i32>) -> Result<(), Exc> {
     p.write(42);
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| CxxVector::construct(
         (v.clone()),
         ()
@@ -53,8 +56,8 @@ fn main_0() -> i32 {
     assert!(((({ (*p.upgrade().deref()).element((1_usize)) }).read()) == 30));
     assert!((b == 40));
     assert!(((({ ((*hp.upgrade().deref()).v).element((1_usize)) }).read()) == 60));
-    ({ write_through_0(({ (*p.upgrade().deref()).at((0_usize)) })) });
+    ({ write_through_0(({ (*p.upgrade().deref()).at((0_usize))? }))? });
     assert!(((({ (*p.upgrade().deref()).element((0_usize)) }).read()) == 42));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

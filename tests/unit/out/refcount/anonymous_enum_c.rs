@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -34,9 +36,9 @@ pub struct WithAnonField {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(((anon_0_FIRST_A as i32) != (anon_0_FIRST_B as i32)));
     assert!(((anon_1_SECOND_A as i32) != (anon_1_SECOND_B as i32)));
     assert!(((anon_3_THIRD_A as i32) != (anon_3_THIRD_B as i32)));
@@ -49,7 +51,7 @@ fn main_0() -> i32 {
     assert!(((w.field as u32) == ((anon_2_FIELD_A as i32) as u32)));
     w.field = anon_2_FIELD_B;
     assert!(((w.field as u32) == ((anon_2_FIELD_B as i32) as u32)));
-    return 0;
+    return Ok(0);
 }
 pub type anon_3 = u32;
 pub const anon_3_THIRD_A: anon_3 = 0;

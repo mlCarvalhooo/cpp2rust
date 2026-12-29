@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,17 +11,17 @@ use std::rc::Rc;
 pub unsafe fn select_rows_0(
     mut rows: *mut CxxVector<CxxVector<i32>>,
     mut calls: *mut i32,
-) -> *mut CxxVector<CxxVector<i32>> {
+) -> Result<*mut CxxVector<CxxVector<i32>>, Exc> {
     (*calls).prefix_inc();
-    return rows;
+    return Ok(rows);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(rows, (CxxVector<CxxVector<i32>>), |rows| {
         temporary!(__tmp_0: [ CxxVector<i32> ; 1] = ZeroInitialization::zero_init());
         Constructor::construct(
@@ -47,7 +48,7 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_1: *mut i32 = ZeroInitialization::zero_init());
         temporary!(__tmp_2: *mut i32 = ZeroInitialization::zero_init());
         CxxVector::emplace_back(
-            (select_rows_0(alias, (&mut calls as *mut i32))).bind_lvalue(),
+            (select_rows_0(alias, (&mut calls as *mut i32))?).bind_lvalue(),
             (
                 <RvalueRef<*mut i32>>::bind(temporary!(
                     __tmp_1 = (*(*alias).element((0_usize))).data()
@@ -64,7 +65,7 @@ unsafe fn main_0() -> i32 {
         ((rows).size()),
         (*(*(rows).element((1_usize))).element((2_usize))),
     );
-    0
+    Ok(0)
 }
 pub struct OrphanRuleMarker;
 impl
@@ -83,7 +84,7 @@ impl
         let a = (a.as_ptr() as *mut CxxAllocator<CxxVector<i32>>);
         let args_2 = (args_2.as_ptr() as *mut *mut i32);
         let args_3 = (args_3.as_ptr() as *mut *mut i32);
-        &({
+        _ = &({
             let __p: *mut CxxVector<i32> = (p as *mut ::libc::c_void).cast();
             {
                 temporary!(__tmp_3: *mut i32 = ZeroInitialization::zero_init());

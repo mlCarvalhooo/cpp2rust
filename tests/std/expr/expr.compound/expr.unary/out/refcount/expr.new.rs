@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -53,7 +55,7 @@ pub struct Pod {
     #[offset(4)]
     pub b: i32,
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     constructed_0.with(|rc| {
         *rc.borrow_mut() = {
             destroyed_1.with(|rc| *rc.borrow_mut() = 0);
@@ -86,8 +88,9 @@ pub fn test_2() {
     ({ <Counted as Destructible>::destroy(LvalueRef::bind((q).clone())) });
     assert!((destroyed_1.with(|rc| *rc.borrow()) == 2));
     libcc2rs::c_free(((storage).clone()));
+    Ok(())
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     constructed_0.with(|rc| {
         *rc.borrow_mut() = {
             destroyed_1.with(|rc| *rc.borrow_mut() = 0);
@@ -117,8 +120,9 @@ pub fn test_3() {
         __p
     };
     assert!(({ (y == 1) && ((*x.borrow()) == 2) }));
+    Ok(())
 }
-pub fn test_4() {
+pub fn test_4() -> Result<(), Exc> {
     object!(object, Counted::constructor_2(3));
     let mut p: Ptr<Counted> = {
         let __p = ((object.as_pointer()).to_any()).reinterpret_cast::<Counted>();
@@ -129,8 +133,9 @@ pub fn test_4() {
         __p
     };
     assert!(((p.with(|__s| __s.v) == 10) && (p.with(|__s| __s.w) == 7)));
+    Ok(())
 }
-pub fn test_5() {
+pub fn test_5() -> Result<(), Exc> {
     let mut storage: AnyPtr = libcc2rs::c_malloc((8usize));
     let mut i: Ptr<i32> = {
         let __p = (storage).reinterpret_cast::<i32>();
@@ -157,17 +162,18 @@ pub fn test_5() {
     };
     assert!(((pod.with(|__s| __s.a) == 0) && (pod.with(|__s| __s.b) == 0)));
     libcc2rs::c_free(((storage).clone()));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_2() });
-    ({ test_3() });
-    ({ test_4() });
-    ({ test_5() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_2()? });
+    ({ test_3()? });
+    ({ test_4()? });
+    ({ test_5()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = constructed_0.with(|_| ());

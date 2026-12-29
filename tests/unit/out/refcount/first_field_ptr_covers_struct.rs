@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,9 +29,9 @@ pub struct S {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let src: Value<S> = Rc::new(RefCell::new(S {
         x: 1,
         in_: In { a: 2_i16, b: 3_i16 },
@@ -37,7 +39,7 @@ fn main_0() -> i32 {
     }));
     let mut p: Ptr<S> = libcc2rs::c_malloc((12usize)).reinterpret_cast::<S>();
     assert!((!((p).is_null())));
-    {
+    _ = {
         let mut __tmp_0 = { (field_ptr!(p, x)).to_any() };
         (__tmp_0).memcpy(&((src.as_pointer()).to_any()), (12usize));
         ((__tmp_0).clone())
@@ -48,7 +50,7 @@ fn main_0() -> i32 {
             && (p.with(|__s| __s.z) == 4))
     );
     let n: Value<In> = Rc::new(RefCell::new(In { a: 5_i16, b: 6_i16 }));
-    {
+    _ = {
         let mut __tmp_1 = { (field_ptr!(p, in_)).to_any() };
         (__tmp_1).memcpy(&((n.as_pointer()).to_any()), (4usize));
         ((__tmp_1).clone())
@@ -70,6 +72,6 @@ fn main_0() -> i32 {
     }
     assert!(((p.with(|__s| __s.z) == 16843009) && ((p.with(|__s| __s.in_.b) as i32) == 6)));
     libcc2rs::c_free(((p).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn mixed_args_0(count: i32, __args: Box<[VaArg]>) -> i32 {
+pub fn mixed_args_0(count: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let count: Value<i32> = Rc::new(RefCell::new(count));
     let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
@@ -27,13 +29,13 @@ pub fn mixed_args_0(count: i32, __args: Box<[VaArg]>) -> i32 {
             i.postfix_inc();
         }
     };
-    return total;
+    return Ok(total);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(100));
     assert!(
         (({
@@ -47,19 +49,19 @@ fn main_0() -> i32 {
                     (0).into(),
                     (20).into(),
                 ]),
-            )
+            )?
         }) == 130)
     );
     let y: Value<i32> = Rc::new(RefCell::new(50));
-    assert!((({ mixed_args_0(1, Box::new([(1).into(), (y.as_pointer()).into(),])) }) == 50));
+    assert!((({ mixed_args_0(1, Box::new([(1).into(), (y.as_pointer()).into(),]))? }) == 50));
     assert!(
         (({
             mixed_args_0(
                 2,
                 Box::new([(0).into(), (5).into(), (0).into(), (3).into()]),
-            )
+            )?
         }) == 8)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,29 +8,29 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn conditional_log_0(mut verbose: i32, fmt: Ptr<i8>, __args: Box<[VaArg]>) -> i32 {
+pub fn conditional_log_0(mut verbose: i32, fmt: Ptr<i8>, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let fmt: Value<Ptr<i8>> = Rc::new(RefCell::new(fmt));
     if (verbose != 0) {
         let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
         (*ap.borrow_mut()) = __args.decay();
         let mut result: i32 = (*ap.borrow_mut()).arg::<i32>();
-        return result;
+        return Ok(result);
     }
-    return -1_i32;
+    return Ok(-1_i32);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(
         (({
             conditional_log_0(
                 1,
                 Ptr::<i8>::from_string_literal(b"%d"),
                 Box::new([(42).into()]),
-            )
+            )?
         }) == 42)
     );
     assert!(
@@ -37,9 +39,9 @@ fn main_0() -> i32 {
                 0,
                 Ptr::<i8>::from_string_literal(b"%d"),
                 Box::new([(99).into()]),
-            )
+            )?
         }) == -1_i32)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -41,61 +42,61 @@ impl Tracked {
         (*o).v = 0;
     }
 }
-pub unsafe fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Overload {
+pub unsafe fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *const Tracked);
-    return Overload_kLvalueOverload;
+    return Ok(Overload_kLvalueOverload);
 }
-pub unsafe fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
+pub unsafe fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *mut Tracked);
-    return Overload_kRvalueOverload;
+    return Ok(Overload_kRvalueOverload);
 }
-pub unsafe fn chosen_overload_2(_a0: LvalueRef<Const<i32>>) -> Overload {
+pub unsafe fn chosen_overload_2(_a0: LvalueRef<Const<i32>>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *const i32);
-    return Overload_kIntLvalueOverload;
+    return Ok(Overload_kIntLvalueOverload);
 }
-pub unsafe fn chosen_overload_3(_a0: RvalueRef<i32>) -> Overload {
+pub unsafe fn chosen_overload_3(_a0: RvalueRef<i32>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *mut i32);
-    return Overload_kIntRvalueOverload;
+    return Ok(Overload_kIntRvalueOverload);
 }
-pub unsafe fn forward_pack_4() -> i32 {
+pub unsafe fn forward_pack_4() -> Result<i32, Exc> {
     let mut digits: i32 = 0;
     ();
-    return digits;
+    return Ok(digits);
 }
-pub unsafe fn forward_pack_5(args: LvalueRef<Tracked>) -> i32 {
+pub unsafe fn forward_pack_5(args: LvalueRef<Tracked>) -> Result<i32, Exc> {
     let args = (args.as_ptr() as *mut Tracked);
     let mut digits: i32 = 0;
-    digits = (((digits) * (10)) + (chosen_overload_0(LvalueRef::bind(args)) as i32));
-    return digits;
+    digits = (((digits) * (10)) + (chosen_overload_0(LvalueRef::bind(args))? as i32));
+    return Ok(digits);
 }
-pub unsafe fn forward_pack_6(args: RvalueRef<Tracked>) -> i32 {
+pub unsafe fn forward_pack_6(args: RvalueRef<Tracked>) -> Result<i32, Exc> {
     let args = (args.as_ptr() as *mut Tracked);
     let mut digits: i32 = 0;
-    digits = (((digits) * (10)) + (chosen_overload_1(RvalueRef::bind(args)) as i32));
-    return digits;
+    digits = (((digits) * (10)) + (chosen_overload_1(RvalueRef::bind(args))? as i32));
+    return Ok(digits);
 }
 pub unsafe fn forward_pack_7(
     args_0: LvalueRef<Tracked>,
     args_1: RvalueRef<Tracked>,
     args_2: LvalueRef<i32>,
     args_3: RvalueRef<i32>,
-) -> i32 {
+) -> Result<i32, Exc> {
     let args_0 = (args_0.as_ptr() as *mut Tracked);
     let args_1 = (args_1.as_ptr() as *mut Tracked);
     let args_2 = (args_2.as_ptr() as *mut i32);
     let args_3 = (args_3.as_ptr() as *mut i32);
     let mut digits: i32 = 0;
     {
-        digits = (((digits) * (10)) + (chosen_overload_0(LvalueRef::bind(args_0)) as i32));
+        digits = (((digits) * (10)) + (chosen_overload_0(LvalueRef::bind(args_0))? as i32));
         {
-            digits = (((digits) * (10)) + (chosen_overload_1(RvalueRef::bind(args_1)) as i32));
+            digits = (((digits) * (10)) + (chosen_overload_1(RvalueRef::bind(args_1))? as i32));
             {
-                digits = (((digits) * (10)) + (chosen_overload_2(LvalueRef::bind(args_2)) as i32));
-                digits = (((digits) * (10)) + (chosen_overload_3(RvalueRef::bind(args_3)) as i32))
+                digits = (((digits) * (10)) + (chosen_overload_2(LvalueRef::bind(args_2))? as i32));
+                digits = (((digits) * (10)) + (chosen_overload_3(RvalueRef::bind(args_3))? as i32))
             }
         }
     };
-    return digits;
+    return Ok(digits);
 }
 impl Pair {
     pub unsafe fn constructor_1_1(this: *mut Self, x: LvalueRef<Tracked>, y: RvalueRef<Tracked>) {
@@ -129,29 +130,29 @@ pub unsafe fn forward_pack_into_ctor_8(
     __return: *mut Pair,
     args_0: LvalueRef<Tracked>,
     args_1: RvalueRef<Tracked>,
-) {
+) -> Result<(), Exc> {
     let args_0 = (args_0.as_ptr() as *mut Tracked);
     let args_1 = (args_1.as_ptr() as *mut Tracked);
     Pair::constructor_1_1(__return, LvalueRef::bind(args_0), RvalueRef::bind(args_1));
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((forward_pack_4()) == (0)));
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((forward_pack_4()?) == (0)));
     object!(a, Tracked::constructor_1(1));
-    assert!(((forward_pack_5(LvalueRef::bind(&mut a),)) == (Overload_kLvalueOverload as i32)));
+    assert!(((forward_pack_5(LvalueRef::bind(&mut a),)?) == (Overload_kLvalueOverload as i32)));
     assert!(((a.v) == (1)));
     {
         temporary!(__tmp_0: Tracked = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_0, Tracked::constructor_1(&raw mut __tmp_0, 2));
-                forward_pack_6(RvalueRef::bind(&mut __tmp_0))
+                _ = temporary!(__tmp_0, Tracked::constructor_1(&raw mut __tmp_0, 2));
+                forward_pack_6(RvalueRef::bind(&mut __tmp_0))?
             }) == (Overload_kRvalueOverload as i32))
         )
     };
@@ -161,14 +162,14 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_2: i32 = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(__tmp_1, Tracked::constructor_1(&raw mut __tmp_1, 4));
-                temporary!(__tmp_2 = 5);
+                _ = temporary!(__tmp_1, Tracked::constructor_1(&raw mut __tmp_1, 4));
+                _ = temporary!(__tmp_2 = 5);
                 forward_pack_7(
                     LvalueRef::bind(&mut a),
                     RvalueRef::bind(&mut __tmp_1),
                     LvalueRef::bind(&mut i),
                     RvalueRef::bind(&mut __tmp_2),
-                )
+                )?
             }) == (1234))
         )
     };
@@ -178,8 +179,8 @@ unsafe fn main_0() -> i32 {
     object!(p, (Pair), |p| {
         temporary!(__tmp_3: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(__tmp_3, Tracked::constructor_1(&raw mut __tmp_3, 7));
-            forward_pack_into_ctor_8(p, LvalueRef::bind(&mut lhs), RvalueRef::bind(&mut __tmp_3))
+            _ = temporary!(__tmp_3, Tracked::constructor_1(&raw mut __tmp_3, 7));
+            forward_pack_into_ctor_8(p, LvalueRef::bind(&mut lhs), RvalueRef::bind(&mut __tmp_3))?
         })
     });
     assert!(((p.a.v) == (6)));
@@ -188,6 +189,6 @@ unsafe fn main_0() -> i32 {
     assert!(((p.b.copies) == (0)));
     assert!(((p.b.moves) == (1)));
     assert!(((lhs.v) == (6)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

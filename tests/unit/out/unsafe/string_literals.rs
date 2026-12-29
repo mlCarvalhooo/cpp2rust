@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,15 +8,19 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn foo_mut_0(mut str: *mut libc::c_char) {}
-pub unsafe fn foo_const_1(mut str: *const libc::c_char) {}
+pub unsafe fn foo_mut_0(mut str: *mut libc::c_char) -> Result<(), Exc> {
+    Ok(())
+}
+pub unsafe fn foo_const_1(mut str: *const libc::c_char) -> Result<(), Exc> {
+    Ok(())
+}
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut immutable_strings: [*const libc::c_char; 3] =
         [c"a".as_ptr(), c"b".as_ptr(), c"c".as_ptr()];
     let mut immutable_string: *const libc::c_char = c"hello".as_ptr();
@@ -24,16 +29,16 @@ unsafe fn main_0() -> i32 {
     let mut immutable_empty: *const libc::c_char = c"".as_ptr();
     let mut mutable_empty_arr: [libc::c_char; 1] = [0 as libc::c_char; 1];
     let immutable_empty_arr: [libc::c_char; 1] = [0 as libc::c_char; 1];
-    foo_mut_0(mutable_string_arr.as_mut_ptr());
-    foo_const_1(c"world".as_ptr());
-    foo_const_1(immutable_string);
-    foo_const_1(immutable_string_arr.as_ptr());
-    foo_const_1(c"".as_ptr());
-    foo_const_1(immutable_empty);
-    foo_const_1(immutable_empty_arr.as_ptr());
+    foo_mut_0(mutable_string_arr.as_mut_ptr())?;
+    foo_const_1(c"world".as_ptr())?;
+    foo_const_1(immutable_string)?;
+    foo_const_1(immutable_string_arr.as_ptr())?;
+    foo_const_1(c"".as_ptr())?;
+    foo_const_1(immutable_empty)?;
+    foo_const_1(immutable_empty_arr.as_ptr())?;
     let inited_through_init_list: [libc::c_char; 21] =
         std::mem::transmute(*b"papanasi cu smantana\0");
-    foo_const_1(inited_through_init_list.as_ptr());
-    return 0;
+    foo_const_1(inited_through_init_list.as_ptr())?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

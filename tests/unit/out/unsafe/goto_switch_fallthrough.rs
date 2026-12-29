@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn sm_0(mut n: i32) -> i32 {
+pub unsafe fn sm_0(mut n: i32) -> Result<i32, Exc> {
     let mut ret: i32 = 0_i32;
     goto_block!({
         '__entry: {
@@ -28,7 +29,7 @@ pub unsafe fn sm_0(mut n: i32) -> i32 {
             ret += 1000;
         }
         'out: {
-            return ret;
+            return Ok(ret);
         }
     });
     panic!("ub: non-void function does not return a value")
@@ -36,13 +37,13 @@ pub unsafe fn sm_0(mut n: i32) -> i32 {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((sm_0(0,)) == (11)));
-    assert!(((sm_0(1,)) == (10)));
-    assert!(((sm_0(9,)) == (1100)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((sm_0(0,)?) == (11)));
+    assert!(((sm_0(1,)?) == (10)));
+    assert!(((sm_0(9,)?) == (1100)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

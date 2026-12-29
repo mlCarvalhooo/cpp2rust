@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -49,17 +50,17 @@ impl Destructible for Reader {
 pub struct Wrapper {
     pub inner: Reader,
 }
-pub unsafe fn get_null_3() -> *mut Reader {
+pub unsafe fn get_null_3() -> Result<*mut Reader, Exc> {
     (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_2)) += 1;
-    return std::ptr::null_mut();
+    return Ok(std::ptr::null_mut());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut c1: *mut Counter = std::ptr::null_mut();
     {
         let __p = c1;
@@ -136,14 +137,14 @@ unsafe fn main_0() -> i32 {
         }
     };
     {
-        let __p = get_null_3();
+        let __p = get_null_3()?;
         if !__p.is_null() {
             Destructible::destroy(ReferenceBinding::bind_lvalue(__p));
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
     {
-        let __p = get_null_3();
+        let __p = get_null_3()?;
         if !__p.is_null() {
             for __i in (0..libcc2rs::malloc_usable_size(__p as *mut ::libc::c_void)
                 / ::std::mem::size_of::<Reader>())
@@ -195,7 +196,7 @@ unsafe fn main_0() -> i32 {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut sum_1)),
         (*std::cell::LazyCell::force_mut(&mut *&raw mut calls_2)),
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const dtors_0);

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -37,9 +39,9 @@ pub struct Outer {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let o: Value<Outer> = Rc::new(RefCell::new(Outer {
         inner: Inner {
             a: Box::<[_]>::from([0_i32; 2]),
@@ -56,7 +58,7 @@ fn main_0() -> i32 {
     let mut s: Ptr<S> = libcc2rs::c_malloc((12usize)).reinterpret_cast::<S>();
     assert!((!((s).is_null())));
     field!(s, before).write(1);
-    {
+    _ = {
         let mut __tmp_0 = { (array_field_ptr!(s, mask)).to_any() };
         (__tmp_0).memset((5) as u8, (::std::mem::size_of::<[u8; 4]>()));
         ((__tmp_0).clone())
@@ -64,7 +66,7 @@ fn main_0() -> i32 {
     field!(s, after).write(2);
     (array_field_ptr!(s, mask)).write(7_u8);
     let out: Value<Box<[u8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_u8).collect::<Box<[u8]>>()));
-    {
+    _ = {
         let mut __tmp_1 = { (out.decay()).to_any() };
         (__tmp_1).memcpy(
             &((array_field_ptr!(s, mask)).to_any()),
@@ -80,6 +82,6 @@ fn main_0() -> i32 {
     );
     assert!(((s.with(|__s| __s.before) == 1) && (s.with(|__s| __s.after) == 2)));
     libcc2rs::c_free(((s).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -43,7 +45,7 @@ pub struct Container {
     #[byte_size(128)]
     pub view: anon_0,
 }
-pub fn fill_1(mut out: AnyPtr, mut cap: usize) {
+pub fn fill_1(mut out: AnyPtr, mut cap: usize) -> Result<(), Exc> {
     let src: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([0_u8; 16])));
     (*src.borrow_mut())[(0) as usize] = 2_u8;
     (*src.borrow_mut())[(1) as usize] = 0_u8;
@@ -58,23 +60,24 @@ pub fn fill_1(mut out: AnyPtr, mut cap: usize) {
     } else {
         (cap as u64)
     } as usize);
-    {
+    _ = {
         (out).memcpy(&((src.decay()).to_any()), (n));
         ((out).clone())
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let c: Value<Container> = <Value<Container>>::default();
-    {
+    _ = {
         let mut __tmp_0 = { (c.as_pointer()).to_any() };
         (__tmp_0).memset((0) as u8, (128usize));
         ((__tmp_0).clone())
     };
-    ({ fill_1((field_ptr!(c.as_pointer(), view)).to_any(), 128usize) });
+    ({ fill_1((field_ptr!(c.as_pointer(), view)).to_any(), 128usize)? });
     assert!(((anon_0::h(field_ptr!(c.as_pointer(), view)).with(|__s| __s.code) as i32) == 2));
     assert!(
         (((elem!(
@@ -98,6 +101,6 @@ fn main_0() -> i32 {
     assert!(
         ((((elem!(anon_0::raw_(field_ptr!(c.as_pointer(), view)), 3).read()) as u8) as i32) == 80)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

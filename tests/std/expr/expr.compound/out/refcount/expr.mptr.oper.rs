@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,7 +19,7 @@ pub struct p3_arrow_star_HasTwoInts {
     #[offset(4)]
     pub second: i32,
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let mut pm: DataMemberPointer =
         DataMemberPointer::from_offset(offset_of_field!(p3_arrow_star_HasTwoInts, second) as isize);
     let obj: Value<p3_arrow_star_HasTwoInts> = Rc::new(RefCell::new(p3_arrow_star_HasTwoInts {
@@ -30,6 +32,7 @@ pub fn test_0() {
     assert!(({ (*obj.borrow()).second } == 5));
     assert!(({ (*obj.borrow()).first } == 3));
     assert!((((p).member::<i32>(pm)) == ((p).member::<i32>(pm))));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -54,30 +57,31 @@ thread_local!(
         RefCell::new(p4_object_expression_sequenced_first_HasValue { value: 7 }),
     );
 );
-pub fn select_object_5() -> LvalueRef<p4_object_expression_sequenced_first_HasValue> {
+pub fn select_object_5() -> Result<LvalueRef<p4_object_expression_sequenced_first_HasValue>, Exc> {
     object_stamp_2.with(|rc| {
         *rc.borrow_mut() = { (*(*sequence_1.with(Value::clone).borrow_mut()).prefix_inc()) }
     });
-    return LvalueRef::bind(object_4.with(|v| v.as_pointer()));
+    return Ok(LvalueRef::bind(object_4.with(|v| v.as_pointer())));
 }
-pub fn select_member_6() -> DataMemberPointer {
+pub fn select_member_6() -> Result<DataMemberPointer, Exc> {
     member_stamp_3.with(|rc| {
         *rc.borrow_mut() = { (*(*sequence_1.with(Value::clone).borrow_mut()).prefix_inc()) }
     });
-    return DataMemberPointer::from_offset(offset_of_field!(
+    return Ok(DataMemberPointer::from_offset(offset_of_field!(
         p4_object_expression_sequenced_first_HasValue,
         value
-    ) as isize);
+    ) as isize));
 }
-pub fn test_7() {
+pub fn test_7() -> Result<(), Exc> {
     assert!(
-        (((({ select_object_5() }).as_pointer())
-            .member::<i32>(({ select_member_6() }))
+        (((({ select_object_5()? }).as_pointer())
+            .member::<i32>(({ select_member_6()? }))
             .read())
             == 7)
     );
     assert!((object_stamp_2.with(|rc| *rc.borrow()) == 1));
     assert!((member_stamp_3.with(|rc| *rc.borrow()) == 2));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -90,7 +94,7 @@ pub struct p6_data_member_of_lvalue_is_lvalue_HasTwoInts {
     #[offset(4)]
     pub second: i32,
 }
-pub fn test_8() {
+pub fn test_8() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(offset_of_field!(
         p6_data_member_of_lvalue_is_lvalue_HasTwoInts,
         second
@@ -106,6 +110,7 @@ pub fn test_8() {
     ref_.write(5);
     assert!(({ (*obj.borrow()).second } == 5));
     assert!(({ (*obj.borrow()).first } == 3));
+    Ok(())
 }
 thread_local!(
     pub static copyCount_9: Value<i32> = Rc::new(RefCell::new(0));
@@ -165,7 +170,7 @@ impl p6_data_member_of_rvalue_is_xvalue_HoldsCounted {
         );
     }
 }
-pub fn test_11() {
+pub fn test_11() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(offset_of_field!(
         p6_data_member_of_rvalue_is_xvalue_HoldsCounted,
         member
@@ -191,17 +196,18 @@ pub fn test_11() {
     );
     assert!((copyCount_9.with(|rc| *rc.borrow()) == 1));
     assert!((moveCount_10.with(|rc| *rc.borrow()) == 1));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_7() });
-    ({ test_8() });
-    ({ test_11() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_7()? });
+    ({ test_8()? });
+    ({ test_11()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = sequence_1.with(|_| ());

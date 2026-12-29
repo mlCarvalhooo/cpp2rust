@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -67,20 +69,20 @@ impl NonConstAssign {
     pub fn operator_assign_2(
         this: LvalueRef<Self>,
         o: LvalueRef<NonConstAssign>,
-    ) -> LvalueRef<NonConstAssign> {
+    ) -> Result<LvalueRef<NonConstAssign>, Exc> {
         let this = this.as_pointer();
         let o = o.as_pointer();
         field!(this, mark).write((o.with(|__s| __s.mark) + 1));
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
     pub fn operator_assign_3(
         this: LvalueRef<Self>,
         o: LvalueRef<Const<NonConstAssign>>,
-    ) -> LvalueRef<NonConstAssign> {
+    ) -> Result<LvalueRef<NonConstAssign>, Exc> {
         let this = this.as_pointer();
         let o = o.const_cast();
         field!(this, mark).write((o.with(|__s| __s.mark) + 10));
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
 }
 impl Default for NonConstAssign {
@@ -233,7 +235,7 @@ impl CopyAssignable for ExplicitOperatorCall {
     ) -> LvalueRef<ExplicitOperatorCall> {
         let this = this.as_pointer();
         let o = o.const_cast();
-        CopyAssignable::copy_assign(
+        _ = CopyAssignable::copy_assign(
             (field_ptr!(this, w)).bind_lvalue(),
             (field_ptr!(o, w)).bind_lvalue_const(),
         )
@@ -261,13 +263,16 @@ impl Swapped {
         field!(this, v).write(o.with(|__s| __s.v));
         (*swap_copies_2.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn copy_assign(this: LvalueRef<Self>, o: ParameterObject<Swapped>) -> LvalueRef<Swapped> {
+    pub fn copy_assign(
+        this: LvalueRef<Self>,
+        o: ParameterObject<Swapped>,
+    ) -> Result<LvalueRef<Swapped>, Exc> {
         let o = o.as_pointer();
         let this = this.as_pointer();
         let mut t: i32 = this.with(|__s| __s.v);
         field!(this, v).write(o.with(|__s| __s.v));
         field!(o, v).write(t);
-        return LvalueRef::bind((this).clone());
+        return Ok(LvalueRef::bind((this).clone()));
     }
 }
 impl CopyAssignable for Swapped {
@@ -279,7 +284,8 @@ impl CopyAssignable for Swapped {
         Swapped::copy_assign(
             this.clone(),
             ParameterObject::bind(Ptr::clone(&__o.as_pointer())),
-        );
+        )
+        .expect("unsupported exception");
         this
     }
 }
@@ -292,7 +298,8 @@ impl MoveAssignable for Swapped {
         Swapped::copy_assign(
             this.clone(),
             ParameterObject::bind(Ptr::clone(&__o.as_pointer())),
-        );
+        )
+        .expect("unsupported exception");
         this
     }
 }
@@ -329,21 +336,24 @@ impl VoidAssign {
     pub fn constructor_1(this: Ptr<Self>) {
         this.write(<Self as Default>::default());
     }
-    pub fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<VoidAssign>>) {
+    pub fn copy_assign(this: LvalueRef<Self>, o: LvalueRef<Const<VoidAssign>>) -> Result<(), Exc> {
         let this = this.as_pointer();
         let o = o.const_cast();
         field!(this, x).write((o.with(|__s| __s.x) + 5));
+        Ok(())
     }
 }
 impl CopyAssignable for VoidAssign {
     fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
-        VoidAssign::copy_assign(this.clone(), LvalueRef::bind(src.const_cast()));
+        VoidAssign::copy_assign(this.clone(), LvalueRef::bind(src.const_cast()))
+            .expect("unsupported exception");
         this
     }
 }
 impl MoveAssignable for VoidAssign {
     fn move_assign(this: LvalueRef<Self>, src: RvalueRef<Self>) -> LvalueRef<Self> {
-        VoidAssign::copy_assign(this.clone(), LvalueRef::bind(src.as_pointer()));
+        VoidAssign::copy_assign(this.clone(), LvalueRef::bind(src.as_pointer()))
+            .expect("unsupported exception");
         this
     }
 }
@@ -381,9 +391,9 @@ impl Default for HoldsVoidAssign {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(a, Partial::constructor_1(1, 100));
     object!(b, Partial::constructor_1(2, 200));
     object!(c, Partial::constructor_1(3, 300));
@@ -398,7 +408,7 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_4: Value<Partial > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_4,
                 Partial::constructor_1(__tmp_4.as_pointer(), 9, 900)
             );
@@ -436,11 +446,11 @@ fn main_0() -> i32 {
     NonConstAssign::operator_assign_2(
         LvalueRef::bind(n1.as_pointer()),
         LvalueRef::bind(n.as_pointer()),
-    );
+    )?;
     NonConstAssign::operator_assign_3(
         LvalueRef::bind(n2.as_pointer()),
         LvalueRef::bind(cn.as_pointer()),
-    );
+    )?;
     assert!(({ (*n1.borrow()).mark } == 1));
     assert!(({ (*n2.borrow()).mark } == 10));
     let r: Value<RefQualified> = Rc::new(RefCell::new(<RefQualified>::default()));
@@ -502,14 +512,14 @@ fn main_0() -> i32 {
     {
         temporary!(__tmp_5: Value<Swapped > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_5,
                 Swapped::constructor_2(__tmp_5.as_pointer(), LvalueRef::bind(sw2.as_pointer()))
             );
             Swapped::copy_assign(
                 LvalueRef::bind(sw1.as_pointer()),
                 ParameterObject::bind(__tmp_5.as_pointer()),
-            )
+            )?
         })
     };
     assert!((({ (*sw1.borrow()).v } == 2) && (swap_copies_2.with(|rc| *rc.borrow()) == 1)));
@@ -525,7 +535,7 @@ fn main_0() -> i32 {
     let hv2: Value<HoldsVoidAssign> = Rc::new(RefCell::new(<HoldsVoidAssign>::default()));
     assign!(hv1 = hv2);
     assert!(({ (*hv1.borrow()).v.x } == 5));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = assigns_0.with(|_| ());

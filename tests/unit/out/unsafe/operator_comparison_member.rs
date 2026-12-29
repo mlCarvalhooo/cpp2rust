@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,59 +17,77 @@ pub struct S {
     pub v: i32,
 }
 impl S {
-    pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) == ((*o).v));
+        return Ok((((*this).v) == ((*o).v)));
     }
-    pub unsafe fn operator_ne(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_ne(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) != ((*o).v));
+        return Ok((((*this).v) != ((*o).v)));
     }
-    pub unsafe fn operator_lt_3(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_lt_3(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) < ((*o).v));
+        return Ok((((*this).v) < ((*o).v)));
     }
-    pub unsafe fn operator_gt(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_gt(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) > ((*o).v));
+        return Ok((((*this).v) > ((*o).v)));
     }
-    pub unsafe fn operator_le(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_le(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) <= ((*o).v));
+        return Ok((((*this).v) <= ((*o).v)));
     }
-    pub unsafe fn operator_ge(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_ge(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) >= ((*o).v));
+        return Ok((((*this).v) >= ((*o).v)));
     }
-    pub unsafe fn operator_lt_7(this: LvalueRef<Const<Self>>, mut o: i32) -> bool {
+    pub unsafe fn operator_lt_7(this: LvalueRef<Const<Self>>, mut o: i32) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
-        return (((*this).v) < (o));
+        return Ok((((*this).v) < (o)));
     }
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: S = S { v: 1 };
     let mut b: S = S { v: 2 };
     let mut c: S = S { v: 1 };
-    assert!((S::operator_eq(LvalueRef::bind(&raw const a), LvalueRef::bind(&c),)));
-    assert!((S::operator_ne(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)));
-    assert!((S::operator_lt_3(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)));
-    assert!((S::operator_gt(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),)));
-    assert!((S::operator_le(LvalueRef::bind(&raw const a), LvalueRef::bind(&c),)));
-    assert!((S::operator_ge(LvalueRef::bind(&raw const a), LvalueRef::bind(&c),)));
-    assert!((!(S::operator_lt_3(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),))));
-    assert!((S::operator_lt_7(LvalueRef::bind(&raw const a), 5,)));
-    return 0;
+    assert!((S::operator_eq(LvalueRef::bind(&raw const a), LvalueRef::bind(&c),)?));
+    assert!((S::operator_ne(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?));
+    assert!((S::operator_lt_3(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?));
+    assert!((S::operator_gt(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),)?));
+    assert!((S::operator_le(LvalueRef::bind(&raw const a), LvalueRef::bind(&c),)?));
+    assert!((S::operator_ge(LvalueRef::bind(&raw const a), LvalueRef::bind(&c),)?));
+    assert!((!(S::operator_lt_3(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),)?)));
+    assert!((S::operator_lt_7(LvalueRef::bind(&raw const a), 5,)?));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

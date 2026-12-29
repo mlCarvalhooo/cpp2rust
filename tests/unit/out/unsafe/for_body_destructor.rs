@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,9 +18,9 @@ pub struct Guard {
     pub digit: i32,
 }
 impl Guard {
-    pub unsafe fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub unsafe fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const Guard);
-        return (((*this).digit) != (0));
+        return Ok((((*this).digit) != (0)));
     }
 }
 impl Destructible for Guard {
@@ -28,18 +29,19 @@ impl Destructible for Guard {
         libc::printf(c"%d ".as_ptr() as *const libc::c_char, ((*this).digit));
     }
 }
-pub unsafe fn step_0(i: LvalueRef<i32>) {
+pub unsafe fn step_0(i: LvalueRef<i32>) -> Result<(), Exc> {
     let i = (i.as_ptr() as *mut i32);
     libc::printf(c"9 ".as_ptr() as *const libc::c_char);
     (*i).prefix_inc();
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     libc::printf(c"normal/continue: ".as_ptr() as *const libc::c_char);
     {
         let mut i: i32 = 0;
@@ -53,7 +55,7 @@ unsafe fn main_0() -> i32 {
                     break 'for_body;
                 }
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(LvalueRef::bind(&mut i))?;
         }
     }
     libc::printf(c"\nbreak: ".as_ptr() as *const libc::c_char);
@@ -65,7 +67,7 @@ unsafe fn main_0() -> i32 {
                 let _dtor_g = DestroyGuard::new(&raw mut g);
                 break 'loop_;
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(LvalueRef::bind(&mut i))?;
         }
     }
     libc::printf(c"\nnested for: ".as_ptr() as *const libc::c_char);
@@ -86,12 +88,12 @@ unsafe fn main_0() -> i32 {
                             }
                             break 'loop_;
                         }
-                        step_0(LvalueRef::bind(&mut j));
+                        step_0(LvalueRef::bind(&mut j))?;
                     }
                 }
                 break 'for_body;
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(LvalueRef::bind(&mut i))?;
         }
     }
     libc::printf(c"\ninner while/do/range: ".as_ptr() as *const libc::c_char);
@@ -108,7 +110,7 @@ unsafe fn main_0() -> i32 {
                     if ((j) == (1)) {
                         continue 'loop_;
                     }
-                    break;
+                    break 'loop_;
                 }
                 let mut __do_while = true;
                 'loop_: while __do_while || (false) {
@@ -131,12 +133,12 @@ unsafe fn main_0() -> i32 {
                         if ((value) == (1)) {
                             continue 'loop_;
                         }
-                        break;
+                        break 'loop_;
                     }
                 }
                 break 'for_body;
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(LvalueRef::bind(&mut i))?;
         }
     }
     libc::printf(c"\ncondition: ".as_ptr() as *const libc::c_char);
@@ -145,7 +147,7 @@ unsafe fn main_0() -> i32 {
         'loop_: loop {
             let mut condition: Guard = Guard { digit: i };
             let _dtor_condition = DestroyGuard::new(&raw mut condition);
-            if !(Guard::to_bool(LvalueRef::bind(&raw const condition))) {
+            if !(Guard::to_bool(LvalueRef::bind(&raw const condition))?) {
                 break;
             }
             'for_body: {
@@ -171,7 +173,7 @@ unsafe fn main_0() -> i32 {
                 let mut body: Guard = Guard { digit: 6 };
                 let _dtor_body = DestroyGuard::new(&raw mut body);
             }
-            step_0(LvalueRef::bind(&mut i));
+            step_0(LvalueRef::bind(&mut i))?;
         }
     }
     libc::printf(c"\nno increment: ".as_ptr() as *const libc::c_char);
@@ -186,6 +188,6 @@ unsafe fn main_0() -> i32 {
         }
     }
     libc::printf(c"\n".as_ptr() as *const libc::c_char);
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

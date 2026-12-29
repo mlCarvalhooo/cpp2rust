@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,25 +11,25 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static next_0: Value<i32> = Rc::new(RefCell::new(0));
 );
-pub fn bump_1(mut v: Ptr<CxxVector<i32>>, mut x: i32) -> i32 {
+pub fn bump_1(mut v: Ptr<CxxVector<i32>>, mut x: i32) -> Result<i32, Exc> {
     {
         ({ (*v.upgrade().deref()).element((0_usize)) }).with_mut(|__v| *__v = *__v + x)
     };
-    return (*next_0.with(Value::clone).borrow_mut()).postfix_inc();
+    return Ok((*next_0.with(Value::clone).borrow_mut()).postfix_inc());
 }
-pub fn push_and_size_2(v: LvalueRef<CxxVector<i32>>) -> i32 {
+pub fn push_and_size_2(v: LvalueRef<CxxVector<i32>>) -> Result<i32, Exc> {
     let v = v.as_pointer();
     CxxVector::push_back(((v).clone()).bind_lvalue(), (42));
-    return (((*v.upgrade().deref()).size()) as i32);
+    return Ok((((*v.upgrade().deref()).size()) as i32));
 }
-pub fn at_after_push_3(mut v: Ptr<CxxVector<i32>>) -> i32 {
-    return ({
-        let mut __tmp_0 = { ((({ push_and_size_2(LvalueRef::bind((v).clone())) }) - 1) as usize) };
-        ({ (*v.upgrade().deref()).at((__tmp_0)) })
+pub fn at_after_push_3(mut v: Ptr<CxxVector<i32>>) -> Result<i32, Exc> {
+    return Ok(({
+        let mut __tmp_0 = { ((({ push_and_size_2(LvalueRef::bind((v).clone()))? }) - 1) as usize) };
+        ({ (*v.upgrade().deref()).at((__tmp_0))? })
     }
-    .read());
+    .read()));
 }
-pub fn conditional_receiver_4(mut first: bool) {
+pub fn conditional_receiver_4(mut first: bool) -> Result<(), Exc> {
     object!(a, (CxxVector<i32>), |a| CxxVector::construct(
         (a.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -67,7 +69,7 @@ pub fn conditional_receiver_4(mut first: bool) {
         }
         .upgrade()
         .deref())
-        .at((0_usize))
+        .at((0_usize))?
     })
     .with_mut(|__v| __v.postfix_inc());
     ({
@@ -85,12 +87,13 @@ pub fn conditional_receiver_4(mut first: bool) {
         (((({ (*a.borrow()).element((0_usize)) }).read()) == (if first { 2 } else { 1 }))
             && ((({ (*b.borrow()).element((1_usize)) }).read()) == (if first { 5 } else { 9 })))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| CxxVector::construct(
         (v.clone()),
         ((4_usize), (1))
@@ -140,7 +143,7 @@ fn main_0() -> i32 {
     ({ (*v.borrow()).element(((p.read()) as usize)) }).write(9);
     assert!(((({ (*v.borrow()).element((1_usize)) }).read()) == 9));
     {
-        let mut __tmp_5 = { (({ bump_1((v.as_pointer()), 10) }) as usize) };
+        let mut __tmp_5 = { (({ bump_1((v.as_pointer()), 10)? }) as usize) };
         ({ (*v.borrow()).element((__tmp_5)) })
     }
     .write(2);
@@ -150,7 +153,7 @@ fn main_0() -> i32 {
             bump_1(
                 (v.as_pointer()),
                 (({ (*v.borrow()).element((2_usize)) }).read()),
-            )
+            )?
         }) == 1)
             && ((({ (*v.borrow()).element((0_usize)) }).read()) == 3))
     );
@@ -158,23 +161,23 @@ fn main_0() -> i32 {
         (pushed.clone()),
         ()
     ));
-    assert!((({ at_after_push_3((pushed.as_pointer()),) }) == 42));
+    assert!((({ at_after_push_3((pushed.as_pointer()),)? }) == 42));
     assert!(
         ({
             (({
                 let mut __tmp_6 = {
-                    ((({ push_and_size_2(LvalueRef::bind(pushed.as_pointer())) }) - 2) as usize)
+                    ((({ push_and_size_2(LvalueRef::bind(pushed.as_pointer()))? }) - 2) as usize)
                 };
-                ({ (*pushed.borrow()).at((__tmp_6)) })
+                ({ (*pushed.borrow()).at((__tmp_6))? })
             }
             .read())
                 == 42)
                 && ((*pushed.borrow()).size() == 2_usize)
         })
     );
-    ({ conditional_receiver_4(true) });
-    ({ conditional_receiver_4(false) });
-    return 0;
+    ({ conditional_receiver_4(true)? });
+    ({ conditional_receiver_4(false)? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = next_0.with(|_| ());

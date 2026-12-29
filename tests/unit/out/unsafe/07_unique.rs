@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,21 +8,24 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn fn_0(__return: *mut Option<Box<i32>>, u: ParameterObject<Option<Box<i32>>>) {
+pub unsafe fn fn_0(
+    __return: *mut Option<Box<i32>>,
+    u: ParameterObject<Option<Box<i32>>>,
+) -> Result<(), Exc> {
     let u = (u.as_ptr() as *mut Option<Box<i32>>);
     (*(*u)
         .as_deref()
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32)) = 10;
     __return.write((*u).take());
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut f: Option<Box<i32>> = Some(new_object::<i32, _, _>(8));
     let _dtor_f = DestroyGuard::new(&raw mut f);
     (*(f)
@@ -36,21 +40,21 @@ unsafe fn main_0() -> i32 {
         .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32))
         as *mut i32);
     (*f_ptr2) = 11;
-    {
+    _ = {
         temporary!(__tmp_0: Option<Box<i32>> = ZeroInitialization::zero_init());
         {
             f = (*(temporary!(__tmp_0 = Some(new_object::<i32, _, _>(9))))).take();
         }
     };
-    {
+    _ = {
         temporary!(__tmp_2: Option<Box<i32>> = ZeroInitialization::zero_init());
         temporary!(__tmp_1: Option<Box<i32>> = ZeroInitialization::zero_init());
         {
             f = (*(temporary!(
                 __tmp_1,
                 ({
-                    temporary!(__tmp_2 = (f).take());
-                    fn_0(&raw mut __tmp_1, ParameterObject::bind(&mut __tmp_2))
+                    _ = temporary!(__tmp_2 = (f).take());
+                    fn_0(&raw mut __tmp_1, ParameterObject::bind(&mut __tmp_2))?
                 })
             )))
             .take();
@@ -62,6 +66,6 @@ unsafe fn main_0() -> i32 {
             .map_or(::std::ptr::null_mut(), |v| v as *const i32 as *mut i32))
             == (10))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

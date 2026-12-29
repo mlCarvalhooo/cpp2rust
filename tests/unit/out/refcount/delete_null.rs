@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -58,15 +60,15 @@ pub struct Wrapper {
     #[byte_size(4)]
     pub inner: Reader,
 }
-pub fn get_null_3() -> Ptr<Reader> {
+pub fn get_null_3() -> Result<Ptr<Reader>, Exc> {
     calls_2.with(|rc| *rc.borrow_mut() += 1);
-    return Ptr::<Reader>::null();
+    return Ok(Ptr::<Reader>::null());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut c1: Ptr<Counter> = Ptr::<Counter>::null();
     {
         let __p = c1;
@@ -122,14 +124,14 @@ fn main_0() -> i32 {
         }
     };
     {
-        let __p = ({ get_null_3() });
+        let __p = ({ get_null_3()? });
         if !__p.is_null() {
             Destructible::destroy(ReferenceBinding::bind_lvalue(__p.clone()));
             __p.delete();
         }
     };
     {
-        let __p = ({ get_null_3() });
+        let __p = ({ get_null_3()? });
         if !__p.is_null() {
             for __i in (0..__p.len()).rev() {
                 Destructible::destroy(ReferenceBinding::bind_lvalue(__p.offset(__i as isize)));
@@ -168,13 +170,13 @@ fn main_0() -> i32 {
     };
     assert!((dtors_0.with(|rc| *rc.borrow()) == 1));
     assert!((sum_1.with(|rc| *rc.borrow()) == 17));
-    printf!(
+    _ = printf!(
         b"dtors=%d sum=%d calls=%d\n",
         dtors_0.with(|rc| *rc.borrow()),
         sum_1.with(|rc| *rc.borrow()),
         calls_2.with(|rc| *rc.borrow())
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = dtors_0.with(|_| ());

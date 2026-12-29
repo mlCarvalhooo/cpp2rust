@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -37,10 +38,10 @@ impl Outer {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(o, Outer::constructor_1());
     let mut info: Outer_RunInfo = <Outer_RunInfo>::default();
     info.block_idx = 1;
@@ -49,7 +50,7 @@ unsafe fn main_0() -> i32 {
     assert!((((o.runs).size()) == (1_usize)));
     assert!((((*(o.runs).element((0_usize))).block_idx) == (1)));
     assert!((((*(o.runs).element((0_usize))).num_extra_zero_runs) == (2)));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Outer_RunInfo {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {

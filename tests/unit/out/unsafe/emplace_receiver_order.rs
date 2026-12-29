@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,18 +11,18 @@ use std::rc::Rc;
 pub unsafe fn select_rows_0(
     mut rows: *mut CxxVector<CxxVector<i32>>,
     mut calls: *mut i32,
-) -> *mut CxxVector<CxxVector<i32>> {
+) -> Result<*mut CxxVector<CxxVector<i32>>, Exc> {
     (*calls).prefix_inc();
     (*(*(*rows).element((0_usize))).element((2_usize))) = 9;
-    return rows;
+    return Ok(rows);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     {
         let mut bound: i32 = 0;
         'loop_: while ((bound) < (2)) {
@@ -52,7 +53,7 @@ unsafe fn main_0() -> i32 {
                     let mut receiver: *mut CxxVector<CxxVector<i32>> = select_rows_0(
                         (&mut rows as *mut CxxVector<CxxVector<i32>>),
                         (&mut calls as *mut i32),
-                    );
+                    )?;
                     {
                         temporary!(__tmp_1: *mut i32 = ZeroInitialization::zero_init());
                         temporary!(__tmp_2: *mut i32 = ZeroInitialization::zero_init());
@@ -77,7 +78,7 @@ unsafe fn main_0() -> i32 {
                             (select_rows_0(
                                 (&mut rows as *mut CxxVector<CxxVector<i32>>),
                                 (&mut calls as *mut i32),
-                            ))
+                            )?)
                             .bind_lvalue(),
                             (
                                 <RvalueRef<*mut i32>>::bind(temporary!(
@@ -101,7 +102,7 @@ unsafe fn main_0() -> i32 {
             bound.prefix_inc();
         }
     }
-    0
+    Ok(0)
 }
 pub struct OrphanRuleMarker;
 impl
@@ -120,7 +121,7 @@ impl
         let a = (a.as_ptr() as *mut CxxAllocator<CxxVector<i32>>);
         let args_2 = (args_2.as_ptr() as *mut *mut i32);
         let args_3 = (args_3.as_ptr() as *mut *mut i32);
-        &({
+        _ = &({
             let __p: *mut CxxVector<i32> = (p as *mut ::libc::c_void).cast();
             {
                 temporary!(__tmp_5: *mut i32 = ZeroInitialization::zero_init());

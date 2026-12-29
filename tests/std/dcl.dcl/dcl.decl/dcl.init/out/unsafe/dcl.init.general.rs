@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -26,7 +27,7 @@ pub struct p6_1_zero_initialized_pointer_to_member_HoldsSelector {
 }
 pub static mut static_pm_0: std::cell::LazyCell<DataMemberPointer> =
     std::cell::LazyCell::new(|| unsafe { DataMemberPointer::null() });
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut static_pm_0)).is_null()));
     assert!(
         ((*std::cell::LazyCell::force_mut(&mut *&raw mut static_pm_0))
@@ -54,6 +55,7 @@ pub unsafe fn test_1() {
                 first
             ) as isize)))
     );
+    Ok(())
 }
 pub type p6_1_zero_initialized_scalars_Color = i32;
 pub const p6_1_zero_initialized_scalars_Color_red: p6_1_zero_initialized_scalars_Color = 1;
@@ -70,14 +72,15 @@ pub static mut static_pointer_6: std::cell::LazyCell<*mut i32> =
     std::cell::LazyCell::new(|| unsafe { std::ptr::null_mut() });
 pub static mut static_enum_7: std::cell::LazyCell<p6_1_zero_initialized_scalars_Color> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
-pub static mut static_function_pointer_8: std::cell::LazyCell<Option<unsafe fn()>> =
-    std::cell::LazyCell::new(|| unsafe { None });
+pub static mut static_function_pointer_8: std::cell::LazyCell<
+    Option<unsafe fn() -> Result<(), Exc>>,
+> = std::cell::LazyCell::new(|| unsafe { None });
 pub static mut thread_local_long_9: std::cell::LazyCell<i64> =
     std::cell::LazyCell::new(|| unsafe { 0_i64 });
-pub unsafe fn next_count_10() -> i32 {
-    return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_11)).prefix_inc());
+pub unsafe fn next_count_10() -> Result<i32, Exc> {
+    return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_11)).prefix_inc()));
 }
-pub unsafe fn test_12() {
+pub unsafe fn test_12() -> Result<(), Exc> {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut static_int_2)) == (0)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut static_double_3)) == (0_f64)));
     assert!((!(*std::cell::LazyCell::force_mut(&mut *&raw mut static_bool_4))));
@@ -98,8 +101,8 @@ pub unsafe fn test_12() {
         ((*std::cell::LazyCell::force_mut(&mut *&raw mut static_function_pointer_8)).is_none())
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut thread_local_long_9)) == (0_i64)));
-    assert!(((next_count_10()) == (1)));
-    assert!(((next_count_10()) == (2)));
+    assert!(((next_count_10()?) == (1)));
+    assert!(((next_count_10()?) == (2)));
     let mut value_int: i32 = 0_i32;
     let mut value_double: f64 = 0_f64;
     let mut value_pointer: *mut i32 = std::ptr::null_mut();
@@ -114,6 +117,7 @@ pub unsafe fn test_12() {
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
+    Ok(())
 }
 static mut counter_11: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0_i32 });
 #[repr(C)]
@@ -139,7 +143,9 @@ pub struct p6_2_zero_initialized_class_Outer {
 }
 pub static mut static_outer_13: std::cell::LazyCell<p6_2_zero_initialized_class_Outer> =
     std::cell::LazyCell::new(|| unsafe { <p6_2_zero_initialized_class_Outer>::default() });
-pub unsafe fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>) {
+pub unsafe fn check_14(
+    outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>>,
+) -> Result<(), Exc> {
     let outer = (outer.as_ptr() as *const p6_2_zero_initialized_class_Outer);
     assert!((((*outer).letter as i32) == (('\0' as libc::c_char) as i32)));
     assert!((((*outer).inner.number) == (0)));
@@ -165,24 +171,26 @@ pub unsafe fn check_14(outer: LvalueRef<Const<p6_2_zero_initialized_class_Outer>
             i.prefix_inc();
         }
     }
+    Ok(())
 }
-pub unsafe fn test_15() {
+pub unsafe fn test_15() -> Result<(), Exc> {
     check_14(LvalueRef::bind(
         &(*std::cell::LazyCell::force_mut(&mut *&raw mut static_outer_13)),
-    ));
+    ))?;
     let mut value_outer: p6_2_zero_initialized_class_Outer =
         <p6_2_zero_initialized_class_Outer>::default();
-    check_14(LvalueRef::bind(&value_outer));
+    check_14(LvalueRef::bind(&value_outer))?;
     let mut heap_outer: *mut p6_2_zero_initialized_class_Outer =
         (Box::leak(Box::new(<p6_2_zero_initialized_class_Outer>::default()))
             as *mut p6_2_zero_initialized_class_Outer);
-    check_14(LvalueRef::bind(&(*heap_outer)));
+    check_14(LvalueRef::bind(&(*heap_outer)))?;
     {
         let __p = heap_outer;
         if !__p.is_null() {
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -195,11 +203,12 @@ pub union p6_3_zero_initialized_union_Number {
 }
 pub static mut static_number_16: std::cell::LazyCell<p6_3_zero_initialized_union_Number> =
     std::cell::LazyCell::new(|| unsafe { <p6_3_zero_initialized_union_Number>::default() });
-pub unsafe fn test_17() {
+pub unsafe fn test_17() -> Result<(), Exc> {
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut static_number_16)).integer) == (0)));
     let mut value_number: p6_3_zero_initialized_union_Number =
         <p6_3_zero_initialized_union_Number>::default();
     assert!(((value_number.integer) == (0)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -216,7 +225,7 @@ pub static mut static_matrix_19: std::cell::LazyCell<[[i32; 3]; 2]> =
     std::cell::LazyCell::new(|| unsafe { [[0_i32; 3]; 2] });
 pub static mut static_pairs_20: std::cell::LazyCell<[p6_4_zero_initialized_array_Pair; 2]> =
     std::cell::LazyCell::new(|| unsafe { [<p6_4_zero_initialized_array_Pair>::default(); 2] });
-pub unsafe fn test_21() {
+pub unsafe fn test_21() -> Result<(), Exc> {
     {
         let mut i: i32 = 0;
         'loop_: while ((i) < (4)) {
@@ -293,6 +302,7 @@ pub unsafe fn test_21() {
             )))
         }
     };
+    Ok(())
 }
 pub static mut constructed_22: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 #[repr(C)]
@@ -358,7 +368,7 @@ impl p7_2_default_initialized_array_WithArray {
         }
     }
 }
-pub unsafe fn test_23() {
+pub unsafe fn test_23() -> Result<(), Exc> {
     let mut items: [p7_2_default_initialized_array_S; 3] = ZeroInitialization::zero_init();
     for __tmp_3 in 0..3 {
         p7_2_default_initialized_array_S::constructor_1(&raw mut (*&raw mut items)[__tmp_3]);
@@ -405,6 +415,7 @@ pub unsafe fn test_23() {
         }
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut constructed_22)) == (13)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -472,7 +483,7 @@ impl Default for p9_1_2_zero_then_default_initialized_HoldsLeavesMemberAlone {
         }
     }
 }
-pub unsafe fn test_24() {
+pub unsafe fn test_24() -> Result<(), Exc> {
     let mut value: p9_1_2_zero_then_default_initialized_WithDefaultMember =
         <p9_1_2_zero_then_default_initialized_WithDefaultMember>::default();
     assert!(((value.zeroed) == (0)));
@@ -505,22 +516,23 @@ pub unsafe fn test_24() {
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_12();
-    test_15();
-    test_17();
-    test_21();
-    test_23();
-    test_24();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_12()?;
+    test_15()?;
+    test_17()?;
+    test_21()?;
+    test_23()?;
+    test_24()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const static_pm_0);

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v1, (CxxVector<bool>), |v1| Constructor::construct(
         (v1),
         (
@@ -23,19 +24,19 @@ unsafe fn main_0() -> i32 {
     ));
     let mut r1: *mut bool = (v1).element((0_usize));
     assert!(((*((v1).element((0_usize)))) && (*(r1))));
-    {
+    _ = {
         *(r1) = (false);
         (r1)
     };
     assert!((!(*((v1).element((0_usize))))));
     let mut it: RandomAccessIterator<bool> = (v1).begin();
     let mut r2: *mut bool = Indirection::indirection((&mut it).bind_lvalue_const());
-    {
+    _ = {
         *(r2) = (true);
         (r2)
     };
     assert!((*((v1).element((0_usize)))));
-    {
+    _ = {
         temporary!(__tmp_1: *mut bool = ZeroInitialization::zero_init());
         match ((temporary!(__tmp_1 = (v1).element((0_usize))) as *mut *mut bool),) {
             (__tmp_0,) => {
@@ -63,6 +64,6 @@ unsafe fn main_0() -> i32 {
             });
         assert!(((b) && ((i) == (1))));
     }
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,7 +19,7 @@ pub const opt_OPT_STRING_OUT: opt = 0;
 pub const opt_OPT_FILE: opt = 1;
 pub const opt_OPT_NODE: opt = 2;
 pub const opt_OPT_NODE_OUT: opt = 3;
-pub unsafe fn dispatch_0(mut option: i32, __args: Box<[VaArg]>) -> i32 {
+pub unsafe fn dispatch_0(mut option: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     let mut result: i32 = 0;
@@ -49,29 +50,29 @@ pub unsafe fn dispatch_0(mut option: i32, __args: Box<[VaArg]>) -> i32 {
             _ => {}
         }
     };
-    return result;
+    return Ok(result);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut s: *const libc::c_char = std::ptr::null();
     assert!(
         ((dispatch_0(
             (opt_OPT_STRING_OUT as i32),
             Box::new([(&mut s as *mut *const libc::c_char).into(),])
-        )) == (1))
+        )?) == (1))
     );
     assert!((!((s).is_null())));
-    assert!(((dispatch_0((opt_OPT_FILE as i32), Box::new([(c_stdout()).into(),]))) == (1)));
+    assert!(((dispatch_0((opt_OPT_FILE as i32), Box::new([(c_stdout()).into(),]))?) == (1)));
     assert!(
         ((dispatch_0(
             (opt_OPT_FILE as i32),
             Box::new([((0 as *mut ::libc::c_void) as *mut ::libc::FILE).into(),])
-        )) == (0))
+        )?) == (0))
     );
     let mut head: node = node {
         data: 42,
@@ -81,16 +82,16 @@ unsafe fn main_0() -> i32 {
         ((dispatch_0(
             (opt_OPT_NODE as i32),
             Box::new([(&mut head as *mut node).into(),])
-        )) == (42))
+        )?) == (42))
     );
     let mut outp: *mut node = (&mut head as *mut node);
     assert!(
         ((dispatch_0(
             (opt_OPT_NODE_OUT as i32),
             Box::new([(&mut outp as *mut *mut node).into(),])
-        )) == (2))
+        )?) == (2))
     );
     assert!(((outp).is_null()));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

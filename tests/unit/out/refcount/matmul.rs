@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -11,7 +13,7 @@ pub fn matalloc_0(
     mut n: i32,
     mut p: i32,
     mut e: i32,
-) {
+) -> Result<(), Exc> {
     let m: Value<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>> =
         Rc::new(RefCell::new(Some(Rc::new(RefCell::new(
             (0..(n as usize)).map(|_| None).collect::<Box<[_]>>(),
@@ -21,7 +23,7 @@ pub fn matalloc_0(
         let mut i: i32 = 0;
         'loop_: while (i < n) {
             'for_body: {
-                {
+                _ = {
                     temporary!(__tmp_2: Value<Option<Value<Box<[i32]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     match (
                         ({ (*m.borrow()).decay().offset((i as usize)) }),
@@ -59,7 +61,7 @@ pub fn matalloc_0(
         }
     }
     __return.write((*m.borrow_mut()).take());
-    return;
+    return Ok(());
 }
 pub fn matmul_1(
     __return: Ptr<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>>,
@@ -69,13 +71,13 @@ pub fn matmul_1(
     m2: ParameterObject<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>>,
     mut n2: i32,
     mut p2: i32,
-) {
+) -> Result<(), Exc> {
     let m1 = m1.as_pointer();
     let m2 = m2.as_pointer();
     object!(
         m3,
         (Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>),
-        |m3| ({ matalloc_0(m3.clone(), n1, p2, 0,) })
+        |m3| ({ matalloc_0(m3.clone(), n1, p2, 0,)? })
     );
     {
         let mut i: i32 = 0;
@@ -133,24 +135,24 @@ pub fn matmul_1(
         }
     }
     __return.write((*m3.borrow_mut()).take());
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut n: i32 = 1;
     let mut p: i32 = 10;
     object!(
         m1,
         (Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>),
-        |m1| ({ matalloc_0(m1.clone(), n, p, 1,) })
+        |m1| ({ matalloc_0(m1.clone(), n, p, 1,)? })
     );
     object!(
         m2,
         (Option<Value<Box<[Option<Value<Box<[i32]>>>]>>>),
-        |m2| ({ matalloc_0(m2.clone(), p, n, 2,) })
+        |m2| ({ matalloc_0(m2.clone(), p, n, 2,)? })
     );
     object!(
         m3,
@@ -159,8 +161,8 @@ fn main_0() -> i32 {
             temporary!(__tmp_3: Value<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             temporary!(__tmp_4: Value<Option<Value<Box<[Option<Value<Box<[i32]>>>]>>> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
             ({
-                temporary!(__tmp_3 = Rc::new(RefCell::new((*m1.borrow_mut()).take())));
-                temporary!(__tmp_4 = Rc::new(RefCell::new((*m2.borrow_mut()).take())));
+                _ = temporary!(__tmp_3 = Rc::new(RefCell::new((*m1.borrow_mut()).take())));
+                _ = temporary!(__tmp_4 = Rc::new(RefCell::new((*m2.borrow_mut()).take())));
                 matmul_1(
                     m3.clone(),
                     ParameterObject::bind(__tmp_3.as_pointer()),
@@ -169,7 +171,7 @@ fn main_0() -> i32 {
                     ParameterObject::bind(__tmp_4.as_pointer()),
                     p,
                     n,
-                )
+                )?
             })
         }
     );
@@ -184,6 +186,6 @@ fn main_0() -> i32 {
         .read())
             == 20)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

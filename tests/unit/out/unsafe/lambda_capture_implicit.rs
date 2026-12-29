@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,52 +11,52 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: i32 = 1;
     let mut b: i32 = 2;
     let mut c: i32 = 3;
-    let mut by_value: FnPtr<fn(i32) -> i32> = lambda!(
+    let mut by_value: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let a: i32 = a;
             let b: i32 = b;
             let c: i32 = c;
         },
-        |mut x: i32| -> i32 {
-            return ((((a) + (b)) + (c)) + (x));
+        |mut x: i32| -> Result<i32, Exc> {
+            return Ok(((((a) + (b)) + (c)) + (x)));
         }
     );
-    assert!(((by_value.call(10,)) == (16)));
+    assert!(((by_value.call(10,)?) == (16)));
     a = 100;
-    assert!(((by_value.call(10,)) == (16)));
-    let mut by_ref: FnPtr<fn(i32) -> i32> = lambda!(
+    assert!(((by_value.call(10,)?) == (16)));
+    let mut by_ref: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let a: *mut i32 = &mut a;
             let b: *mut i32 = &mut b;
             let c: *mut i32 = &mut c;
         },
-        |mut x: i32| -> i32 {
-            return ((((*a) + (*b)) + (*c)) + (x));
+        |mut x: i32| -> Result<i32, Exc> {
+            return Ok(((((*a) + (*b)) + (*c)) + (x)));
         }
     );
-    assert!(((by_ref.call(10,)) == (115)));
+    assert!(((by_ref.call(10,)?) == (115)));
     b = 200;
-    assert!(((by_ref.call(10,)) == (313)));
-    let mut mixed: FnPtr<fn(i32) -> i32> = lambda!(
+    assert!(((by_ref.call(10,)?) == (313)));
+    let mut mixed: FnPtr<fn(i32) -> Result<i32, Exc>> = lambda!(
         {
             let c: *mut i32 = &mut c;
             let a: i32 = a;
             let b: i32 = b;
         },
-        |mut x: i32| -> i32 {
+        |mut x: i32| -> Result<i32, Exc> {
             (*c) += x;
-            return (((a) + (b)) + (*c));
+            return Ok((((a) + (b)) + (*c)));
         }
     );
-    assert!(((mixed.call(1,)) == (((100) + (200)) + (4))));
+    assert!(((mixed.call(1,)?) == (((100) + (200)) + (4))));
     assert!(((c) == (4)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

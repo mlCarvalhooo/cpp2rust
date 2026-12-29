@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -57,7 +58,7 @@ impl Outer {
         (&raw mut (*this).name).write([(0 as libc::c_char); 8]);
     }
 }
-pub unsafe fn make_0(__return: *mut Outer, calls: LvalueRef<i32>) {
+pub unsafe fn make_0(__return: *mut Outer, calls: LvalueRef<i32>) -> Result<(), Exc> {
     let calls = (calls.as_ptr() as *mut i32);
     (*calls).prefix_inc();
     {
@@ -79,9 +80,9 @@ pub unsafe fn make_0(__return: *mut Outer, calls: LvalueRef<i32>) {
         };
         (&raw mut (*__return).name).write(std::mem::transmute(*b"abc\0\0\0\0\0"));
     };
-    return;
+    return Ok(());
 }
-pub unsafe fn sum_1(values: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
+pub unsafe fn sum_1(values: LvalueRef<Const<CxxVector<i32>>>) -> Result<i32, Exc> {
     let values = (values.as_ptr() as *const CxxVector<i32>);
     let mut total: i32 = 0;
     {
@@ -96,52 +97,52 @@ pub unsafe fn sum_1(values: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
             total += value;
         }
     }
-    return total;
+    return Ok(total);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut calls: i32 = 0;
     let mut member: i32 = {
         temporary!(__tmp_0: Outer = ZeroInitialization::zero_init());
         sum_1(LvalueRef::bind(
             &(*(temporary!(
                 __tmp_0,
-                make_0(&raw mut __tmp_0, LvalueRef::bind(&mut calls),)
+                make_0(&raw mut __tmp_0, LvalueRef::bind(&mut calls),)?
             )))
             .values,
-        ))
+        ))?
     };
     let mut nested: i32 = {
         temporary!(__tmp_1: Outer = ZeroInitialization::zero_init());
         sum_1(LvalueRef::bind(
             &(*(temporary!(
                 __tmp_1,
-                make_0(&raw mut __tmp_1, LvalueRef::bind(&mut calls),)
+                make_0(&raw mut __tmp_1, LvalueRef::bind(&mut calls),)?
             )))
             .inner
             .values,
-        ))
+        ))?
     };
     let mut element: i32 = {
         temporary!(__tmp_2: Outer = ZeroInitialization::zero_init());
         (*((*temporary!(
             __tmp_2,
-            make_0(&raw mut __tmp_2, LvalueRef::bind(&mut calls),)
+            make_0(&raw mut __tmp_2, LvalueRef::bind(&mut calls),)?
         ))
         .values)
-            .at((((calls) - (2)) as usize)))
+            .at((((calls) - (2)) as usize))?)
     };
     let mut length: usize = {
         temporary!(__tmp_3: Outer = ZeroInitialization::zero_init());
         libc::strlen(
             (((*(temporary!(
                 __tmp_3,
-                make_0(&raw mut __tmp_3, LvalueRef::bind(&mut calls),)
+                make_0(&raw mut __tmp_3, LvalueRef::bind(&mut calls),)?
             )))
             .name
             .as_mut_ptr())
@@ -172,7 +173,7 @@ unsafe fn main_0() -> i32 {
             })))
             .inner
             .values,
-        ))
+        ))?
     };
     libc::printf(
         c"%d %d %d %zu %d %d\n".as_ptr() as *const libc::c_char,
@@ -183,6 +184,6 @@ unsafe fn main_0() -> i32 {
         (aggregate),
         (calls),
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

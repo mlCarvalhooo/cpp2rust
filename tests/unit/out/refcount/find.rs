@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,13 +18,13 @@ pub struct P {
     pub x: i32,
 }
 impl P {
-    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<P>>) -> bool {
+    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<P>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.x) } == { o.with(|__s| __s.x) });
+        return Ok(({ this.with(|__s| __s.x) } == { o.with(|__s| __s.x) }));
     }
 }
-pub fn find_and_fill_scalars_0() {
+pub fn find_and_fill_scalars_0() -> Result<(), Exc> {
     let mut x: i32 = 6;
     object!(mut v, (CxxVector<i32>), |v| CxxVector::construct(
         (v),
@@ -124,12 +126,13 @@ pub fn find_and_fill_scalars_0() {
             ))
         )
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(mut v, (CxxVector<i32>), |v| CxxVector::construct((v), ()));
     CxxVector::push_back((&mut v), (1));
     CxxVector::push_back((&mut v), (2));
@@ -422,7 +425,7 @@ fn main_0() -> i32 {
                 (temporary!(
                     __tmp_38,
                     ({
-                        temporary!(__tmp_41 = Rc::new(RefCell::new(P { x: 1 })));
+                        _ = temporary!(__tmp_41 = Rc::new(RefCell::new(P { x: 1 })));
                         {
                             let __it = (temporary!(__tmp_39 = Rc::new(RefCell::new((p).begin()))))
                                 .bind_parameter_object();
@@ -460,8 +463,8 @@ fn main_0() -> i32 {
             ))
         )
     };
-    ({ find_and_fill_scalars_0() });
-    return 0;
+    ({ find_and_fill_scalars_0()? });
+    return Ok(0);
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for P {
     type EqualResult = bool;
@@ -469,7 +472,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Self>, LvalueRef<Const<Self>>> for 
         let a = a.as_pointer();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }

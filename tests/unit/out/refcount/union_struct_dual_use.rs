@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -14,8 +16,8 @@ pub struct Inner {
     #[offset(4)]
     pub b: i32,
 }
-pub fn sum_inner_0(mut i: Ptr<Inner>) -> i32 {
-    return ({ i.with(|__s| __s.a) } + { i.with(|__s| __s.b) });
+pub fn sum_inner_0(mut i: Ptr<Inner>) -> Result<i32, Exc> {
+    return Ok(({ i.with(|__s| __s.a) } + { i.with(|__s| __s.b) }));
 }
 #[derive(VaArg, FnPtrArg, Trivial, ByteRepr, Clone, ZeroInitialization)]
 #[byte_size(16)]
@@ -42,28 +44,28 @@ pub struct Outer {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let standalone: Value<Inner> = <Value<Inner>>::default();
     (*standalone.borrow_mut()).a = 3;
     (*standalone.borrow_mut()).b = 4;
-    assert!((({ sum_inner_0((standalone.as_pointer()),) }) == 7));
+    assert!((({ sum_inner_0((standalone.as_pointer()),)? }) == 7));
     let outer: Value<Outer> = <Value<Outer>>::default();
-    {
+    _ = {
         let mut __tmp_0 = { (outer.as_pointer()).to_any() };
         (__tmp_0).memset((0) as u8, (16usize));
         ((__tmp_0).clone())
     };
     field!(anon_1::inner(field_ptr!(outer.as_pointer(), u)), a).write(3);
     field!(anon_1::inner(field_ptr!(outer.as_pointer(), u)), b).write(4);
-    assert!((({ sum_inner_0((anon_1::inner(field_ptr!(outer.as_pointer(), u))).clone(),) }) == 7));
+    assert!((({ sum_inner_0((anon_1::inner(field_ptr!(outer.as_pointer(), u))).clone(),)? }) == 7));
     assert!(
         ((((elem!(anon_1::raw_(field_ptr!(outer.as_pointer(), u)), 0).read()) as u8) as i32) == 3)
     );
     assert!(
         ((((elem!(anon_1::raw_(field_ptr!(outer.as_pointer(), u)), 4).read()) as u8) as i32) == 4)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

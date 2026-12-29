@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,11 +8,14 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn operator_eq_0(_a0: LvalueRef<Const<Defaulted>>, _a1: LvalueRef<Const<Defaulted>>) -> bool {
+pub fn operator_eq_0(
+    _a0: LvalueRef<Const<Defaulted>>,
+    _a1: LvalueRef<Const<Defaulted>>,
+) -> Result<bool, Exc> {
     let _a0 = _a0.const_cast();
     let _a1 = _a1.const_cast();
-    return ({ _a0.with(|__s| __s.a) } == { _a1.with(|__s| __s.a) })
-        && ({ _a0.with(|__s| __s.b) } == { _a1.with(|__s| __s.b) });
+    return Ok(({ _a0.with(|__s| __s.a) } == { _a1.with(|__s| __s.a) })
+        && ({ _a0.with(|__s| __s.b) } == { _a1.with(|__s| __s.b) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -26,7 +31,7 @@ pub struct Defaulted {
 pub fn operator_cmp_1(
     _a0: LvalueRef<Const<DefaultedOrd>>,
     _a1: LvalueRef<Const<DefaultedOrd>>,
-) -> libcc2rs::StrongOrdering {
+) -> Result<libcc2rs::StrongOrdering, Exc> {
     let _a0 = _a0.const_cast();
     let _a1 = _a1.const_cast();
     {
@@ -35,18 +40,18 @@ pub fn operator_cmp_1(
                 std::cmp::Ord::cmp(&(_a0.with(|__s| __s.a)), &(_a1.with(|__s| __s.a))),
             )));
         if !(libcc2rs::is_eq(({ (*cmp.borrow()) }))) {
-            return (*cmp.borrow_mut());
+            return Ok((*cmp.borrow_mut()));
         }
     }
-    return (*libcc2rs::strong_ordering_equal().upgrade().deref());
+    return Ok((*libcc2rs::strong_ordering_equal().upgrade().deref()));
 }
 pub fn operator_eq_2(
     _a0: LvalueRef<Const<DefaultedOrd>>,
     _a1: LvalueRef<Const<DefaultedOrd>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let _a0 = _a0.const_cast();
     let _a1 = _a1.const_cast();
-    return ({ _a0.with(|__s| __s.a) } == { _a1.with(|__s| __s.a) });
+    return Ok(({ _a0.with(|__s| __s.a) } == { _a1.with(|__s| __s.a) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -58,22 +63,31 @@ pub struct DefaultedOrd {
     #[offset(0)]
     pub a: i32,
 }
-pub fn operator_eq_3(x: LvalueRef<Const<Inline>>, y: LvalueRef<Const<Inline>>) -> bool {
+pub fn operator_eq_3(
+    x: LvalueRef<Const<Inline>>,
+    y: LvalueRef<Const<Inline>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) });
+    return Ok(({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) }));
 }
-pub fn operator_lt_4(x: LvalueRef<Const<Inline>>, y: LvalueRef<Const<Inline>>) -> bool {
+pub fn operator_lt_4(
+    x: LvalueRef<Const<Inline>>,
+    y: LvalueRef<Const<Inline>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.a) } < { y.with(|__s| __s.a) });
+    return Ok(({ x.with(|__s| __s.a) } < { y.with(|__s| __s.a) }));
 }
-pub fn operator_add_5(x: LvalueRef<Const<Inline>>, y: LvalueRef<Const<Inline>>) -> Inline {
+pub fn operator_add_5(
+    x: LvalueRef<Const<Inline>>,
+    y: LvalueRef<Const<Inline>>,
+) -> Result<Inline, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return Inline {
+    return Ok(Inline {
         a: ({ x.with(|__s| __s.a) } + { y.with(|__s| __s.a) }),
-    };
+    });
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -93,30 +107,45 @@ pub struct OutOfLine {
     #[offset(0)]
     pub a: i32,
 }
-pub fn operator_eq_6(x: LvalueRef<Const<OutOfLine>>, y: LvalueRef<Const<OutOfLine>>) -> bool {
+pub fn operator_eq_6(
+    x: LvalueRef<Const<OutOfLine>>,
+    y: LvalueRef<Const<OutOfLine>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) });
+    return Ok(({ x.with(|__s| __s.a) } == { y.with(|__s| __s.a) }));
 }
-pub fn operator_ne_7(x: LvalueRef<Const<OutOfLine>>, y: LvalueRef<Const<OutOfLine>>) -> bool {
+pub fn operator_ne_7(
+    x: LvalueRef<Const<OutOfLine>>,
+    y: LvalueRef<Const<OutOfLine>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return !({ operator_eq_6(LvalueRef::bind((x).clone()), LvalueRef::bind((y).clone())) });
+    return Ok(!({ operator_eq_6(LvalueRef::bind((x).clone()), LvalueRef::bind((y).clone()))? }));
 }
-pub fn operator_eq_8(x: LvalueRef<Const<Tmpl_int_>>, y: LvalueRef<Const<Tmpl_int_>>) -> bool {
+pub fn operator_eq_8(
+    x: LvalueRef<Const<Tmpl_int_>>,
+    y: LvalueRef<Const<Tmpl_int_>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.v) } == { y.with(|__s| __s.v) });
+    return Ok(({ x.with(|__s| __s.v) } == { y.with(|__s| __s.v) }));
 }
-pub fn operator_lt_9(x: LvalueRef<Const<Tmpl_int_>>, y: LvalueRef<Const<Tmpl_int_>>) -> bool {
+pub fn operator_lt_9(
+    x: LvalueRef<Const<Tmpl_int_>>,
+    y: LvalueRef<Const<Tmpl_int_>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ x.with(|__s| __s.v) } < { y.with(|__s| __s.v) });
+    return Ok(({ x.with(|__s| __s.v) } < { y.with(|__s| __s.v) }));
 }
-pub fn operator_eq_10(x: LvalueRef<Const<Tmpl_int_>>, y: LvalueRef<Const<Tmpl_long_>>) -> bool {
+pub fn operator_eq_10(
+    x: LvalueRef<Const<Tmpl_int_>>,
+    y: LvalueRef<Const<Tmpl_long_>>,
+) -> Result<bool, Exc> {
     let x = x.const_cast();
     let y = y.const_cast();
-    return ({ (x.with(|__s| __s.v) as i64) } == { y.with(|__s| __s.v) });
+    return Ok(({ (x.with(|__s| __s.v) as i64) } == { y.with(|__s| __s.v) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -139,10 +168,10 @@ pub struct Tmpl_long_ {
 pub fn operator_eq_11(
     _a0: LvalueRef<Const<TmplDefaulted_int_>>,
     _a1: LvalueRef<Const<TmplDefaulted_int_>>,
-) -> bool {
+) -> Result<bool, Exc> {
     let _a0 = _a0.const_cast();
     let _a1 = _a1.const_cast();
-    return ({ _a0.with(|__s| __s.v) } == { _a1.with(|__s| __s.v) });
+    return Ok(({ _a0.with(|__s| __s.v) } == { _a1.with(|__s| __s.v) }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -155,9 +184,9 @@ pub struct TmplDefaulted_int_ {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let d1: Value<Defaulted> = Rc::new(RefCell::new(Defaulted { a: 1, b: 2 }));
     let d2: Value<Defaulted> = Rc::new(RefCell::new(Defaulted { a: 1, b: 2 }));
     let d3: Value<Defaulted> = Rc::new(RefCell::new(Defaulted { a: 1, b: 3 }));
@@ -166,7 +195,7 @@ fn main_0() -> i32 {
             operator_eq_0(
                 LvalueRef::bind(d1.as_pointer()),
                 LvalueRef::bind(d2.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -174,7 +203,7 @@ fn main_0() -> i32 {
             operator_eq_0(
                 LvalueRef::bind(d1.as_pointer()),
                 LvalueRef::bind(d3.as_pointer()),
-            )
+            )?
         }))
     );
     assert!(
@@ -182,7 +211,7 @@ fn main_0() -> i32 {
             operator_eq_0(
                 LvalueRef::bind(d1.as_pointer()),
                 LvalueRef::bind(d3.as_pointer()),
-            )
+            )?
         }))
     );
     let o1: Value<DefaultedOrd> = Rc::new(RefCell::new(DefaultedOrd { a: 1 }));
@@ -193,7 +222,7 @@ fn main_0() -> i32 {
                 operator_cmp_1(
                     LvalueRef::bind(o1.as_pointer()),
                     LvalueRef::bind(o2.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -203,7 +232,7 @@ fn main_0() -> i32 {
                 operator_cmp_1(
                     LvalueRef::bind(o2.as_pointer()),
                     LvalueRef::bind(o1.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -212,7 +241,7 @@ fn main_0() -> i32 {
             operator_eq_2(
                 LvalueRef::bind(o1.as_pointer()),
                 LvalueRef::bind(o1.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -222,7 +251,7 @@ fn main_0() -> i32 {
                     operator_cmp_1(
                         LvalueRef::bind(o1.as_pointer()),
                         LvalueRef::bind(o2.as_pointer()),
-                    )
+                    )?
                 }),
             );
             let __b = libcc2rs::PartialOrdering::from(
@@ -241,7 +270,7 @@ fn main_0() -> i32 {
             operator_eq_3(
                 LvalueRef::bind(i1.as_pointer()),
                 LvalueRef::bind(i3.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -249,7 +278,7 @@ fn main_0() -> i32 {
             operator_eq_3(
                 LvalueRef::bind(i1.as_pointer()),
                 LvalueRef::bind(i2.as_pointer()),
-            )
+            )?
         }))
     );
     assert!(
@@ -257,7 +286,7 @@ fn main_0() -> i32 {
             operator_lt_4(
                 LvalueRef::bind(i1.as_pointer()),
                 LvalueRef::bind(i2.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -265,7 +294,7 @@ fn main_0() -> i32 {
             operator_lt_4(
                 LvalueRef::bind(i2.as_pointer()),
                 LvalueRef::bind(i1.as_pointer()),
-            )
+            )?
         }))
     );
     {
@@ -273,21 +302,21 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Inline > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             ({
-                temporary!(
+                _ = temporary!(
                     __tmp_0 = Rc::new(RefCell::new(
                         ({
                             operator_add_5(
                                 LvalueRef::bind(i1.as_pointer()),
                                 LvalueRef::bind(i2.as_pointer()),
-                            )
+                            )?
                         })
                     ))
                 );
-                temporary!(__tmp_1 = Rc::new(RefCell::new(Inline { a: 3 })));
+                _ = temporary!(__tmp_1 = Rc::new(RefCell::new(Inline { a: 3 })));
                 operator_eq_3(
                     LvalueRef::bind(__tmp_0.as_pointer()),
                     LvalueRef::bind(__tmp_1.as_pointer()),
-                )
+                )?
             })
         )
     };
@@ -299,7 +328,7 @@ fn main_0() -> i32 {
             operator_eq_6(
                 LvalueRef::bind(f1.as_pointer()),
                 LvalueRef::bind(f2.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -307,7 +336,7 @@ fn main_0() -> i32 {
             operator_ne_7(
                 LvalueRef::bind(f1.as_pointer()),
                 LvalueRef::bind(f3.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -315,7 +344,7 @@ fn main_0() -> i32 {
             operator_eq_6(
                 LvalueRef::bind(f1.as_pointer()),
                 LvalueRef::bind(f3.as_pointer()),
-            )
+            )?
         }))
     );
     let t1: Value<Tmpl_int_> = Rc::new(RefCell::new(Tmpl_int_ { v: 1 }));
@@ -326,7 +355,7 @@ fn main_0() -> i32 {
             operator_eq_8(
                 LvalueRef::bind(t1.as_pointer()),
                 LvalueRef::bind(t3.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -334,7 +363,7 @@ fn main_0() -> i32 {
             operator_eq_8(
                 LvalueRef::bind(t1.as_pointer()),
                 LvalueRef::bind(t2.as_pointer()),
-            )
+            )?
         }))
     );
     assert!(
@@ -342,7 +371,7 @@ fn main_0() -> i32 {
             operator_lt_9(
                 LvalueRef::bind(t1.as_pointer()),
                 LvalueRef::bind(t2.as_pointer()),
-            )
+            )?
         })
     );
     let u1: Value<Tmpl_long_> = Rc::new(RefCell::new(Tmpl_long_ { v: 1_i64 }));
@@ -352,7 +381,7 @@ fn main_0() -> i32 {
             operator_eq_10(
                 LvalueRef::bind(t1.as_pointer()),
                 LvalueRef::bind(u1.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -360,7 +389,7 @@ fn main_0() -> i32 {
             operator_eq_10(
                 LvalueRef::bind(t1.as_pointer()),
                 LvalueRef::bind(u2.as_pointer()),
-            )
+            )?
         }))
     );
     let v1: Value<TmplDefaulted_int_> = Rc::new(RefCell::new(TmplDefaulted_int_ { v: 7 }));
@@ -371,7 +400,7 @@ fn main_0() -> i32 {
             operator_eq_11(
                 LvalueRef::bind(v1.as_pointer()),
                 LvalueRef::bind(v2.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -379,7 +408,7 @@ fn main_0() -> i32 {
             operator_eq_11(
                 LvalueRef::bind(v1.as_pointer()),
                 LvalueRef::bind(v3.as_pointer()),
-            )
+            )?
         }))
     );
     assert!(
@@ -387,9 +416,9 @@ fn main_0() -> i32 {
             operator_eq_11(
                 LvalueRef::bind(v1.as_pointer()),
                 LvalueRef::bind(v3.as_pointer()),
-            )
+            )?
         }))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

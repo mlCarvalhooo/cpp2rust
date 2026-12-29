@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -39,10 +40,10 @@ pub struct Refs {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x1: i32 = 1;
     let mut x2: i32 = x1;
     x2.prefix_inc();
@@ -329,7 +330,8 @@ unsafe fn main_0() -> i32 {
     assert!(((b1.w) == (1)));
     assert!(((b2.w) == (2)));
     object!(v4, (CxxVector<i32>), |v4| Constructor::construct((v4), ()));
-    CopyAssignable::copy_assign((&mut v4).bind_lvalue(), (&mut v2).bind_lvalue_const()).as_ptr();
+    _ = CopyAssignable::copy_assign((&mut v4).bind_lvalue(), (&mut v2).bind_lvalue_const())
+        .as_ptr();
     {
         let mut i: i32 = 0;
         'loop_: while ((i) < (N)) {
@@ -363,6 +365,6 @@ unsafe fn main_0() -> i32 {
     assert!(((rb) == (3)));
     assert!(((*r1.a) == (10)));
     assert!(((*r1.b) == (3)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

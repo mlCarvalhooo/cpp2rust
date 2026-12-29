@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,13 +8,14 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_getenv_0() {
+pub unsafe fn test_getenv_0() -> Result<(), Exc> {
     assert!(
         ((libc::getenv(((c"CPP2RUST_DEFINITELY_MISSING_VAR".as_ptr().cast_mut()).cast_const())))
             .is_null())
     );
+    Ok(())
 }
-pub unsafe fn test_realpath_1() {
+pub unsafe fn test_realpath_1() -> Result<(), Exc> {
     let mut buf: [libc::c_char; 4096] = [(0 as libc::c_char); 4096];
     assert!(
         (!((libc::realpath(
@@ -49,16 +51,17 @@ pub unsafe fn test_realpath_1() {
         .is_null())
     );
     assert!(((*libcc2rs::cpp2rust_errno_unsafe()) == (libc::ENOENT)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_getenv_0();
-    test_realpath_1();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_getenv_0()?;
+    test_realpath_1()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

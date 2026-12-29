@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn switch_in_loop_0(mut n: i32) -> i32 {
+pub unsafe fn switch_in_loop_0(mut n: i32) -> Result<i32, Exc> {
     let mut r: i32 = 0;
     {
         let mut i: i32 = 0;
@@ -34,16 +35,16 @@ pub unsafe fn switch_in_loop_0(mut n: i32) -> i32 {
             i.prefix_inc();
         }
     }
-    return r;
+    return Ok(r);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    assert!(((switch_in_loop_0(6,)) == (72)));
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    assert!(((switch_in_loop_0(6,)?) == (72)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

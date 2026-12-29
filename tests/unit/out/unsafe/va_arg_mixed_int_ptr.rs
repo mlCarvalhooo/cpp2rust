@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn mixed_args_0(mut count: i32, __args: Box<[VaArg]>) -> i32 {
+pub unsafe fn mixed_args_0(mut count: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let mut ap: *const VaArg = ::std::ptr::null();
     ap = __args.as_ptr();
     let mut total: i32 = 0;
@@ -26,15 +27,15 @@ pub unsafe fn mixed_args_0(mut count: i32, __args: Box<[VaArg]>) -> i32 {
             i.postfix_inc();
         }
     };
-    return total;
+    return Ok(total);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 100;
     assert!(
         ((mixed_args_0(
@@ -47,16 +48,16 @@ unsafe fn main_0() -> i32 {
                 (0).into(),
                 (20).into(),
             ])
-        )) == (130))
+        )?) == (130))
     );
     let mut y: i32 = 50;
-    assert!(((mixed_args_0(1, Box::new([(1).into(), (&mut y as *mut i32).into(),]))) == (50)));
+    assert!(((mixed_args_0(1, Box::new([(1).into(), (&mut y as *mut i32).into(),]))?) == (50)));
     assert!(
         ((mixed_args_0(
             2,
             Box::new([(0).into(), (5).into(), (0).into(), (3).into(),])
-        )) == (8))
+        )?) == (8))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -11,11 +12,11 @@ use std::rc::Rc;
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct label {
     pub name: *const libc::c_char,
-    pub probe: Option<unsafe fn() -> i32>,
+    pub probe: Option<unsafe fn() -> Result<i32, Exc>>,
     pub mask: i32,
 }
-pub unsafe fn probe_two_0() -> i32 {
-    return 1;
+pub unsafe fn probe_two_0() -> Result<i32, Exc> {
+    return Ok(1);
 }
 pub static mut table_1: std::cell::LazyCell<[label; 2]> = std::cell::LazyCell::new(|| unsafe {
     [
@@ -26,7 +27,7 @@ pub static mut table_1: std::cell::LazyCell<[label; 2]> = std::cell::LazyCell::n
         },
         label {
             name: ((c"second").as_ptr().cast_mut()).cast_const(),
-            probe: (Some(probe_two_0 as unsafe fn() -> i32)),
+            probe: (Some(probe_two_0 as unsafe fn() -> Result<i32, Exc>)),
             mask: ((1) << (5)),
         },
     ]
@@ -34,10 +35,10 @@ pub static mut table_1: std::cell::LazyCell<[label; 2]> = std::cell::LazyCell::n
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(
         (((*(*std::cell::LazyCell::force_mut(&mut *&raw mut table_1))[(0) as usize]
             .name
@@ -64,7 +65,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!(
         ((((*std::cell::LazyCell::force_mut(&mut *&raw mut table_1))[(1) as usize].probe)
-            .unwrap()())
+            .unwrap()()?)
             == (1))
     );
     assert!(
@@ -92,7 +93,7 @@ unsafe fn main_0() -> i32 {
         (c"".as_ptr().cast_mut() as *mut ::libc::c_void)
     };
     assert!((((*(p as *const libc::c_char).offset((0) as isize)) as i32) == ('f' as i32)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const table_1);

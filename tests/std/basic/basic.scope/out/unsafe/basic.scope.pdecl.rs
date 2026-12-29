@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut level: i32 = 5;
     {
         let mut saved: i32 = level;
@@ -18,6 +19,7 @@ pub unsafe fn test_0() {
         assert!(((next) == (7)));
     }
     assert!(((level) == (5)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -28,7 +30,7 @@ pub struct p1_own_address_in_initializer_SelfLinked {
     pub next: *mut p1_own_address_in_initializer_SelfLinked,
     pub value: i32,
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut node: p1_own_address_in_initializer_SelfLinked =
         p1_own_address_in_initializer_SelfLinked {
             next: std::ptr::null_mut(),
@@ -49,8 +51,9 @@ pub unsafe fn test_1() {
     }
     assert!(((node.next).is_null()));
     assert!(((node.value) == (3)));
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let length: i32 = 2;
     {
         let mut length: [i32; 2] = [7, 8];
@@ -63,14 +66,16 @@ pub unsafe fn test_2() {
         assert!(((length[(1) as usize]) == (8)));
     }
     assert!(((length) == (2)));
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let limit: i32 = 12;
     {
         assert!(((anon_4_limit as i32) == (13)));
         assert!(((anon_4_above as i32) == (14)));
     }
     assert!(((limit) == (12)));
+    Ok(())
 }
 pub type anon_4 = u32;
 pub const anon_4_limit: anon_4 = 13;
@@ -89,28 +94,31 @@ impl p9_func_declared_before_function_body_RecordsConstructorName {
         assert!((((*this).name) == (c"RecordsConstructorName".as_ptr())));
     }
 }
-pub unsafe fn plain_function_5() -> *const libc::c_char {
-    return c"plain_function".as_ptr();
+pub unsafe fn plain_function_5() -> Result<*const libc::c_char, Exc> {
+    return Ok(c"plain_function".as_ptr());
 }
-pub unsafe fn test_6() {
-    assert!(((libc::strcmp((plain_function_5()), (c"plain_function".as_ptr()))) == (0)));
-    assert!(((plain_function_5()) == (plain_function_5())));
+pub unsafe fn test_6() -> Result<(), Exc> {
+    assert!(((libc::strcmp((plain_function_5()?), (c"plain_function".as_ptr()))) == (0)));
+    assert!(((plain_function_5()?) == (plain_function_5()?)));
     object!(
         object,
         p9_func_declared_before_function_body_RecordsConstructorName::constructor_1()
     );
     assert!(((libc::strcmp((object.name), (c"RecordsConstructorName".as_ptr()))) == (0)));
     let mut enclosing: *const libc::c_char = c"test".as_ptr();
-    let mut lambda: FnPtr<fn() -> *const libc::c_char> =
-        FnPtr::<fn() -> *const libc::c_char>::new(|| -> *const libc::c_char {
-            unsafe {
-                return c"operator()".as_ptr();
-            }
-        });
-    assert!(((lambda.call()) != (enclosing)));
+    let mut lambda: FnPtr<fn() -> Result<*const libc::c_char, Exc>> =
+        FnPtr::<fn() -> Result<*const libc::c_char, Exc>>::new(
+            || -> Result<*const libc::c_char, Exc> {
+                unsafe {
+                    return Ok(c"operator()".as_ptr());
+                }
+            },
+        );
+    assert!(((lambda.call()?) != (enclosing)));
     assert!(((libc::strcmp((enclosing), (c"test".as_ptr()))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_7() {
+pub unsafe fn test_7() -> Result<(), Exc> {
     let mut values: [i32; 3] = [2, 5, 9];
     let mut steps: i32 = 0;
     let mut sum: i32 = 0;
@@ -132,20 +140,21 @@ pub unsafe fn test_7() {
     assert!(((values[(0) as usize]) == (2)));
     assert!(((values[(1) as usize]) == (5)));
     assert!(((values[(2) as usize]) == (9)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_2();
-    test_3();
-    test_6();
-    test_7();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    test_6()?;
+    test_7()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

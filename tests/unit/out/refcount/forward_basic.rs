@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -41,13 +43,13 @@ impl Tracked {
         field!(o, v).write(0);
     }
 }
-pub fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Overload {
+pub fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Result<Overload, Exc> {
     let _a0 = _a0.const_cast();
-    return Overload_kLvalueOverload;
+    return Ok(Overload_kLvalueOverload);
 }
-pub fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
+pub fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Result<Overload, Exc> {
     let _a0 = _a0.as_pointer();
-    return Overload_kRvalueOverload;
+    return Ok(Overload_kRvalueOverload);
 }
 impl Holder {
     pub fn constructor_1_1(this: Ptr<Self>, x: LvalueRef<Tracked>) {
@@ -80,40 +82,40 @@ impl Holder {
         Tracked::constructor_3(field_ptr!(this, t), RvalueRef::bind(field_ptr!(_a0, t)));
     }
 }
-pub fn forward_once_2(x: LvalueRef<Tracked>) -> Overload {
+pub fn forward_once_2(x: LvalueRef<Tracked>) -> Result<Overload, Exc> {
     let x = x.as_pointer();
-    return ({ chosen_overload_0(LvalueRef::bind((x).clone())) });
+    return Ok(({ chosen_overload_0(LvalueRef::bind((x).clone()))? }));
 }
-pub fn forward_once_3(x: RvalueRef<Tracked>) -> Overload {
+pub fn forward_once_3(x: RvalueRef<Tracked>) -> Result<Overload, Exc> {
     let x = x.as_pointer();
-    return ({ chosen_overload_1(RvalueRef::bind((x).clone())) });
+    return Ok(({ chosen_overload_1(RvalueRef::bind((x).clone()))? }));
 }
-pub fn forward_twice_4(x: LvalueRef<Tracked>) -> Overload {
+pub fn forward_twice_4(x: LvalueRef<Tracked>) -> Result<Overload, Exc> {
     let x = x.as_pointer();
-    return ({ forward_once_2(LvalueRef::bind((x).clone())) });
+    return Ok(({ forward_once_2(LvalueRef::bind((x).clone()))? }));
 }
-pub fn forward_twice_5(x: RvalueRef<Tracked>) -> Overload {
+pub fn forward_twice_5(x: RvalueRef<Tracked>) -> Result<Overload, Exc> {
     let x = x.as_pointer();
-    return ({ forward_once_3(RvalueRef::bind((x).clone())) });
+    return Ok(({ forward_once_3(RvalueRef::bind((x).clone()))? }));
 }
-pub fn forward_into_ctor_6(__return: Ptr<Holder>, x: LvalueRef<Tracked>) {
+pub fn forward_into_ctor_6(__return: Ptr<Holder>, x: LvalueRef<Tracked>) -> Result<(), Exc> {
     let x = x.as_pointer();
     Holder::constructor_1_1(__return.clone(), LvalueRef::bind((x).clone()));
-    return;
+    return Ok(());
 }
-pub fn forward_into_ctor_7(__return: Ptr<Holder>, x: RvalueRef<Tracked>) {
+pub fn forward_into_ctor_7(__return: Ptr<Holder>, x: RvalueRef<Tracked>) -> Result<(), Exc> {
     let x = x.as_pointer();
     Holder::constructor_1_2(__return.clone(), RvalueRef::bind((x).clone()));
-    return;
+    return Ok(());
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(lvalue, Tracked::constructor_1(7));
     assert!(
-        ((({ forward_once_2(LvalueRef::bind(lvalue.as_pointer()),) }) as i32)
+        ((({ forward_once_2(LvalueRef::bind(lvalue.as_pointer()),)? }) as i32)
             == (Overload_kLvalueOverload as i32))
     );
     assert!(({ (*lvalue.borrow()).v } == 7));
@@ -121,15 +123,15 @@ fn main_0() -> i32 {
         temporary!(__tmp_0: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             ((({
-                temporary!(__tmp_0, Tracked::constructor_1(__tmp_0.as_pointer(), 8));
-                forward_once_3(RvalueRef::bind(__tmp_0.as_pointer()))
+                _ = temporary!(__tmp_0, Tracked::constructor_1(__tmp_0.as_pointer(), 8));
+                forward_once_3(RvalueRef::bind(__tmp_0.as_pointer()))?
             }) as i32)
                 == (Overload_kRvalueOverload as i32))
         )
     };
     object!(relayed, Tracked::constructor_1(9));
     assert!(
-        ((({ forward_twice_4(LvalueRef::bind(relayed.as_pointer()),) }) as i32)
+        ((({ forward_twice_4(LvalueRef::bind(relayed.as_pointer()),)? }) as i32)
             == (Overload_kLvalueOverload as i32))
     );
     assert!(({ (*relayed.borrow()).v } == 9));
@@ -137,15 +139,15 @@ fn main_0() -> i32 {
         temporary!(__tmp_1: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             ((({
-                temporary!(__tmp_1, Tracked::constructor_1(__tmp_1.as_pointer(), 10));
-                forward_twice_5(RvalueRef::bind(__tmp_1.as_pointer()))
+                _ = temporary!(__tmp_1, Tracked::constructor_1(__tmp_1.as_pointer(), 10));
+                forward_twice_5(RvalueRef::bind(__tmp_1.as_pointer()))?
             }) as i32)
                 == (Overload_kRvalueOverload as i32))
         )
     };
     object!(kept, Tracked::constructor_1(11));
     object!(from_lvalue, (Holder), |from_lvalue| ({
-        forward_into_ctor_6(from_lvalue.clone(), LvalueRef::bind(kept.as_pointer()))
+        forward_into_ctor_6(from_lvalue.clone(), LvalueRef::bind(kept.as_pointer()))?
     }));
     assert!(({ (*from_lvalue.borrow()).t.v } == 11));
     assert!(({ (*from_lvalue.borrow()).t.copies } == 1));
@@ -154,13 +156,13 @@ fn main_0() -> i32 {
     object!(from_rvalue, (Holder), |from_rvalue| {
         temporary!(__tmp_2: Value<Tracked > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         ({
-            temporary!(__tmp_2, Tracked::constructor_1(__tmp_2.as_pointer(), 12));
-            forward_into_ctor_7(from_rvalue.clone(), RvalueRef::bind(__tmp_2.as_pointer()))
+            _ = temporary!(__tmp_2, Tracked::constructor_1(__tmp_2.as_pointer(), 12));
+            forward_into_ctor_7(from_rvalue.clone(), RvalueRef::bind(__tmp_2.as_pointer()))?
         })
     });
     assert!(({ (*from_rvalue.borrow()).t.v } == 12));
     assert!(({ (*from_rvalue.borrow()).t.copies } == 0));
     assert!(({ (*from_rvalue.borrow()).t.moves } == 1));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

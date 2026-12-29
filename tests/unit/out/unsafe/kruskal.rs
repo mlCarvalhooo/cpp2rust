@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,7 +22,7 @@ pub unsafe fn partition_0(
     arr: LvalueRef<Option<Box<[Edge]>>>,
     mut start: i32,
     mut end: i32,
-) -> i32 {
+) -> Result<i32, Exc> {
     let arr = (arr.as_ptr() as *mut Option<Box<[Edge]>>);
     let pivot: *mut Edge = &mut (*(*arr)
         .as_deref()
@@ -162,16 +163,21 @@ pub unsafe fn partition_0(
             j.postfix_dec();
         }
     }
-    return pidx;
+    return Ok(pidx);
 }
-pub unsafe fn quicksort_1(arr: LvalueRef<Option<Box<[Edge]>>>, mut start: i32, mut end: i32) {
+pub unsafe fn quicksort_1(
+    arr: LvalueRef<Option<Box<[Edge]>>>,
+    mut start: i32,
+    mut end: i32,
+) -> Result<(), Exc> {
     let arr = (arr.as_ptr() as *mut Option<Box<[Edge]>>);
     if ((start) >= (end)) {
-        return;
+        return Ok(());
     }
-    let mut p: i32 = partition_0(LvalueRef::bind(arr), start, end);
-    quicksort_1(LvalueRef::bind(arr), start, ((p) - (1)));
-    quicksort_1(LvalueRef::bind(arr), ((p) + (1)), end);
+    let mut p: i32 = partition_0(LvalueRef::bind(arr), start, end)?;
+    quicksort_1(LvalueRef::bind(arr), start, ((p) - (1)))?;
+    quicksort_1(LvalueRef::bind(arr), ((p) + (1)), end)?;
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -184,7 +190,7 @@ pub struct DisjointSet {
     pub n: i32,
 }
 impl DisjointSet {
-    pub unsafe fn makeSet(this: LvalueRef<Self>) {
+    pub unsafe fn makeSet(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut DisjointSet);
         {
             let mut i: i32 = 0;
@@ -202,8 +208,9 @@ impl DisjointSet {
                 i.postfix_inc();
             }
         }
+        Ok(())
     }
-    pub unsafe fn find(this: LvalueRef<Self>, mut x: i32) -> i32 {
+    pub unsafe fn find(this: LvalueRef<Self>, mut x: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut DisjointSet);
         if ((*((*this).parent)
             .as_deref()
@@ -219,20 +226,20 @@ impl DisjointSet {
                     .as_deref()
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
                     .add((x as usize)));
-                DisjointSet::find(LvalueRef::bind(this), _x)
+                DisjointSet::find(LvalueRef::bind(this), _x)?
             });
         }
-        return (*((*this).parent)
+        return Ok((*((*this).parent)
             .as_deref()
             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut i32)
-            .add((x as usize)));
+            .add((x as usize))));
     }
-    pub unsafe fn merge(this: LvalueRef<Self>, mut x: i32, mut y: i32) {
+    pub unsafe fn merge(this: LvalueRef<Self>, mut x: i32, mut y: i32) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut DisjointSet);
-        let mut xset: i32 = DisjointSet::find(LvalueRef::bind(this), x);
-        let mut yset: i32 = DisjointSet::find(LvalueRef::bind(this), y);
+        let mut xset: i32 = DisjointSet::find(LvalueRef::bind(this), x)?;
+        let mut yset: i32 = DisjointSet::find(LvalueRef::bind(this), y)?;
         if ((xset) == (yset)) {
-            return;
+            return Ok(());
         }
         if ((*((*this).rank)
             .as_deref()
@@ -274,6 +281,7 @@ impl DisjointSet {
                 .add((xset as usize)))
                 + (1));
         }
+        Ok(())
     }
     pub unsafe fn constructor_3(this: *mut Self, _a0: RvalueRef<DisjointSet>) {
         let _a0 = (_a0.as_ptr() as *mut DisjointSet);
@@ -310,12 +318,12 @@ impl Graph {
         (&raw mut (*this).E).write(0_i32);
     }
 }
-pub unsafe fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
+pub unsafe fn MSTKruskal_2(graph: LvalueRef<Graph>) -> Result<f64, Exc> {
     let graph = (graph.as_ptr() as *mut Graph);
     ({
         let _arr: *mut Option<Box<[Edge]>> = &mut (*graph).edges;
         let _end: i32 = (((*graph).E) - (1));
-        quicksort_1(LvalueRef::bind(_arr), 0, _end)
+        quicksort_1(LvalueRef::bind(_arr), 0, _end)?
     });
     let mut set: DisjointSet = DisjointSet {
         rank: Some(
@@ -331,7 +339,7 @@ pub unsafe fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
         n: (*graph).V,
     };
     let _dtor_set = DestroyGuard::new(&raw mut set);
-    DisjointSet::makeSet(LvalueRef::bind(&raw mut set));
+    DisjointSet::makeSet(LvalueRef::bind(&raw mut set))?;
     let mut total_weight: f64 = 0_f64;
     {
         let mut i: i32 = 0;
@@ -352,25 +360,25 @@ pub unsafe fn MSTKruskal_2(graph: LvalueRef<Graph>) -> f64 {
                     .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Edge)
                     .add((i as usize)))
                 .weight;
-                if ((DisjointSet::find(LvalueRef::bind(&raw mut set), x))
-                    != (DisjointSet::find(LvalueRef::bind(&raw mut set), y)))
+                if ((DisjointSet::find(LvalueRef::bind(&raw mut set), x)?)
+                    != (DisjointSet::find(LvalueRef::bind(&raw mut set), y)?))
                 {
-                    DisjointSet::merge(LvalueRef::bind(&raw mut set), x, y);
+                    DisjointSet::merge(LvalueRef::bind(&raw mut set), x, y)?;
                     total_weight += w;
                 }
             }
             i.prefix_inc();
         }
     }
-    return total_weight;
+    return Ok(total_weight);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut V: i32 = 4;
     let mut E: i32 = 5;
     let mut graph: Graph = Graph {
@@ -423,9 +431,9 @@ unsafe fn main_0() -> i32 {
         v: 3,
         weight: 5_f64,
     };
-    let mut total_weight: f64 = MSTKruskal_2(LvalueRef::bind(&mut graph));
+    let mut total_weight: f64 = MSTKruskal_2(LvalueRef::bind(&mut graph))?;
     assert!(((total_weight) == (19_f64)));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<()> for Edge {
     unsafe fn construct(__return: *mut Self, __args: ()) {

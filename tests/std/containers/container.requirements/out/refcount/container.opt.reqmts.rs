@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(a, (CxxVector<i32>), |a| CxxVector::construct(
         (a.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -98,6 +100,7 @@ pub fn test_0() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -112,13 +115,13 @@ impl p4_less_than_comparable_elements_Key {
     pub fn operator_lt(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<p4_less_than_comparable_elements_Key>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) }));
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(a, (CxxVector<p4_less_than_comparable_elements_Key>), |a| {
         CxxVector::construct(
             (a.clone()),
@@ -212,6 +215,7 @@ pub fn test_1() {
             (a.as_pointer()).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -227,27 +231,27 @@ impl p4_user_three_way_elements_Version {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<p4_user_three_way_elements_Version>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
         if ({ this.with(|__s| __s.major) } < { o.with(|__s| __s.major) }) {
-            return (*libcc2rs::strong_ordering_less().upgrade().deref());
+            return Ok((*libcc2rs::strong_ordering_less().upgrade().deref()));
         }
         if ({ this.with(|__s| __s.major) } > { o.with(|__s| __s.major) }) {
-            return (*libcc2rs::strong_ordering_greater().upgrade().deref());
+            return Ok((*libcc2rs::strong_ordering_greater().upgrade().deref()));
         }
-        return (*libcc2rs::strong_ordering_equal().upgrade().deref());
+        return Ok((*libcc2rs::strong_ordering_equal().upgrade().deref()));
     }
     pub fn operator_eq(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<p4_user_three_way_elements_Version>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.major) } == { o.with(|__s| __s.major) });
+        return Ok(({ this.with(|__s| __s.major) } == { o.with(|__s| __s.major) }));
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     object!(a, (CxxVector<p4_user_three_way_elements_Version>), |a| {
         CxxVector::construct(
             (a.clone()),
@@ -306,8 +310,9 @@ pub fn test_2() {
             (a.as_pointer()).bind_lvalue_const()
         ))))
     );
+    Ok(())
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     object!(a, (CxxVector<f64>), |a| CxxVector::construct(
         (a.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -365,8 +370,9 @@ pub fn test_3() {
                 (b.as_pointer()).bind_lvalue_const()
             )))))
     );
+    Ok(())
 }
-pub fn test_4() {
+pub fn test_4() -> Result<(), Exc> {
     object!(a, (CxxVector<CxxVector<i32>>), |a| {
         temporary!(__tmp_0: Value<Box<[ CxxVector<i32> ]> > = Rc::new(RefCell::new((0..2).map(|_| ZeroInitialization::zero_init()).collect())));
         CxxVector::construct(
@@ -456,18 +462,19 @@ pub fn test_4() {
             (b.as_pointer()).bind_lvalue_const()
         )))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_3() });
-    ({ test_4() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    ({ test_4()? });
+    return Ok(0);
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
     for p4_user_three_way_elements_Version
@@ -477,7 +484,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -489,7 +499,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_lt(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -498,7 +511,10 @@ impl ThreeWayComparable for p4_user_three_way_elements_Version {
     fn three_way(a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) -> libcc2rs::StrongOrdering {
         let a = a.const_cast();
         let b = b.const_cast();
-        ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) })
+        ({
+            Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                .expect("unsupported exception")
+        })
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_less_than_comparable_elements_Key {
@@ -537,7 +553,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -549,7 +568,10 @@ impl GreaterThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_gt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -561,7 +583,10 @@ impl LessEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lteq(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -573,7 +598,10 @@ impl GreaterEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_gteq(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -585,7 +613,10 @@ impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            !({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            !({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }

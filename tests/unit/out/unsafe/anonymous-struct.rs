@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -84,10 +85,10 @@ pub struct Outer {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut o: Outer = <Outer>::default();
     o.named.a = 1;
     o.named.b = 2;
@@ -126,7 +127,7 @@ unsafe fn main_0() -> i32 {
             s.z
         } != 0)
     );
-    return 0;
+    return Ok(0);
 }
 #[repr(C)]
 #[derive(TypeTraits)]

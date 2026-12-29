@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -76,7 +77,7 @@ impl State {
         Constructor::construct((&raw mut (*this).rows), ());
     }
 }
-pub unsafe fn sum_0(mut p: *const i32, mut n: i32) -> i32 {
+pub unsafe fn sum_0(mut p: *const i32, mut n: i32) -> Result<i32, Exc> {
     let mut s: i32 = 0;
     {
         let mut i: i32 = 0;
@@ -87,9 +88,9 @@ pub unsafe fn sum_0(mut p: *const i32, mut n: i32) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
-pub unsafe fn fill_1(mut s: *mut State) {
+pub unsafe fn fill_1(mut s: *mut State) -> Result<(), Exc> {
     {
         let mut i: i32 = 0;
         'loop_: while ((i) < (2)) {
@@ -141,6 +142,7 @@ pub unsafe fn fill_1(mut s: *mut State) {
             .bind_rvalue(),
         )
     };
+    Ok(())
 }
 pub static mut copies_2: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
 pub static mut moves_3: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
@@ -199,10 +201,10 @@ impl Default for Counted {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(s, (State), |s| {
         (&raw mut (*s).count).write(0_i32);
         (&raw mut (*s).grid).write(std::array::from_fn::<_, 2, _>(|_| Default::default()));
@@ -210,10 +212,10 @@ unsafe fn main_0() -> i32 {
         Constructor::construct((&raw mut (*s).elems), ());
         Constructor::construct((&raw mut (*s).rows), ());
     });
-    fill_1((&mut s as *mut State));
+    fill_1((&mut s as *mut State))?;
     assert!(
         (((s.grid[(1) as usize][(2) as usize]) == (5))
-            && ((sum_0((s.grid[(1) as usize].as_mut_ptr()).cast_const(), 3,)) == (12)))
+            && ((sum_0((s.grid[(1) as usize].as_mut_ptr()).cast_const(), 3,)?) == (12)))
     );
     assert!(((s.arr[(1_usize)]) == (7)));
     let mut e: *mut Elem = (&mut (*(s.elems).element((2_usize))) as *mut Elem);
@@ -236,7 +238,7 @@ unsafe fn main_0() -> i32 {
         (((sum_0(
             ((*(s.elems).element((2_usize))).hist.as_mut_ptr()).cast_const(),
             4,
-        )) == (26))
+        )?) == (26))
             && (((*((*(s.elems).element((2_usize))).coeffs).element((1_usize))) as i32) == (7)))
     );
     assert!(
@@ -332,7 +334,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!(((3) == (3_usize)));
     cc[(2_usize)].v = 8;
-    {
+    _ = {
         for __i in 0..3 {
             assign!((cb)[__i] = (cc)[__i]);
         }
@@ -342,7 +344,7 @@ unsafe fn main_0() -> i32 {
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut move_assigns_5)) == (0)))
             && ((cb[(2_usize)].v) == (8)))
     );
-    {
+    _ = {
         for __i in 0..3 {
             assign!((ca)[__i] = RvalueRef((cb)[__i]));
         }
@@ -368,13 +370,13 @@ unsafe fn main_0() -> i32 {
     let mut vc: [CxxVector<i32>; 2] =
         std::array::from_fn::<_, 2, _>(|_| ZeroInitialization::zero_init());
     let _dtor_vc = DestroyGuard::new(&raw mut vc);
-    {
+    _ = {
         for __i in 0..2 {
             assign!((vc)[__i] = RvalueRef((vb)[__i]));
         }
     };
     assert!(((((vc[(0_usize)]).size()) == (1_usize)) && ((vb[(0_usize)]).empty())));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<()> for Counted {
     unsafe fn construct(__return: *mut Self, __args: ()) {

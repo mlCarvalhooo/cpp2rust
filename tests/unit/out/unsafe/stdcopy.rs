@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -41,22 +42,22 @@ impl Tally {
     pub unsafe fn operator_assign_1(
         this: LvalueRef<Self>,
         c: LvalueRef<Counter>,
-    ) -> LvalueRef<Tally> {
+    ) -> Result<LvalueRef<Tally>, Exc> {
         let this = (this.as_ptr() as *mut Tally);
         let c = (c.as_ptr() as *mut Counter);
         (*this).seen = (*c).hits.postfix_inc();
         (*this).mutated = true;
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
     pub unsafe fn operator_assign_2(
         this: LvalueRef<Self>,
         c: LvalueRef<Const<Counter>>,
-    ) -> LvalueRef<Tally> {
+    ) -> Result<LvalueRef<Tally>, Exc> {
         let this = (this.as_ptr() as *mut Tally);
         let c = (c.as_ptr() as *const Counter);
         (*this).seen = (*c).hits;
         (*this).mutated = false;
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -75,10 +76,10 @@ impl Default for Tally {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut input: [i32; 3] = [1, 2, 3];
     let mut output: [i32; 3] = [0_i32; 3];
     {
@@ -310,7 +311,7 @@ unsafe fn main_0() -> i32 {
             && (((*(tallies).element((1_usize))).seen) == (3)))
             && ((counters[(1) as usize].hits) == (3)))
     );
-    return 0;
+    return Ok(0);
 }
 impl AssignableFrom<LvalueRef<i32>> for Degrees {
     unsafe fn assign_from(lhs: LvalueRef<Self>, rhs: LvalueRef<i32>) -> LvalueRef<Self> {
@@ -334,7 +335,8 @@ impl AssignableFrom<LvalueRef<Counter>> for Tally {
             &mut (*((Self::operator_assign_1(
                 LvalueRef::bind(&raw mut (*lhs)),
                 LvalueRef::bind(rhs),
-            ))
+            )
+            .expect("unsupported exception"))
             .as_ptr() as *mut Self)),
         )
     }
@@ -347,7 +349,8 @@ impl AssignableFrom<LvalueRef<Const<Counter>>> for Tally {
             &mut (*((Self::operator_assign_2(
                 LvalueRef::bind(&raw mut (*lhs)),
                 LvalueRef::bind(rhs),
-            ))
+            )
+            .expect("unsupported exception"))
             .as_ptr() as *mut Self)),
         )
     }

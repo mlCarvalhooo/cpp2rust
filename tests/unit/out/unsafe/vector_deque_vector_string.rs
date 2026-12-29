@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,23 +11,24 @@ use std::rc::Rc;
 pub unsafe fn push_0(
     v: LvalueRef<CxxVector<Vec<libc::c_char>>>,
     s: LvalueRef<Const<Vec<libc::c_char>>>,
-) {
+) -> Result<(), Exc> {
     let v = (v.as_ptr() as *mut CxxVector<Vec<libc::c_char>>);
     let s = (s.as_ptr() as *const Vec<libc::c_char>);
     CxxVector::push_back((v).bind_lvalue(), (s).bind_lvalue_const());
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<Vec<CxxVector<Vec<libc::c_char>>>>), |v| {
         Constructor::construct((v), ())
     });
-    &mut *CxxVector::emplace_back((&mut v).bind_lvalue(), ());
-    &mut *CxxVector::emplace_back((&mut v).bind_lvalue(), ());
+    _ = &mut *CxxVector::emplace_back((&mut v).bind_lvalue(), ());
+    _ = &mut *CxxVector::emplace_back((&mut v).bind_lvalue(), ());
     object!(row, (CxxVector<Vec<libc::c_char>>), |row| {
         Constructor::construct((row), ())
     });
@@ -77,7 +79,7 @@ unsafe fn main_0() -> i32 {
         )
     };
     (*(v).element((1_usize))).push(((row).clone()));
-    deque_emplace_back::<
+    _ = deque_emplace_back::<
         CxxVector<Vec<libc::c_char>>,
         CxxAllocator<CxxVector<Vec<libc::c_char>>>,
         _,
@@ -149,7 +151,7 @@ unsafe fn main_0() -> i32 {
         (CxxVector<Vec<CxxVector<Vec<libc::c_char>>>>),
         |copy| Constructor::construct((copy), ((&mut v).bind_lvalue_const(),))
     );
-    {
+    _ = {
         temporary!(__tmp_8: Vec<libc::c_char> = ZeroInitialization::zero_init());
         match (
             (&mut *((&mut (*(copy).element((0_usize))))[0]).element((0_usize))
@@ -207,7 +209,7 @@ unsafe fn main_0() -> i32 {
             .to_vec()
         }))
     );
-    (*(v).element((1_usize))).remove(0);
+    _ = (*(v).element((1_usize))).remove(0);
     assert!(
         ((*((&mut (*(v).element((1_usize))))[0]).element((0_usize))) == {
             std::slice::from_raw_parts(
@@ -257,13 +259,13 @@ unsafe fn main_0() -> i32 {
     )
     .to_vec();
     let _dtor_text = DestroyGuard::new(&raw mut text);
-    push_0(LvalueRef::bind(&mut row), LvalueRef::bind(&text));
+    push_0(LvalueRef::bind(&mut row), LvalueRef::bind(&text))?;
     text[(0_usize)] = ('n' as libc::c_char);
-    push_0(LvalueRef::bind(&mut row), LvalueRef::bind(&text));
+    push_0(LvalueRef::bind(&mut row), LvalueRef::bind(&text))?;
     ({
         let _v: *mut CxxVector<Vec<libc::c_char>> = &mut row;
         let _s: *const Vec<libc::c_char> = &(*(row).element((3_usize)));
-        push_0(LvalueRef::bind(_v), LvalueRef::bind(_s))
+        push_0(LvalueRef::bind(_v), LvalueRef::bind(_s))?
     });
     assert!(
         (((((row).size()) == (6_usize))
@@ -300,7 +302,7 @@ unsafe fn main_0() -> i32 {
             .to_vec()
         }) && (((*(row).element((5_usize))).len() - 1) == (4_usize)))
     );
-    return 0;
+    return Ok(0);
 }
 pub struct OrphanRuleMarker;
 impl
@@ -314,7 +316,7 @@ impl
     ) {
         let () = __args;
         let a = (a.as_ptr() as *mut CxxAllocator<Vec<CxxVector<Vec<libc::c_char>>>>);
-        &({
+        _ = &({
             let __p: *mut Vec<CxxVector<Vec<libc::c_char>>> = (p as *mut ::libc::c_void).cast();
             (__p).write(Vec::new());
             __p
@@ -331,7 +333,7 @@ impl Cpp17EmplaceConstructible<CxxAllocator<CxxVector<Vec<libc::c_char>>>, (), O
     ) {
         let () = __args;
         let a = (a.as_ptr() as *mut CxxAllocator<CxxVector<Vec<libc::c_char>>>);
-        &({
+        _ = &({
             let __p: *mut CxxVector<Vec<libc::c_char>> = (p as *mut ::libc::c_void).cast();
             Constructor::construct((__p), ());
             __p

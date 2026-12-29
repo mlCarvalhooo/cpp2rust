@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,15 +8,16 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_time_0() {
+pub unsafe fn test_time_0() -> Result<(), Exc> {
     let mut t1: ::libc::time_t = libc::time((std::ptr::null_mut()));
     let mut t2: ::libc::time_t = (0 as ::libc::time_t);
     let mut t3: ::libc::time_t = libc::time((&mut t2 as *mut ::libc::time_t));
     assert!(((t1) > (1500000000 as ::libc::time_t)));
     assert!(((t2) == (t3)));
     assert!(((t3) >= (t1)));
+    Ok(())
 }
-pub unsafe fn print_tm_1(mut t: ::libc::time_t) {
+pub unsafe fn print_tm_1(mut t: ::libc::time_t) -> Result<(), Exc> {
     let mut tm: ::libc::tm = std::mem::zeroed();
     assert!(
         (!((libc::gmtime_r(
@@ -41,20 +43,22 @@ pub unsafe fn print_tm_1(mut t: ::libc::time_t) {
         (tm.tm_gmtoff),
         (tm.tm_isdst),
     );
+    Ok(())
 }
-pub unsafe fn test_gmtime_r_2() {
-    print_tm_1((0 as ::libc::time_t));
-    print_tm_1((1 as ::libc::time_t));
-    print_tm_1((86399 as ::libc::time_t));
-    print_tm_1((86400 as ::libc::time_t));
-    print_tm_1((951782400 as ::libc::time_t));
-    print_tm_1((951868799 as ::libc::time_t));
-    print_tm_1((1704067199 as ::libc::time_t));
-    print_tm_1((1704067200 as ::libc::time_t));
-    print_tm_1((1721126096 as ::libc::time_t));
-    print_tm_1((4102444800_i64 as ::libc::time_t));
+pub unsafe fn test_gmtime_r_2() -> Result<(), Exc> {
+    print_tm_1((0 as ::libc::time_t))?;
+    print_tm_1((1 as ::libc::time_t))?;
+    print_tm_1((86399 as ::libc::time_t))?;
+    print_tm_1((86400 as ::libc::time_t))?;
+    print_tm_1((951782400 as ::libc::time_t))?;
+    print_tm_1((951868799 as ::libc::time_t))?;
+    print_tm_1((1704067199 as ::libc::time_t))?;
+    print_tm_1((1704067200 as ::libc::time_t))?;
+    print_tm_1((1721126096 as ::libc::time_t))?;
+    print_tm_1((4102444800_i64 as ::libc::time_t))?;
+    Ok(())
 }
-pub unsafe fn print_local_tm_3(mut t: ::libc::time_t) {
+pub unsafe fn print_local_tm_3(mut t: ::libc::time_t) -> Result<(), Exc> {
     let mut tm: ::libc::tm = std::mem::zeroed();
     assert!(
         (!((libc::localtime_r(
@@ -80,15 +84,17 @@ pub unsafe fn print_local_tm_3(mut t: ::libc::time_t) {
         (tm.tm_gmtoff),
         (tm.tm_isdst),
     );
+    Ok(())
 }
-pub unsafe fn test_localtime_r_4() {
-    print_local_tm_3((0 as ::libc::time_t));
-    print_local_tm_3((951782400 as ::libc::time_t));
-    print_local_tm_3((1704067199 as ::libc::time_t));
-    print_local_tm_3((1721126096 as ::libc::time_t));
-    print_local_tm_3((1735689600 as ::libc::time_t));
+pub unsafe fn test_localtime_r_4() -> Result<(), Exc> {
+    print_local_tm_3((0 as ::libc::time_t))?;
+    print_local_tm_3((951782400 as ::libc::time_t))?;
+    print_local_tm_3((1704067199 as ::libc::time_t))?;
+    print_local_tm_3((1721126096 as ::libc::time_t))?;
+    print_local_tm_3((1735689600 as ::libc::time_t))?;
+    Ok(())
 }
-pub unsafe fn test_strftime_5() {
+pub unsafe fn test_strftime_5() -> Result<(), Exc> {
     let mut t: ::libc::time_t = (1721126096 as ::libc::time_t);
     let mut tm: ::libc::tm = std::mem::zeroed();
     assert!(
@@ -170,18 +176,19 @@ pub unsafe fn test_strftime_5() {
             ((&mut tm as *mut ::libc::tm).cast_const())
         )) == (0_usize))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_time_0();
-    test_gmtime_r_2();
-    test_localtime_r_4();
-    test_strftime_5();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_time_0()?;
+    test_gmtime_r_2()?;
+    test_localtime_r_4()?;
+    test_strftime_5()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

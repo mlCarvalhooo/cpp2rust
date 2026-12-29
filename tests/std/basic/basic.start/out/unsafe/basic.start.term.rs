@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,9 +22,10 @@ impl Tracker {
         (&raw mut (*this).tag).write(tag);
         libc::printf(c"construct %d\n".as_ptr() as *const libc::c_char, (tag));
     }
-    pub unsafe fn touch(this: LvalueRef<Const<Self>>) {
+    pub unsafe fn touch(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *const Tracker);
         libc::printf(c"touch %d\n".as_ptr() as *const libc::c_char, ((*this).tag));
+        Ok(())
     }
 }
 impl Destructible for Tracker {
@@ -67,15 +69,17 @@ pub static mut global_0: std::cell::LazyCell<Tracker> = std::cell::LazyCell::new
         __static
     }
 });
-pub unsafe fn never_called_1() {
+pub unsafe fn never_called_1() -> Result<(), Exc> {
     Tracker::touch(LvalueRef::bind(
         &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut never_constructed_2)),
-    ));
+    ))?;
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     Tracker::touch(LvalueRef::bind(
         &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut global_0)),
-    ));
+    ))?;
+    Ok(())
 }
 static mut never_constructed_2: std::cell::LazyCell<Tracker> =
     std::cell::LazyCell::new(|| unsafe {
@@ -93,8 +97,10 @@ static mut never_constructed_2: std::cell::LazyCell<Tracker> =
             __static
         }
     });
-pub unsafe fn local_static_during_global_init_4() -> LvalueRef<Const<Tracker>> {
-    return LvalueRef::bind(&(*std::cell::LazyCell::force_mut(&mut *&raw mut during_init_5)));
+pub unsafe fn local_static_during_global_init_4() -> Result<LvalueRef<Const<Tracker>>, Exc> {
+    return Ok(LvalueRef::bind(
+        &(*std::cell::LazyCell::force_mut(&mut *&raw mut during_init_5)),
+    ));
 }
 pub static mut before_6: std::cell::LazyCell<Tracker> = std::cell::LazyCell::new(|| unsafe {
     {
@@ -117,7 +123,9 @@ pub static mut after_7: std::cell::LazyCell<Tracker> = std::cell::LazyCell::new(
             let mut __v: Tracker = ZeroInitialization::zero_init();
             Tracker::constructor_1(
                 &raw mut __v,
-                (((*((local_static_during_global_init_4()).as_ptr() as *const Tracker)).tag) + (1)),
+                (((*((local_static_during_global_init_4().unwrap()).as_ptr() as *const Tracker))
+                    .tag)
+                    + (1)),
             );
             __v
         };
@@ -171,10 +179,10 @@ pub static mut member_10: std::cell::LazyCell<Tracker> = std::cell::LazyCell::ne
         __static
     }
 });
-pub static mut capturing_11: std::cell::LazyCell<FnPtr<fn() -> i32>> =
+pub static mut capturing_11: std::cell::LazyCell<FnPtr<fn() -> Result<i32, Exc>>> =
     std::cell::LazyCell::new(|| unsafe {
         {
-            let __static: FnPtr<fn() -> i32> = lambda!(
+            let __static: FnPtr<fn() -> Result<i32, Exc>> = lambda!(
                 {
                     let captured: Tracker = {
                         let mut __v: Tracker = ZeroInitialization::zero_init();
@@ -182,8 +190,8 @@ pub static mut capturing_11: std::cell::LazyCell<FnPtr<fn() -> i32>> =
                         __v
                     };
                 },
-                || -> i32 {
-                    return captured.tag;
+                || -> Result<i32, Exc> {
+                    return Ok(captured.tag);
                 }
             );
             libcc2rs::register_static_destructor(|| {
@@ -194,28 +202,30 @@ pub static mut capturing_11: std::cell::LazyCell<FnPtr<fn() -> i32>> =
             __static
         }
     });
-pub unsafe fn run_local_static_12() {
+pub unsafe fn run_local_static_12() -> Result<(), Exc> {
     Tracker::touch(LvalueRef::bind(
         &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut during_main_13)),
-    ));
+    ))?;
+    Ok(())
 }
-pub unsafe fn test_14() {
-    run_local_static_12();
-    run_local_static_12();
+pub unsafe fn test_14() -> Result<(), Exc> {
+    run_local_static_12()?;
+    run_local_static_12()?;
     Tracker::touch(LvalueRef::bind(
-        &raw const (*((local_static_during_global_init_4()).as_ptr() as *const Tracker)),
-    ));
+        &raw const (*((local_static_during_global_init_4()?).as_ptr() as *const Tracker)),
+    ))?;
     libc::printf(
         c"trivial %d\n".as_ptr() as *const libc::c_char,
         ((*std::cell::LazyCell::force_mut(&mut *&raw mut trivial_9)).value),
     );
     Tracker::touch(LvalueRef::bind(
         &raw const (*std::cell::LazyCell::force_mut(&mut *&raw mut member_10)),
-    ));
+    ))?;
     libc::printf(
         c"captured %d\n".as_ptr() as *const libc::c_char,
-        ((*std::cell::LazyCell::force_mut(&mut *&raw mut capturing_11)).call()),
+        ((*std::cell::LazyCell::force_mut(&mut *&raw mut capturing_11)).call()?),
     );
+    Ok(())
 }
 static mut during_init_5: std::cell::LazyCell<Tracker> = std::cell::LazyCell::new(|| unsafe {
     {
@@ -250,14 +260,14 @@ static mut during_main_13: std::cell::LazyCell<Tracker> = std::cell::LazyCell::n
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_3();
-    test_14();
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_3()?;
+    test_14()?;
     libc::printf(c"return from main\n".as_ptr() as *const libc::c_char);
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const global_0);

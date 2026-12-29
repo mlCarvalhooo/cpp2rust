@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,7 +17,7 @@ pub struct p2_pointer_to_array_member_HasIntArray {
     pub before: i32,
     pub elements: [i32; 3],
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p2_pointer_to_array_member_HasIntArray,
         elements
@@ -42,6 +43,7 @@ pub unsafe fn test_0() {
         .cast::<[i32; 3]>())[(1) as usize] = 7;
     assert!(((obj.elements[(1) as usize]) == (7)));
     assert!(((obj.before) == (1)));
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -52,7 +54,7 @@ pub struct p2_pointer_to_data_member_HasTwoInts {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p2_pointer_to_data_member_HasTwoInts,
         first
@@ -87,6 +89,7 @@ pub unsafe fn test_1() {
         .cast::<i32>()) = 6;
     assert!(((obj.first) == (5)));
     assert!(((obj.second) == (6)));
+    Ok(())
 }
 pub static mut pm_2: std::cell::LazyCell<DataMemberPointer> =
     std::cell::LazyCell::new(|| unsafe { DataMemberPointer::null() });
@@ -99,7 +102,7 @@ pub struct p2_pointer_to_member_of_incomplete_class_CompletedLater {
     pub first: i32,
     pub second: i32,
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut pm_2)).is_null()));
     (*std::cell::LazyCell::force_mut(&mut *&raw mut pm_2)) =
         DataMemberPointer::from_offset(::std::mem::offset_of!(
@@ -117,6 +120,7 @@ pub unsafe fn test_3() {
             .cast::<i32>())
             == (4))
     );
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -135,7 +139,7 @@ pub struct p2_pointer_to_member_of_pointer_to_member_type_HasTwoInts {
 pub struct p2_pointer_to_member_of_pointer_to_member_type_HoldsSelector {
     pub selector: DataMemberPointer,
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     let mut pm: DataMemberPointer = DataMemberPointer::from_offset(::std::mem::offset_of!(
         p2_pointer_to_member_of_pointer_to_member_type_HoldsSelector,
         selector
@@ -176,19 +180,20 @@ pub unsafe fn test_4() {
             .cast::<i32>())
             == (3))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    test_3();
-    test_4();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    test_3()?;
+    test_4()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const pm_2);

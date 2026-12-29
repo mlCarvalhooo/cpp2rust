@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -35,19 +37,19 @@ impl Counted {
         field!(this, value).write((other.with(|__s| __s.value) + 100));
     }
 }
-pub fn twice_0(v: LvalueRef<Const<i64>>) -> i64 {
+pub fn twice_0(v: LvalueRef<Const<i64>>) -> Result<i64, Exc> {
     let v = v.const_cast();
-    return ((v.read()) * 2_i64);
+    return Ok(((v.read()) * 2_i64));
 }
-pub fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
+pub fn sum_1(p: LvalueRef<Const<Pair>>) -> Result<i32, Exc> {
     let p = p.const_cast();
-    return ({ p.with(|__s| __s.first) } + { p.with(|__s| __s.second) });
+    return Ok(({ p.with(|__s| __s.first) } + { p.with(|__s| __s.second) }));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 1;
     let mut y: i32 = {
         x = 2;
@@ -121,8 +123,8 @@ fn main_0() -> i32 {
         temporary!(__tmp_0: Value<i64 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(__tmp_0 = Rc::new(RefCell::new((a as i64))));
-                twice_0(LvalueRef::bind(__tmp_0.as_pointer()))
+                _ = temporary!(__tmp_0 = Rc::new(RefCell::new((a as i64))));
+                twice_0(LvalueRef::bind(__tmp_0.as_pointer()))?
             }) == 10_i64)
         )
     };
@@ -131,7 +133,7 @@ fn main_0() -> i32 {
             sum_1(LvalueRef::bind({
                 a = 7;
                 p1.as_pointer()
-            }))
+            }))?
         }) == 3)
     );
     assert!((a == 7));
@@ -141,6 +143,6 @@ fn main_0() -> i32 {
     });
     assert!((a == 8));
     assert!(({ (*c.borrow()).value } == 4));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

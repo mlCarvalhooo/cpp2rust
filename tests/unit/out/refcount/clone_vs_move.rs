@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -52,9 +54,9 @@ pub struct Refs {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x1: Value<i32> = Rc::new(RefCell::new(1));
     let mut x2: i32 = (*x1.borrow());
     x2.prefix_inc();
@@ -394,7 +396,7 @@ fn main_0() -> i32 {
         (v4.clone()),
         ()
     ));
-    CopyAssignable::copy_assign(
+    _ = CopyAssignable::copy_assign(
         (v4.as_pointer()).bind_lvalue(),
         (v2.as_pointer()).bind_lvalue_const(),
     )
@@ -436,6 +438,6 @@ fn main_0() -> i32 {
     assert!(({ ((*rb.borrow()) == 3) }));
     assert!(((r1.a.read()) == 10));
     assert!(((r1.b.read()) == 3));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

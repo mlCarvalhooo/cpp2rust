@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -68,7 +70,7 @@ impl Outer {
         field!(this, name).write((0..8).map(|_| 0_i8).collect::<Box<[i8]>>());
     }
 }
-pub fn make_0(__return: Ptr<Outer>, calls: LvalueRef<i32>) {
+pub fn make_0(__return: Ptr<Outer>, calls: LvalueRef<i32>) -> Result<(), Exc> {
     let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
@@ -96,9 +98,9 @@ pub fn make_0(__return: Ptr<Outer>, calls: LvalueRef<i32>) {
         };
         (field_ptr!(__return.clone(), name)).write(i8::array_from_literal(b"abc\0\0\0\0\0"));
     };
-    return;
+    return Ok(());
 }
-pub fn sum_1(values: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
+pub fn sum_1(values: LvalueRef<Const<CxxVector<i32>>>) -> Result<i32, Exc> {
     let values = values.const_cast();
     let mut total: i32 = 0;
     {
@@ -117,13 +119,13 @@ pub fn sum_1(values: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
             total += value;
         }
     }
-    return total;
+    return Ok(total);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let calls: Value<i32> = Rc::new(RefCell::new(0));
     let mut member: i32 = {
         temporary!(__tmp_1: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -131,11 +133,11 @@ fn main_0() -> i32 {
             sum_1(LvalueRef::bind(
                 (match temporary!(
                     __tmp_1,
-                    ({ make_0(__tmp_1.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
+                    ({ make_0(__tmp_1.as_pointer(), LvalueRef::bind(calls.as_pointer()),)? })
                 ) {
                     __tmp_0 => field_ptr!(__tmp_0, values),
                 }),
-            ))
+            ))?
         })
     };
     let mut nested: i32 = {
@@ -144,30 +146,30 @@ fn main_0() -> i32 {
             sum_1(LvalueRef::bind(
                 (match temporary!(
                     __tmp_3,
-                    ({ make_0(__tmp_3.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
+                    ({ make_0(__tmp_3.as_pointer(), LvalueRef::bind(calls.as_pointer()),)? })
                 ) {
                     __tmp_2 => field_ptr!(field_ptr!(__tmp_2, inner), values),
                 }),
-            ))
+            ))?
         })
     };
     let mut element: i32 = {
         temporary!(__tmp_4: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         (((*temporary!(
             __tmp_4,
-            ({ make_0(__tmp_4.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
+            ({ make_0(__tmp_4.as_pointer(), LvalueRef::bind(calls.as_pointer()),)? })
         )
         .upgrade()
         .deref())
         .values)
-            .at(({ (((*calls.borrow()) - 2) as usize) }))
+            .at(({ (((*calls.borrow()) - 2) as usize) }))?
             .read())
     };
     let mut length: usize = {
         temporary!(__tmp_6: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         (match temporary!(
             __tmp_6,
-            ({ make_0(__tmp_6.as_pointer(), LvalueRef::bind(calls.as_pointer()),) })
+            ({ make_0(__tmp_6.as_pointer(), LvalueRef::bind(calls.as_pointer()),)? })
         ) {
             __tmp_5 => array_field_ptr!(__tmp_5, name),
         })
@@ -204,10 +206,10 @@ fn main_0() -> i32 {
                 }) {
                     __tmp_7 => field_ptr!(field_ptr!(__tmp_7, inner), values),
                 }),
-            ))
+            ))?
         })
     };
-    printf!(
+    _ = printf!(
         b"%d %d %d %zu %d %d\n",
         member,
         nested,
@@ -216,6 +218,6 @@ fn main_0() -> i32 {
         aggregate,
         (*calls.borrow())
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

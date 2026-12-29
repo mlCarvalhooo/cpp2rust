@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,9 +22,9 @@ impl Owner {
         (&raw mut (*this).p).write((*o).p);
         (*o).p = std::ptr::null_mut();
     }
-    pub unsafe fn take(this: LvalueRef<Self>) -> FnPtr<fn() -> i32> {
+    pub unsafe fn take(this: LvalueRef<Self>) -> Result<FnPtr<fn() -> Result<i32, Exc>>, Exc> {
         let this = (this.as_ptr() as *mut Owner);
-        return lambda!(
+        return Ok(lambda!(
             {
                 #[move_constructor(Owner::constructor_3)]
                 let self_: Owner = {
@@ -32,10 +33,10 @@ impl Owner {
                     __v
                 };
             },
-            || -> i32 {
-                return (*self_.p);
+            || -> Result<i32, Exc> {
+                return Ok((*self_.p));
             }
-        );
+        ));
     }
 }
 impl Destructible for Owner {
@@ -52,12 +53,12 @@ impl Destructible for Owner {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(o, Owner::constructor_1(5));
-    let mut f: FnPtr<fn() -> i32> = lambda!(
+    let mut f: FnPtr<fn() -> Result<i32, Exc>> = lambda!(
         {
             #[move_constructor(Owner::constructor_3)]
             let h: Owner = {
@@ -66,18 +67,18 @@ unsafe fn main_0() -> i32 {
                 __v
             };
         },
-        || -> i32 {
-            return (*h.p);
+        || -> Result<i32, Exc> {
+            return Ok((*h.p));
         }
     );
     let _dtor_f = DestroyGuard::new(&raw mut f);
     assert!(((o.p).is_null()));
-    assert!(((f.call()) == (5)));
-    let mut g: FnPtr<fn() -> i32> = f.move_from();
+    assert!(((f.call()?) == (5)));
+    let mut g: FnPtr<fn() -> Result<i32, Exc>> = f.move_from();
     let _dtor_g = DestroyGuard::new(&raw mut g);
-    assert!(((g.call()) == (5)));
+    assert!(((g.call()?) == (5)));
     let mut total: i32 = 0;
-    let mut consume: FnPtr<fn()> = lambda!(
+    let mut consume: FnPtr<fn() -> Result<(), Exc>> = lambda!(
         {
             #[move_constructor(Owner::constructor_3)]
             let h: Owner = {
@@ -87,20 +88,21 @@ unsafe fn main_0() -> i32 {
             };
             let total: *mut i32 = &mut total;
         },
-        || {
+        || -> Result<(), Exc> {
             (*total) += (*h.p);
             (*h.p) = 0;
+            Ok(())
         }
     );
     let _dtor_consume = DestroyGuard::new(&raw mut consume);
-    consume.call();
-    consume.call();
+    consume.call()?;
+    consume.call()?;
     assert!(((total) == (7)));
     object!(o2, Owner::constructor_1(9));
-    let mut t: FnPtr<fn() -> i32> = Owner::take(LvalueRef::bind(&raw mut o2));
+    let mut t: FnPtr<fn() -> Result<i32, Exc>> = Owner::take(LvalueRef::bind(&raw mut o2))?;
     let _dtor_t = DestroyGuard::new(&raw mut t);
     assert!(((o2.p).is_null()));
-    assert!(((t.call()) == (9)));
-    return 0;
+    assert!(((t.call()?) == (9)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

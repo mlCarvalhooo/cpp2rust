@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -30,15 +31,15 @@ pub struct p1_constructible_from_Ratio {
     pub denominator: i32,
 }
 impl p1_constructible_from_Ratio {
-    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p1_constructible_from_Ratio);
-        return (((*this).numerator) / ((*this).denominator));
+        return Ok((((*this).numerator) / ((*this).denominator)));
     }
 }
 const _: () = assert!(true, "std::constructible_from<Meters, int>");
 const _: () = assert!(true, "std::constructible_from<int, const Ratio &>");
 const _: () = assert!(!(false), "!std::constructible_from<Meters, const Ratio &>");
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut source: (i32, p1_constructible_from_Ratio) = (
         (2),
         (p1_constructible_from_Ratio {
@@ -52,6 +53,7 @@ pub unsafe fn test_0() {
         |converted| Constructor::construct((converted), ((&mut source).bind_lvalue(),))
     );
     assert!(((((converted).0.value) == (2)) && (((converted).1) == (3))));
+    Ok(())
 }
 #[repr(C)]
 #[derive(
@@ -82,7 +84,7 @@ const _: () = assert!(
     "!std::constructible_from<NonConstCopy, const NonConstCopy &>"
 );
 const _: () = assert!(!(false), "!std::copy_constructible<NonConstCopy>");
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     object!(
         original,
         p1_copy_constructible_NonConstCopy::constructor_1(1)
@@ -92,17 +94,18 @@ pub unsafe fn test_1() {
         p1_copy_constructible_NonConstCopy::constructor_2(LvalueRef::bind(&mut original))
     );
     assert!(((copy.value) == (2)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<i32>,)) {
@@ -114,7 +117,7 @@ impl Constructor<(LvalueRef<i32>,)> for p1_constructible_from_Meters {
 impl ConversionFunction<i32> for p1_constructible_from_Ratio {
     unsafe fn convert(__return: *mut i32, from: RvalueRef<Self>) {
         let from = (from.as_ptr() as *mut Self);
-        __return.write(Self::to_i32(LvalueRef::bind(&(*from))));
+        __return.write(Self::to_i32(LvalueRef::bind(&(*from))).expect("unsupported exception"));
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

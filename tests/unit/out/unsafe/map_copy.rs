@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: Map<i32, (i32, i32)> = Map::new();
     let _dtor_a = DestroyGuard::new(&raw mut a);
     (*(a).subscript_move((&mut (1)), || 0_i32)) = 10;
@@ -32,6 +33,6 @@ unsafe fn main_0() -> i32 {
     ));
     (*(y).subscript_move((&mut (2)), || 0_i32)) = 4;
     assert!(((*(x).subscript_move((&mut (2)), || 0_i32)) == (3)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

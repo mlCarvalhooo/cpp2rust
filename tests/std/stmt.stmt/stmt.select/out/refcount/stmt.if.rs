@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,7 +30,7 @@ pub struct LifetimeTracked {
     pub uses: i32,
 }
 impl LifetimeTracked {
-    pub fn reset() {
+    pub fn reset() -> Result<(), Exc> {
         ctorCount_0.with(|rc| {
             *rc.borrow_mut() = {
                 copyCount_1.with(|rc| {
@@ -45,6 +47,7 @@ impl LifetimeTracked {
                 copyCount_1.with(|rc| *rc.borrow())
             }
         });
+        Ok(())
     }
     pub fn constructor_1(this: Ptr<Self>) {
         field!(this, uses).write(0);
@@ -55,12 +58,13 @@ impl LifetimeTracked {
         field!(this, uses).write(0);
         (*copyCount_1.with(Value::clone).borrow_mut()).prefix_inc();
     }
-    pub fn use_(this: LvalueRef<Const<Self>>) {
+    pub fn use_(this: LvalueRef<Const<Self>>) -> Result<(), Exc> {
         let this = this.const_cast();
         field!(this, uses).with_mut(|__v| {
             __v.prefix_inc();
         });
         (*useCount_3.with(Value::clone).borrow_mut()).prefix_inc();
+        Ok(())
     }
 }
 impl Destructible for LifetimeTracked {
@@ -75,8 +79,8 @@ thread_local!(
 thread_local!(
     pub static else_runs_5: Value<i32> = Rc::new(RefCell::new(0_i32));
 );
-pub fn test_6() {
-    ({ LifetimeTracked::reset() });
+pub fn test_6() -> Result<(), Exc> {
+    ({ LifetimeTracked::reset()? });
     let mut choice: i32 = 9;
     {
         object!(guard, LifetimeTracked::constructor_1());
@@ -85,7 +89,7 @@ pub fn test_6() {
             (*then_runs_4.with(Value::clone).borrow_mut()).prefix_inc();
         } else {
             (*else_runs_5.with(Value::clone).borrow_mut()).prefix_inc();
-            ({ LifetimeTracked::use_(LvalueRef::bind(guard.as_pointer())) });
+            ({ LifetimeTracked::use_(LvalueRef::bind(guard.as_pointer()))? });
             assert!(({ (*guard.borrow()).uses } == 1));
             assert!((choice == 0));
             assert!((dtorCount_2.with(|rc| *rc.borrow()) == 0));
@@ -99,7 +103,7 @@ pub fn test_6() {
         let mut choice: i32 = 4;
         if (choice != 0) {
             (*then_runs_4.with(Value::clone).borrow_mut()).prefix_inc();
-            ({ LifetimeTracked::use_(LvalueRef::bind(guard.as_pointer())) });
+            ({ LifetimeTracked::use_(LvalueRef::bind(guard.as_pointer()))? });
             assert!(({ (*guard.borrow()).uses } == 1));
             assert!((choice == 4));
             assert!((dtorCount_2.with(|rc| *rc.borrow()) == 1));
@@ -109,40 +113,43 @@ pub fn test_6() {
     assert!((ctorCount_0.with(|rc| *rc.borrow()) == 2));
     assert!((dtorCount_2.with(|rc| *rc.borrow()) == 2));
     assert!((choice == 9));
+    Ok(())
 }
-pub fn pick_7() -> i32 {
+pub fn pick_7() -> Result<i32, Exc> {
     {
-        return 2;
+        return Ok(2);
     }
     panic!("ub: non-void function does not return a value")
 }
-pub fn only_then_8() -> i32 {
+pub fn only_then_8() -> Result<i32, Exc> {
     let mut r: i32 = 3;
     {}
-    return r;
+    return Ok(r);
 }
-pub fn test_9() {
-    assert!((({ pick_7() }) == 2));
-    assert!((({ only_then_8() }) == 3));
+pub fn test_9() -> Result<(), Exc> {
+    assert!((({ pick_7()? }) == 2));
+    assert!((({ only_then_8()? }) == 3));
+    Ok(())
 }
-pub fn pick_10() -> i32 {
+pub fn pick_10() -> Result<i32, Exc> {
     {
-        return 2;
+        return Ok(2);
     }
     panic!("ub: non-void function does not return a value")
 }
-pub fn only_then_11() -> i32 {
+pub fn only_then_11() -> Result<i32, Exc> {
     let mut r: i32 = 3;
     {
         r = 4;
     }
-    return r;
+    return Ok(r);
 }
-pub fn test_12() {
-    assert!((({ pick_10() }) == 2));
-    assert!((({ only_then_11() }) == 4));
+pub fn test_12() -> Result<(), Exc> {
+    assert!((({ pick_10()? }) == 2));
+    assert!((({ only_then_11()? }) == 4));
+    Ok(())
 }
-pub fn classify_13(mut x: i32) -> i32 {
+pub fn classify_13(mut x: i32) -> Result<i32, Exc> {
     let r: Value<i32> = Rc::new(RefCell::new(0));
     if (x > 0) {
         (*r.borrow_mut()) = 1;
@@ -169,25 +176,26 @@ pub fn classify_13(mut x: i32) -> i32 {
             (*r.borrow_mut()) = 8;
         }
     }
-    return (*r.borrow());
+    return Ok((*r.borrow()));
 }
-pub fn test_14() {
-    assert!((({ classify_13(1,) }) == 9));
-    assert!((({ classify_13(5,) }) == 8));
-    assert!((({ classify_13(-20_i32,) }) == 7));
-    assert!((({ classify_13(7,) }) == 7));
-    assert!((({ classify_13(8,) }) == 8));
+pub fn test_14() -> Result<(), Exc> {
+    assert!((({ classify_13(1,)? }) == 9));
+    assert!((({ classify_13(5,)? }) == 8));
+    assert!((({ classify_13(-20_i32,)? }) == 7));
+    assert!((({ classify_13(7,)? }) == 7));
+    assert!((({ classify_13(8,)? }) == 8));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_14() });
-    ({ test_6() });
-    ({ test_9() });
-    ({ test_12() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_14()? });
+    ({ test_6()? });
+    ({ test_9()? });
+    ({ test_12()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = ctorCount_0.with(|_| ());

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -23,10 +24,10 @@ pub struct node {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut tail_size: usize = 32_usize;
     let mut n: *mut node = ((c_malloc(
         ((::std::mem::size_of::<node>() as u64).wrapping_add((tail_size as u64)) as usize),
@@ -63,6 +64,6 @@ unsafe fn main_0() -> i32 {
     (*q) = 187_u8;
     assert!((((*q) as i32) == (187)));
     c_free((n as *mut ::libc::c_void));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

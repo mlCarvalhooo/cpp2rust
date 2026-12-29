@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,21 +8,21 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn median_0(mut w: i32, mut n: i32, mut nw: i32) -> i32 {
+pub fn median_0(mut w: i32, mut n: i32, mut nw: i32) -> Result<i32, Exc> {
     let mut mx: i32 = if (w > n) { w } else { n };
     let mut mn: i32 = ((w + n) - mx);
     if (nw > mx) {
-        return mn;
+        return Ok(mn);
     } else if (nw < mn) {
-        return mx;
+        return Ok(mx);
     }
-    return ((n + w) - nw);
+    return Ok(((n + w) - nw));
 }
-pub fn at_least_1(mut w: i32, mut lo: i32) -> i32 {
+pub fn at_least_1(mut w: i32, mut lo: i32) -> Result<i32, Exc> {
     let mut bound: i32 = lo;
-    return if (w > bound) { w } else { bound };
+    return Ok(if (w > bound) { w } else { bound });
 }
-pub fn assign_2(mut c: bool, mut v: i32) -> i32 {
+pub fn assign_2(mut c: bool, mut v: i32) -> Result<i32, Exc> {
     let a: Value<i32> = Rc::new(RefCell::new(1));
     let b: Value<i32> = Rc::new(RefCell::new(2));
     if c {
@@ -37,9 +39,9 @@ pub fn assign_2(mut c: bool, mut v: i32) -> i32 {
     .with_mut(|__v| {
         __v.prefix_inc();
     });
-    return (((*a.borrow()) * 10) + (*b.borrow()));
+    return Ok((((*a.borrow()) * 10) + (*b.borrow())));
 }
-pub fn lehmer_3(mut sigma: Ptr<u32>, mut len: u32, mut code: Ptr<u32>) {
+pub fn lehmer_3(mut sigma: Ptr<u32>, mut len: u32, mut code: Ptr<u32>) -> Result<(), Exc> {
     object!(mut items, (CxxVector<u32>), |items| CxxVector::construct(
         (items),
         ((len as usize),)
@@ -100,7 +102,7 @@ pub fn lehmer_3(mut sigma: Ptr<u32>, mut len: u32, mut code: Ptr<u32>) {
                         }) as u32);
                     elem!(code, i).write(__rhs)
                 };
-                {
+                _ = {
                     temporary!(__tmp_4: Value<RandomAccessIterator<u32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
                     CxxVector::erase(
                         (&mut items),
@@ -118,8 +120,9 @@ pub fn lehmer_3(mut sigma: Ptr<u32>, mut len: u32, mut code: Ptr<u32>) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
-pub fn sum_4(v: LvalueRef<CxxVector<i32>>) -> i32 {
+pub fn sum_4(v: LvalueRef<CxxVector<i32>>) -> Result<i32, Exc> {
     let v = v.as_pointer();
     let mut s: i32 = 0;
     {
@@ -138,25 +141,25 @@ pub fn sum_4(v: LvalueRef<CxxVector<i32>>) -> i32 {
             PrefixIncrement::prefix_increment((it.as_pointer()).bind_lvalue()).as_pointer();
         }
     }
-    return s;
+    return Ok(s);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ median_0(1, 5, 7,) }) == 1));
-    assert!((({ median_0(1, 5, 0,) }) == 5));
-    assert!((({ median_0(1, 5, 3,) }) == 3));
-    assert!((({ at_least_1(1, 3,) }) == 3));
-    assert!((({ at_least_1(4, 3,) }) == 4));
-    assert!((({ assign_2(true, 5,) }) == 62));
-    assert!((({ assign_2(false, 5,) }) == 16));
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ median_0(1, 5, 7,)? }) == 1));
+    assert!((({ median_0(1, 5, 0,)? }) == 5));
+    assert!((({ median_0(1, 5, 3,)? }) == 3));
+    assert!((({ at_least_1(1, 3,)? }) == 3));
+    assert!((({ at_least_1(4, 3,)? }) == 4));
+    assert!((({ assign_2(true, 5,)? }) == 62));
+    assert!((({ assign_2(false, 5,)? }) == 16));
     let sigma: Value<Box<[u32]>> =
         Rc::new(RefCell::new(Box::<[_]>::from([2_u32, 0_u32, 3_u32, 1_u32])));
     let code: Value<Box<[u32]>> =
         Rc::new(RefCell::new((0..4).map(|_| 0_u32).collect::<Box<[u32]>>()));
-    ({ lehmer_3(sigma.decay(), 4_u32, code.decay()) });
+    ({ lehmer_3(sigma.decay(), 4_u32, code.decay())? });
     assert!(
         ({
             ((((*code.borrow())[(0) as usize] == 2_u32)
@@ -174,7 +177,7 @@ fn main_0() -> i32 {
         .as_pointer())
         .bind_parameter_object(),)
     ));
-    assert!((({ sum_4(LvalueRef::bind(v.as_pointer()),) }) == 6));
-    return 0;
+    assert!((({ sum_4(LvalueRef::bind(v.as_pointer()),)? }) == 6));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

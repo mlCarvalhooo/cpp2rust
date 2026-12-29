@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -15,21 +17,21 @@ pub struct Val {
     #[offset(0)]
     pub x: i32,
 }
-pub fn sum_0(mut a: Val, mut b: Val) -> i32 {
-    return (a.x + b.x);
+pub fn sum_0(mut a: Val, mut b: Val) -> Result<i32, Exc> {
+    return Ok((a.x + b.x));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let total: Value<i32> = Rc::new(RefCell::new(0));
     let tally: Value<FnPtr<Generic>> = Rc::new(RefCell::new(lambda!(
         Generic,
         {
             let total: Ptr<i32> = total.as_pointer();
         },
-        || {
+        || -> Result<(), Exc> {
             total.write({
                 (((total.read()) as usize).wrapping_add(
                     ((::std::mem::size_of::<i8>() as usize)
@@ -37,8 +39,9 @@ fn main_0() -> i32 {
                         as usize),
                 )) as i32
             });
+            Ok(())
         },
-        || {
+        || -> Result<(), Exc> {
             total.write({
                 (((total.read()) as usize).wrapping_add(
                     ((::std::mem::size_of::<i32>() as usize)
@@ -46,10 +49,19 @@ fn main_0() -> i32 {
                         as usize),
                 )) as i32
             });
+            Ok(())
         }
     )));
-    ({ (*tally.borrow()).spec::<fn()>(0).call() });
-    ({ (*tally.borrow()).spec::<fn()>(1).call() });
+    ({
+        (*tally.borrow())
+            .spec::<fn() -> Result<(), Exc>>(0)
+            .call()?
+    });
+    ({
+        (*tally.borrow())
+            .spec::<fn() -> Result<(), Exc>>(1)
+            .call()?
+    });
     assert!(({ ((*total.borrow()) == 7) }));
     let v: Value<Val> = Rc::new(RefCell::new(Val { x: 5 }));
     let acc: Value<i32> = Rc::new(RefCell::new(0));
@@ -59,41 +71,60 @@ fn main_0() -> i32 {
             let v: Ptr<Val> = v.as_pointer();
             let acc: Ptr<i32> = acc.as_pointer();
         },
-        || {
-            let __rhs = ({ sum_0(v.read(), v.read()) });
+        || -> Result<(), Exc> {
+            let __rhs = ({ sum_0(v.read(), v.read())? });
             {
                 acc.with_mut(|__v| *__v = *__v + __rhs)
             };
+            Ok(())
         },
-        || {
-            let __rhs = ({ sum_0(v.read(), v.read()) });
+        || -> Result<(), Exc> {
+            let __rhs = ({ sum_0(v.read(), v.read())? });
             {
                 acc.with_mut(|__v| *__v = *__v + __rhs)
             };
+            Ok(())
         },
-        || {
-            let __rhs = ({ sum_0(v.read(), v.read()) });
+        || -> Result<(), Exc> {
+            let __rhs = ({ sum_0(v.read(), v.read())? });
             {
                 acc.with_mut(|__v| *__v = *__v + __rhs)
             };
+            Ok(())
         }
     )));
-    ({ (*pick.borrow()).spec::<fn()>(0).call() });
-    ({ (*pick.borrow()).spec::<fn()>(1).call() });
-    ({ (*pick.borrow()).spec::<fn()>(2).call() });
+    ({ (*pick.borrow()).spec::<fn() -> Result<(), Exc>>(0).call()? });
+    ({ (*pick.borrow()).spec::<fn() -> Result<(), Exc>>(1).call()? });
+    ({ (*pick.borrow()).spec::<fn() -> Result<(), Exc>>(2).call()? });
     assert!(({ ((*acc.borrow()) == 30) }));
     let cast_to: Value<FnPtr<Generic>> = Rc::new(RefCell::new(lambda!(
         Generic,
         {},
-        |mut x: i32| -> i32 {
-            return ((x as i32) / 2);
+        |mut x: i32| -> Result<i32, Exc> {
+            return Ok(((x as i32) / 2));
         },
-        |mut x: i32| -> f64 {
-            return ((x as f64) / 2_f64);
+        |mut x: i32| -> Result<f64, Exc> {
+            return Ok(((x as f64) / 2_f64));
         }
     )));
-    assert!(({ (({ (*cast_to.borrow()).spec::<fn(i32) -> i32>(0).call(5,) }) == 2) }));
-    assert!(({ (({ (*cast_to.borrow()).spec::<fn(i32) -> f64>(1).call(5,) }) == 2.5_f64) }));
-    return 0;
+    assert!(
+        ({
+            (({
+                (*cast_to.borrow())
+                    .spec::<fn(i32) -> Result<i32, Exc>>(0)
+                    .call(5)?
+            }) == 2)
+        })
+    );
+    assert!(
+        ({
+            (({
+                (*cast_to.borrow())
+                    .spec::<fn(i32) -> Result<f64, Exc>>(1)
+                    .call(5)?
+            }) == 2.5_f64)
+        })
+    );
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

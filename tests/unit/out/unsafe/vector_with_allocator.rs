@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,11 +17,15 @@ pub struct TestAllocator_int_ {
     __empty: u8,
 }
 impl TestAllocator_int_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut i32 {
+    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> Result<*mut i32, Exc> {
         let this = (this.as_ptr() as *mut TestAllocator_int_);
-        return Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr();
+        return Ok(Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr());
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut i32, mut _a1: usize) {
+    pub unsafe fn deallocate(
+        this: LvalueRef<Self>,
+        mut p: *mut i32,
+        mut _a1: usize,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut TestAllocator_int_);
         {
             let __p = p;
@@ -32,6 +37,7 @@ impl TestAllocator_int_ {
                 )))
             }
         };
+        Ok(())
     }
 }
 #[repr(C)]
@@ -43,11 +49,15 @@ pub struct TestAllocator_double_ {
     __empty: u8,
 }
 impl TestAllocator_double_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut f64 {
+    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> Result<*mut f64, Exc> {
         let this = (this.as_ptr() as *mut TestAllocator_double_);
-        return Box::leak((0..n).map(|_| 0_f64).collect::<Box<[f64]>>()).as_mut_ptr();
+        return Ok(Box::leak((0..n).map(|_| 0_f64).collect::<Box<[f64]>>()).as_mut_ptr());
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut f64, mut _a1: usize) {
+    pub unsafe fn deallocate(
+        this: LvalueRef<Self>,
+        mut p: *mut f64,
+        mut _a1: usize,
+    ) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut TestAllocator_double_);
         {
             let __p = p;
@@ -59,15 +69,19 @@ impl TestAllocator_double_ {
                 )))
             }
         };
+        Ok(())
     }
 }
-pub unsafe fn copy_0(copy_vector: ParameterObject<CxxVector<i32, TestAllocator_int_>>) {
+pub unsafe fn copy_0(
+    copy_vector: ParameterObject<CxxVector<i32, TestAllocator_int_>>,
+) -> Result<(), Exc> {
     let copy_vector = (copy_vector.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
+    Ok(())
 }
 pub unsafe fn fn_1(
     v: LvalueRef<CxxVector<i32, TestAllocator_int_>>,
     v3: ParameterObject<CxxVector<i32, TestAllocator_int_>>,
-) {
+) -> Result<(), Exc> {
     let v3 = (v3.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
     let v = (v.as_ptr() as *mut CxxVector<i32, TestAllocator_int_>);
     CxxVector::push_back((v).bind_lvalue(), (&mut (20)).bind_rvalue());
@@ -91,14 +105,15 @@ pub unsafe fn fn_1(
     assert!(((*(*v3).element((0_usize))) == (7)));
     assert!(((*(*v3).element((1_usize))) == (13)));
     CxxVector::push_back((v).bind_lvalue(), (&mut (20)).bind_rvalue());
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v1, (CxxVector<i32, TestAllocator_int_>), |v1| {
         Constructor::construct((v1), ())
     });
@@ -124,7 +139,7 @@ unsafe fn main_0() -> i32 {
     CxxVector::push_back((&mut v2).bind_lvalue(), (&mut (2)).bind_rvalue());
     CxxVector::push_back((&mut v2).bind_lvalue(), (&mut (3)).bind_rvalue());
     assert!((((v2).size()) == (3_usize)));
-    {
+    _ = {
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         CxxVector::erase(
             (&mut v2).bind_lvalue(),
@@ -141,7 +156,7 @@ unsafe fn main_0() -> i32 {
     assert!((((v2).size()) == (2_usize)));
     assert!(((*(v2).element((0_usize))) == (2)));
     assert!(((*(v2).element((1_usize))) == (3)));
-    {
+    _ = {
         temporary!(__tmp_1: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         CxxVector::insert(
             (&mut v2).bind_lvalue(),
@@ -159,11 +174,11 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_2: CxxVector<i32, TestAllocator_int_> = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_2,
                 Constructor::construct((&raw mut __tmp_2), ((&mut v2).bind_lvalue_const(),))
             );
-            copy_0(ParameterObject::bind(&mut __tmp_2))
+            copy_0(ParameterObject::bind(&mut __tmp_2))?
         })
     };
     assert!((((v2).size()) == (3_usize)));
@@ -236,15 +251,15 @@ unsafe fn main_0() -> i32 {
     x0 = 6_f64;
     assert!(((*(v6).back()) == (5_f64)));
     let mut idx: i32 = 0;
-    assert!(((*(v6).at((idx as usize))) == (2_f64)));
-    assert!(((*(v6).at(((s2).wrapping_sub(1_usize)))) == (5_f64)));
-    let ref1: *mut f64 = &mut *(v6).at(((s2).wrapping_sub(1_usize)));
+    assert!(((*(v6).at((idx as usize))?) == (2_f64)));
+    assert!(((*(v6).at(((s2).wrapping_sub(1_usize)))?) == (5_f64)));
+    let ref1: *mut f64 = (v6).at(((s2).wrapping_sub(1_usize)))?;
     (*ref1) += 1.5_f64;
-    assert!(((*(v6).at(((s2).wrapping_sub(1_usize)))) == (6.5_f64)));
-    let mut x1: f64 = (*(v6).at(((s2).wrapping_sub(1_usize))));
+    assert!(((*(v6).at(((s2).wrapping_sub(1_usize)))?) == (6.5_f64)));
+    let mut x1: f64 = (*(v6).at(((s2).wrapping_sub(1_usize)))?);
     assert!(((x1) == (6.5_f64)));
     x1 -= 1.5_f64;
-    assert!(((*(v6).at(((s2).wrapping_sub(1_usize)))) == (6.5_f64)));
+    assert!(((*(v6).at(((s2).wrapping_sub(1_usize)))?) == (6.5_f64)));
     object!(v7, (CxxVector<i32, TestAllocator_int_>), |v7| {
         Constructor::construct((v7), ())
     });
@@ -259,14 +274,14 @@ unsafe fn main_0() -> i32 {
     {
         temporary!(__tmp_3: CxxVector<i32, TestAllocator_int_> = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_3,
                 Constructor::construct((&raw mut __tmp_3), ((&mut v8).bind_lvalue_const(),))
             );
             fn_1(
                 LvalueRef::bind(&mut v7),
                 ParameterObject::bind(&mut __tmp_3),
-            )
+            )?
         })
     };
     let mut src: [u32; 3] = [1_u32, 2_u32, 3_u32];
@@ -373,9 +388,9 @@ unsafe fn main_0() -> i32 {
             && (((*(v13).element((4_usize))) as i32) == (50)))
     );
     assert!(
-        ((((s1).wrapping_add(s2)).wrapping_add(((*(v2).at((0_usize))) as usize))) == (103_usize))
+        ((((s1).wrapping_add(s2)).wrapping_add(((*(v2).at((0_usize))?) as usize))) == (103_usize))
     );
-    return 0;
+    return Ok(0);
 }
 impl Cpp17AllocatorDestroy<i32> for TestAllocator_int_ {}
 impl Cpp17Allocator for TestAllocator_int_ {
@@ -388,11 +403,12 @@ impl Cpp17Allocator for TestAllocator_int_ {
     type IsAlwaysEqual = TrueType;
     unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
         let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+        Self::allocate(LvalueRef::bind(&raw mut (*a)), n).expect("unsupported exception")
     }
     unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
         let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+        _ = &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n)
+            .expect("unsupported exception"));
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for TestAllocator_int_ {
@@ -446,11 +462,12 @@ impl Cpp17Allocator for TestAllocator_double_ {
     type IsAlwaysEqual = TrueType;
     unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut f64 {
         let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+        Self::allocate(LvalueRef::bind(&raw mut (*a)), n).expect("unsupported exception")
     }
     unsafe fn deallocate(a: LvalueRef<Self>, p: *mut f64, n: usize) {
         let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+        _ = &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n)
+            .expect("unsupported exception"));
     }
 }
 impl Cpp17AllocatorConstruct<f64, (LvalueRef<Const<f64>>,)> for TestAllocator_double_ {

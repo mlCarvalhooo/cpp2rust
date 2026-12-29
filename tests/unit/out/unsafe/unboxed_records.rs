@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -37,9 +38,10 @@ pub struct Counter {
     pub n: i32,
 }
 impl Counter {
-    pub unsafe fn inc(this: LvalueRef<Self>) {
+    pub unsafe fn inc(this: LvalueRef<Self>) -> Result<(), Exc> {
         let this = (this.as_ptr() as *mut Counter);
         (*this).n.prefix_inc();
+        Ok(())
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -50,17 +52,18 @@ impl Default for Counter {
         unsafe { Counter { n: 0 } }
     }
 }
-pub unsafe fn set_0(mut p: *mut i32, mut v: i32) {
+pub unsafe fn set_0(mut p: *mut i32, mut v: i32) -> Result<(), Exc> {
     (*p) = v;
+    Ok(())
 }
-pub unsafe fn get_1(c: LvalueRef<Const<Cookie>>) -> i32 {
+pub unsafe fn get_1(c: LvalueRef<Const<Cookie>>) -> Result<i32, Exc> {
     let c = (c.as_ptr() as *const Cookie);
-    return (*c).x;
+    return Ok((*c).x);
 }
-pub unsafe fn first_2(mut p: *const i32) -> i32 {
-    return (*p.offset((0) as isize));
+pub unsafe fn first_2(mut p: *const i32) -> Result<i32, Exc> {
+    return Ok((*p.offset((0) as isize)));
 }
-pub unsafe fn consume_3(cookie: LvalueRef<Const<Cookie>>) -> i32 {
+pub unsafe fn consume_3(cookie: LvalueRef<Const<Cookie>>) -> Result<i32, Exc> {
     let cookie = (cookie.as_ptr() as *const Cookie);
     let mut c: Cookie = (*cookie);
     let mut sum: i32 = 0;
@@ -77,21 +80,21 @@ pub unsafe fn consume_3(cookie: LvalueRef<Const<Cookie>>) -> i32 {
     c.x = sum;
     c.inner.a += c.x;
     c.arr[(1) as usize] = c.inner.a;
-    (*c.data) = ((c.arr[(1) as usize]) + (first_2(c.in_)));
+    (*c.data) = ((c.arr[(1) as usize]) + (first_2(c.in_)?));
     ({
         let _p: *mut i32 = c.data.offset((1) as isize);
-        let _v: i32 = first_2((c.data).cast_const());
-        set_0(_p, _v)
+        let _v: i32 = first_2((c.data).cast_const())?;
+        set_0(_p, _v)?
     });
-    return ((c.x) + (c.inner.b));
+    return Ok(((c.x) + (c.inner.b)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut data: [i32; 4] = [0, 0, 0, 0];
     let mut in_: [i32; 4] = [1, 2, 3, 4];
     let mut cookie: Cookie = <Cookie>::default();
@@ -100,23 +103,23 @@ unsafe fn main_0() -> i32 {
     cookie.in_ = (in_.as_mut_ptr()).cast_const();
     cookie.inner.a = 1;
     cookie.inner.b = 3;
-    assert!(((consume_3(LvalueRef::bind(&cookie),)) == (23)));
+    assert!(((consume_3(LvalueRef::bind(&cookie),)?) == (23)));
     assert!(
         ((((data[(0) as usize]) == (22)) && ((data[(1) as usize]) == (22)))
             && ((data[(3) as usize]) == (8)))
     );
-    assert!(((get_1(LvalueRef::bind(&cookie),)) == (2)));
+    assert!(((get_1(LvalueRef::bind(&cookie),)?) == (2)));
     let mut local: Inner = <Inner>::default();
     local.a = 4;
     local.b = ((local.a) * (2));
     local.a.postfix_inc();
     assert!((((local.a) + (local.b)) == (13)));
     let mut field_addr: Inner = Inner { a: 0, b: 0 };
-    set_0((&mut field_addr.b as *mut i32), 7);
+    set_0((&mut field_addr.b as *mut i32), 7)?;
     assert!(((field_addr.b) == (7)));
     let mut counter: Counter = <Counter>::default();
-    Counter::inc(LvalueRef::bind(&raw mut counter));
+    Counter::inc(LvalueRef::bind(&raw mut counter))?;
     assert!(((counter.n) == (1)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

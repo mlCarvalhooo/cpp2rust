@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -42,12 +43,12 @@ pub struct Outer {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut ex: Outer = <Outer>::default();
-    {
+    _ = {
         let mut __tmp_0 = { ((&mut ex as *mut Outer) as *mut ::libc::c_void) };
         let byte_0 = (__tmp_0) as *mut u8;
         for offset in 0..(::std::mem::size_of::<Outer>()) {
@@ -64,6 +65,6 @@ unsafe fn main_0() -> i32 {
     assert!(((ex.body.h.code as i32) == (2)));
     assert!(((ex.body.h.pad[(0) as usize] as i32) == ('X' as i32)));
     assert!(((ex.body.nested.view.h.code as i32) == (2)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let p1: Value<(Value<f64>, Value<i32>)> = Rc::new(RefCell::new((
         Rc::new(RefCell::new((1 as f64))),
         Rc::new(RefCell::new((2))),
@@ -41,7 +43,7 @@ fn main_0() -> i32 {
         (CxxVector<(Value<Ptr<i32>>, Value<u64>)>),
         |const_ptr_pairs| CxxVector::construct((const_ptr_pairs), ((1_usize),))
     );
-    {
+    _ = {
         temporary!(__tmp_1: Value<(Value<Ptr< i32 >>, Value<u32>) > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         match (temporary!(
             __tmp_1 = Rc::new(RefCell::new((
@@ -79,14 +81,14 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((4))),
     )));
     let mut f: Ptr<i32> = ((*p.borrow()).0.as_pointer());
-    CopyAssignable::copy_assign(
+    _ = CopyAssignable::copy_assign(
         (p.as_pointer()).bind_lvalue(),
         (q.as_pointer()).bind_lvalue_const(),
     )
     .as_pointer();
     assert!(((f.read()) == 3));
     let alias: Ptr<(Value<i32>, Value<i32>)> = p.as_pointer();
-    CopyAssignable::copy_assign(
+    _ = CopyAssignable::copy_assign(
         (p.as_pointer()).bind_lvalue(),
         ((alias).clone()).bind_lvalue_const(),
     )
@@ -114,7 +116,7 @@ fn main_0() -> i32 {
     )));
     let mut pd: Ptr<i32> = ((*d.borrow()).0.as_pointer());
     let mut ps: Ptr<i32> = ((*s.borrow()).0.as_pointer());
-    MoveAssignable::move_assign(
+    _ = MoveAssignable::move_assign(
         (d.as_pointer()).bind_lvalue(),
         (s.as_pointer()).bind_rvalue(),
     )
@@ -132,7 +134,7 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((4))),
     )));
     let mut pw: Ptr<i64> = ((*w.borrow()).0.as_pointer());
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (w.as_pointer()).bind_lvalue(),
         (narrow.as_pointer()).bind_lvalue_const(),
     )
@@ -142,7 +144,7 @@ fn main_0() -> i32 {
         Rc::new(RefCell::new((5))),
         Rc::new(RefCell::new((6))),
     )));
-    AssignableFrom::assign_from(
+    _ = AssignableFrom::assign_from(
         (w.as_pointer()).bind_lvalue(),
         (m.as_pointer()).bind_rvalue(),
     )
@@ -206,7 +208,7 @@ fn main_0() -> i32 {
     let mut first: Ptr<i32> = ((*({ (*pairs.borrow()).element((0_usize)) }).upgrade().deref())
         .0
         .as_pointer());
-    {
+    _ = {
         temporary!(__tmp_2: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::erase(
             (pairs.as_pointer()).bind_lvalue(),
@@ -257,6 +259,6 @@ fn main_0() -> i32 {
     );
     assert!((((pl.read()) == 3) && ((pr.read()) == 1)));
     assert!(({ ((*(*left.borrow()).1.borrow()) == 4) && ((*(*right.borrow()).1.borrow()) == 2) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

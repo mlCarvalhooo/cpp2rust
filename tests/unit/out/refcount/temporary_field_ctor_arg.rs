@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -29,7 +31,7 @@ impl Outer {
         CxxVector::construct((field_ptr!(this, values)), ());
     }
 }
-pub fn make_0(__return: Ptr<Outer>) {
+pub fn make_0(__return: Ptr<Outer>) -> Result<(), Exc> {
     {
         CxxVector::construct(
             (field_ptr!(__return.clone(), values)),
@@ -41,7 +43,7 @@ pub fn make_0(__return: Ptr<Outer>) {
             .bind_parameter_object(),),
         );
     };
-    return;
+    return Ok(());
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -60,21 +62,21 @@ impl H {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(h, (H), |h| {
         temporary!(__tmp_1: Value<Outer > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         H::constructor_1(
             h.clone(),
             LvalueRef::bind(
-                (match temporary!(__tmp_1, ({ make_0(__tmp_1.as_pointer(),) })) {
+                (match temporary!(__tmp_1, ({ make_0(__tmp_1.as_pointer(),)? })) {
                     __tmp_0 => field_ptr!(__tmp_0, values),
                 }),
             ),
         )
     });
-    printf!(b"%d\n", { (*h.borrow()).last });
-    return 0;
+    _ = printf!(b"%d\n", { (*h.borrow()).last });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

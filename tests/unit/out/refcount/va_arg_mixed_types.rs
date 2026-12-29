@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -14,7 +16,7 @@ pub struct pair {
     #[offset(4)]
     pub b: i32,
 }
-pub fn sum_mixed_0(count: i32, __args: Box<[VaArg]>) -> i32 {
+pub fn sum_mixed_0(count: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let count: Value<i32> = Rc::new(RefCell::new(count));
     let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
@@ -40,13 +42,13 @@ pub fn sum_mixed_0(count: i32, __args: Box<[VaArg]>) -> i32 {
             i.postfix_inc();
         }
     };
-    return total;
+    return Ok(total);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(
         (({
             sum_mixed_0(
@@ -59,16 +61,16 @@ fn main_0() -> i32 {
                     (2).into(),
                     (30_i64).into(),
                 ]),
-            )
+            )?
         }) == 60)
     );
-    assert!((({ sum_mixed_0(1, Box::new([(0).into(), (42).into(),])) }) == 42));
+    assert!((({ sum_mixed_0(1, Box::new([(0).into(), (42).into(),]))? }) == 42));
     assert!(
         (({
             sum_mixed_0(
                 2,
                 Box::new([(1).into(), (3.7_f64).into(), (2).into(), (100_i64).into()]),
-            )
+            )?
         }) == 103)
     );
     let mut p: pair = pair { a: 7, b: 8 };
@@ -77,9 +79,9 @@ fn main_0() -> i32 {
             sum_mixed_0(
                 2,
                 Box::new([(3).into(), (p).into(), (0).into(), (5).into()]),
-            )
+            )?
         }) == 61)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

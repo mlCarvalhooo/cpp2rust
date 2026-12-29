@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -22,9 +24,9 @@ impl Owner {
         field!(this, p).write(o.with(|__s| __s.p.clone()));
         field!(o, p).write(Ptr::<i32>::null());
     }
-    pub fn take(this: LvalueRef<Self>) -> FnPtr<fn() -> i32> {
+    pub fn take(this: LvalueRef<Self>) -> Result<FnPtr<fn() -> Result<i32, Exc>>, Exc> {
         let this = this.as_pointer();
-        return lambda!(
+        return Ok(lambda!(
             {
                 #[move_constructor(Owner::constructor_3)]
                 let self_: Value<Owner> = Rc::new(RefCell::new({
@@ -33,10 +35,10 @@ impl Owner {
                     Rc::try_unwrap(__v).ok().unwrap().into_inner()
                 }));
             },
-            || -> i32 {
-                return ({ (*self_.borrow()).p.clone() }.read());
+            || -> Result<i32, Exc> {
+                return Ok(({ (*self_.borrow()).p.clone() }.read()));
             }
-        );
+        ));
     }
 }
 impl Destructible for Owner {
@@ -47,11 +49,11 @@ impl Destructible for Owner {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(o, Owner::constructor_1(5));
-    let f: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(lambda!(
+    let f: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             #[move_constructor(Owner::constructor_3)]
             let h: Value<Owner> = Rc::new(RefCell::new({
@@ -60,18 +62,19 @@ fn main_0() -> i32 {
                 Rc::try_unwrap(__v).ok().unwrap().into_inner()
             }));
         },
-        || -> i32 {
-            return ({ (*h.borrow()).p.clone() }.read());
+        || -> Result<i32, Exc> {
+            return Ok(({ (*h.borrow()).p.clone() }.read()));
         }
     )));
     let _dtor_f = DestroyGuard::new(&f);
     assert!((({ (*o.borrow()).p.clone() }).is_null()));
-    assert!(({ (({ (*f.borrow()).call() }) == 5) }));
-    let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
+    assert!(({ (({ (*f.borrow()).call()? }) == 5) }));
+    let g: Value<FnPtr<fn() -> Result<i32, Exc>>> =
+        Rc::new(RefCell::new((*f.borrow()).move_from()));
     let _dtor_g = DestroyGuard::new(&g);
-    assert!(({ (({ (*g.borrow()).call() }) == 5) }));
+    assert!(({ (({ (*g.borrow()).call()? }) == 5) }));
     let total: Value<i32> = Rc::new(RefCell::new(0));
-    let consume: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
+    let consume: Value<FnPtr<fn() -> Result<(), Exc>>> = Rc::new(RefCell::new(lambda!(
         {
             #[move_constructor(Owner::constructor_3)]
             let h: Value<Owner> = Rc::new(RefCell::new({
@@ -81,25 +84,26 @@ fn main_0() -> i32 {
             }));
             let total: Ptr<i32> = total.as_pointer();
         },
-        || {
+        || -> Result<(), Exc> {
             {
                 let __rhs = ({ (*h.borrow()).p.clone() }.read());
                 total.with_mut(|__v| *__v = *__v + __rhs)
             };
             { (*h.borrow()).p.clone() }.write(0);
+            Ok(())
         }
     )));
     let _dtor_consume = DestroyGuard::new(&consume);
-    ({ (*consume.borrow()).call() });
-    ({ (*consume.borrow()).call() });
+    ({ (*consume.borrow()).call()? });
+    ({ (*consume.borrow()).call()? });
     assert!(({ ((*total.borrow()) == 7) }));
     object!(o2, Owner::constructor_1(9));
-    let t: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
-        ({ Owner::take(LvalueRef::bind(o2.as_pointer())) }),
+    let t: Value<FnPtr<fn() -> Result<i32, Exc>>> = Rc::new(RefCell::new(
+        ({ Owner::take(LvalueRef::bind(o2.as_pointer()))? }),
     ));
     let _dtor_t = DestroyGuard::new(&t);
     assert!((({ (*o2.borrow()).p.clone() }).is_null()));
-    assert!(({ (({ (*t.borrow()).call() }) == 9) }));
-    return 0;
+    assert!(({ (({ (*t.borrow()).call()? }) == 9) }));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

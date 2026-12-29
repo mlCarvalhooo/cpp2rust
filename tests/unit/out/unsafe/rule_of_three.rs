@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -76,7 +77,7 @@ impl CopyAssignable for Buffer {
         return LvalueRef::bind(&mut (*this));
     }
 }
-pub unsafe fn sum_2(b: LvalueRef<Const<Buffer>>) -> i32 {
+pub unsafe fn sum_2(b: LvalueRef<Const<Buffer>>) -> Result<i32, Exc> {
     let b = (b.as_ptr() as *const Buffer);
     let mut s: i32 = 0;
     {
@@ -88,15 +89,15 @@ pub unsafe fn sum_2(b: LvalueRef<Const<Buffer>>) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     {
         object!(a, Buffer::constructor_1(4));
         object!(b, Buffer::constructor_2(LvalueRef::bind(&a)));
@@ -118,8 +119,8 @@ unsafe fn main_0() -> i32 {
             assign!(c = *_o)
         });
         assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)) == (2)));
-        assert!(((sum_2(LvalueRef::bind(&a),)) == (6)));
-        assert!(((sum_2(LvalueRef::bind(&b),)) == (106)));
+        assert!(((sum_2(LvalueRef::bind(&a),)?) == (6)));
+        assert!(((sum_2(LvalueRef::bind(&b),)?) == (106)));
         object!(d, Buffer::constructor_2(LvalueRef::bind(&a)));
         assert!(
             (((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (4))
@@ -131,7 +132,7 @@ unsafe fn main_0() -> i32 {
         assert!((((b.data[(0) as usize]) == (100)) && ((d.data[(0) as usize]) == (100))));
     }
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut alive_0)) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const alive_0);

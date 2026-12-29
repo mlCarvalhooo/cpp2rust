@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -18,9 +20,9 @@ pub struct Point {
     pub y: i32,
 }
 impl Point {
-    pub fn sum(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn sum(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.x) + this.with(|__s| __s.y));
+        return Ok((this.with(|__s| __s.x) + this.with(|__s| __s.y)));
     }
 }
 #[derive(TypeTraits)]
@@ -54,12 +56,12 @@ impl Holder {
         CxxVector::construct((field_ptr!(this, points)), ());
     }
 }
-pub fn push_and_index_0(v: LvalueRef<CxxVector<i32>>) -> i32 {
+pub fn push_and_index_0(v: LvalueRef<CxxVector<i32>>) -> Result<i32, Exc> {
     let v = v.as_pointer();
     CxxVector::push_back(((v).clone()).bind_lvalue(), (42));
-    return ((((*v.upgrade().deref()).size()) as i32) - 1);
+    return Ok(((((*v.upgrade().deref()).size()) as i32) - 1));
 }
-pub fn sum_ref_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
+pub fn sum_ref_1(v: LvalueRef<Const<CxxVector<i32>>>) -> Result<i32, Exc> {
     let v = v.const_cast();
     let mut s: i32 = 0;
     {
@@ -71,13 +73,13 @@ pub fn sum_ref_1(v: LvalueRef<Const<CxxVector<i32>>>) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| CxxVector::construct(
         (v.clone()),
         (((Rc::new(RefCell::new(CxxInitializerList::new(
@@ -115,14 +117,14 @@ fn main_0() -> i32 {
     assert!(
         (({
             let mut __tmp_1 =
-                { (({ push_and_index_0(LvalueRef::bind(v.as_pointer())) }) as usize) };
+                { (({ push_and_index_0(LvalueRef::bind(v.as_pointer()))? }) as usize) };
             ({ (*v.borrow()).element((__tmp_1)) })
         }
         .read())
             == 42)
     );
     {
-        let mut __tmp_2 = { (({ push_and_index_0(LvalueRef::bind(v.as_pointer())) }) as usize) };
+        let mut __tmp_2 = { (({ push_and_index_0(LvalueRef::bind(v.as_pointer()))? }) as usize) };
         ({ (*v.borrow()).element((__tmp_2)) })
     }
     .write(5);
@@ -135,7 +137,7 @@ fn main_0() -> i32 {
     let mut p: Ptr<i32> = ({ (*v.borrow()).element((2_usize)) });
     p.write(9);
     assert!(((({ (*v.borrow()).element((2_usize)) }).read()) == 9));
-    assert!((({ sum_ref_1(LvalueRef::bind(v.as_pointer()),) }) == ((((3 + 0) + 9) + 42) + 5)));
+    assert!((({ sum_ref_1(LvalueRef::bind(v.as_pointer()),)? }) == ((((3 + 0) + 9) + 42) + 5)));
     object!(h, Holder::constructor_1());
     CxxVector::resize(
         (field_ptr!(h.as_pointer(), values)).bind_lvalue(),
@@ -152,7 +154,7 @@ fn main_0() -> i32 {
         (({
             Point::sum(LvalueRef::bind(
                 ({ ((*h.borrow()).points).element((0_usize)) }),
-            ))
+            ))?
         }) == 6)
     );
     let mut hp: Ptr<Holder> = (h.as_pointer());
@@ -215,7 +217,7 @@ fn main_0() -> i32 {
     let a: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[i32]>::from(([4, 5, 6]))));
     (*a.borrow_mut())[1_usize] = ({ (*a.borrow())[0_usize] } + { (*a.borrow())[2_usize] });
     assert!(({ (*a.borrow())[1_usize] } == 10));
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Point {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {

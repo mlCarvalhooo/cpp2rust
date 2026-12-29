@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -39,10 +40,10 @@ pub struct WithAnonField {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(((anon_0_FIRST_A as i32) != (anon_0_FIRST_B as i32)));
     assert!(((anon_1_SECOND_A as i32) != (anon_1_SECOND_B as i32)));
     assert!(((anon_3_THIRD_A as i32) != (anon_3_THIRD_B as i32)));
@@ -55,7 +56,7 @@ unsafe fn main_0() -> i32 {
     assert!(((w.field as i32) == (anon_2_FIELD_A as i32)));
     w.field = anon_2_FIELD_B;
     assert!(((w.field as i32) == (anon_2_FIELD_B as i32)));
-    return 0;
+    return Ok(0);
 }
 pub type anon_3 = u32;
 pub const anon_3_THIRD_A: anon_3 = 0;

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut fd: i32 = {
         let __mode = match Box::<[VaArg]>::from([]).first() {
             Some(__m) => nix::sys::stat::Mode::from_bits_truncate(i32::get(__m) as ::libc::mode_t),
@@ -30,11 +32,11 @@ fn main_0() -> i32 {
             }
         }
     };
-    FdRegistry::close((fd));
-    return if (FdRegistry::close((fd)) == -1_i32) {
+    _ = FdRegistry::close((fd));
+    return Ok(if (FdRegistry::close((fd)) == -1_i32) {
         0
     } else {
         1
-    };
+    });
 }
 pub fn __cpp2rust_init_globals() {}

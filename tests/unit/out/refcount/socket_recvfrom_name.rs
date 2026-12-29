@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -11,7 +13,7 @@ pub fn check_from_0(
     mut sender: i32,
     mut expected: Ptr<libcc2rs::SockaddrStorage>,
     mut expected_len: libc::socklen_t,
-) {
+) -> Result<(), Exc> {
     let sent: Value<i8> = Rc::new(RefCell::new((('x' as i32) as i8)));
     let received: Value<i8> = Rc::new(RefCell::new(0_i8));
     assert!(
@@ -33,7 +35,7 @@ pub fn check_from_0(
         } == 1_isize)
     );
     let from: Value<libcc2rs::SockaddrStorage> = Rc::new(RefCell::new(Default::default()));
-    {
+    _ = {
         let mut __tmp_0 = { (from.as_pointer()).to_any() };
         (__tmp_0).memset((165) as u8, (128usize));
         ((__tmp_0).clone())
@@ -84,12 +86,13 @@ pub fn check_from_0(
             i.prefix_inc();
         }
     }
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut receiver: i32 = {
         let __family = match (1) {
             ::libc::AF_INET => nix::sys::socket::AddressFamily::Inet,
@@ -166,7 +169,7 @@ fn main_0() -> i32 {
     );
     let mut un: Ptr<libcc2rs::SockaddrUn> =
         (addr.as_pointer()).reinterpret_cast::<libcc2rs::SockaddrUn>();
-    {
+    _ = {
         let mut __tmp_5 = { (array_field_ptr!(un, sun_path)).to_any() };
         (__tmp_5).memcpy(
             &((Ptr::<i8>::from_string_literal(b"recvfrom-receiver")).to_any()),
@@ -362,7 +365,7 @@ fn main_0() -> i32 {
     );
     assert!(({ ((*len.borrow()) == (77 as libc::socklen_t)) }));
     assert!(({ (((*received.borrow()) as i32) == ('x' as i32)) }));
-    {
+    _ = {
         let mut __tmp_9 = { (array_field_ptr!(un, sun_path)).to_any() };
         (__tmp_9).memcpy(
             &((Ptr::<i8>::from_string_literal(b"recvfrom-sender")).to_any()),
@@ -411,7 +414,7 @@ fn main_0() -> i32 {
             }
         } == 0)
     );
-    ({ check_from_0(receiver, sender, (addr.as_pointer()), { (*len.borrow()) }) });
+    ({ check_from_0(receiver, sender, (addr.as_pointer()), { (*len.borrow()) })? });
     (*received.borrow_mut()) = 0_i8;
     assert!(
         ({
@@ -535,6 +538,6 @@ fn main_0() -> i32 {
             }
         } == 0)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

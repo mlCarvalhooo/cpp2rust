@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,14 +19,14 @@ pub struct container {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut c: container = container {
         p: Ptr::<opaque>::null(),
         x: 42,
     };
-    return (c.x - 42);
+    return Ok((c.x - 42));
 }
 #[derive(
     Clone,

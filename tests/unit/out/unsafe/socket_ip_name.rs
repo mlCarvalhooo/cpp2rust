@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -14,8 +15,8 @@ pub unsafe fn check_buf_0(
     mut cap: libc::socklen_t,
     mut full: *const ::libc::c_void,
     mut actual: libc::socklen_t,
-) {
-    {
+) -> Result<(), Exc> {
+    _ = {
         let mut __tmp_0 = { (buf as *mut ::libc::c_void) };
         let byte_0 = (__tmp_0) as *mut u8;
         for offset in 0..(size as usize) {
@@ -57,12 +58,13 @@ pub unsafe fn check_buf_0(
             j.prefix_inc();
         }
     }
+    Ok(())
 }
-pub unsafe fn check_name_1(mut family: i32) {
+pub unsafe fn check_name_1(mut family: i32) -> Result<(), Exc> {
     let mut fd: i32 = libc::socket((family), (libc::SOCK_DGRAM), (0));
     assert!(((fd) >= (0)));
     let mut full: libc::sockaddr_storage = std::mem::zeroed();
-    {
+    _ = {
         let mut __tmp_2 = { ((&mut full as *mut libc::sockaddr_storage) as *mut ::libc::c_void) };
         let byte_0 = (__tmp_2) as *mut u8;
         for offset in 0..(::std::mem::size_of::<libc::sockaddr_storage>()) {
@@ -111,7 +113,7 @@ pub unsafe fn check_name_1(mut family: i32) {
                         capacities[(i) as usize],
                         ((&mut full as *mut libc::sockaddr_storage) as *const ::libc::c_void),
                         actual,
-                    )
+                    )?
                 });
                 let mut size: u32 = (if (capacities[(i) as usize] != 0) {
                     capacities[(i) as usize]
@@ -127,23 +129,24 @@ pub unsafe fn check_name_1(mut family: i32) {
                     capacities[(i) as usize],
                     ((&mut full as *mut libc::sockaddr_storage) as *const ::libc::c_void),
                     actual,
-                );
+                )?;
                 c_free((small as *mut ::libc::c_void));
             }
             i.prefix_inc();
         }
     }
     assert!(((libc::close((fd))) == (0)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    check_name_1(libc::AF_INET);
-    check_name_1(libc::AF_INET6);
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    check_name_1(libc::AF_INET)?;
+    check_name_1(libc::AF_INET6)?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -29,20 +31,20 @@ pub struct Y {
     pub p: Ptr<X>,
 }
 impl Y {
-    pub fn foo(this: LvalueRef<Self>) -> LvalueRef<X> {
+    pub fn foo(this: LvalueRef<Self>) -> Result<LvalueRef<X>, Exc> {
         let this = this.as_pointer();
-        return LvalueRef::bind(field_ptr!(this, x));
+        return Ok(LvalueRef::bind(field_ptr!(this, x)));
     }
-    pub fn ptr(this: LvalueRef<Self>) -> Ptr<X> {
+    pub fn ptr(this: LvalueRef<Self>) -> Result<Ptr<X>, Exc> {
         let this = this.as_pointer();
-        return (field_ptr!(this, x));
+        return Ok((field_ptr!(this, x)));
     }
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x1: Value<i32> = Rc::new(RefCell::new(5));
     let x2: Value<i32> = Rc::new(RefCell::new((*x1.borrow())));
     let mut x3: i32 = ((*x1.borrow()) + 5);
@@ -70,16 +72,16 @@ fn main_0() -> i32 {
     }));
     (*y.borrow_mut()).x.x = 5;
     field!(
-        ({ Y::foo(LvalueRef::bind(y.as_pointer()),) }).as_pointer(),
+        ({ Y::foo(LvalueRef::bind(y.as_pointer()),)? }).as_pointer(),
         x
     )
     .write(1);
     field!({ (*y.borrow()).p.clone() }, x).write(10);
     let mut p3: Ptr<Y> = (y.as_pointer());
     field!(p3.with(|__s| __s.p.clone()), x).write(100);
-    field!(({ Y::ptr(LvalueRef::bind(y.as_pointer()),) }), x).write(1);
-    field!(({ Y::ptr(LvalueRef::bind(y.as_pointer()),) }), x).write(50);
+    field!(({ Y::ptr(LvalueRef::bind(y.as_pointer()),)? }), x).write(1);
+    field!(({ Y::ptr(LvalueRef::bind(y.as_pointer()),)? }), x).write(50);
     assert!(({ (*x.borrow()).x } == 100));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

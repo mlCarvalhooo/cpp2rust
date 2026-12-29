@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,15 +10,15 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    let mut N: i32 = 5;
+fn main_0() -> Result<i32, Exc> {
+    let N: Value<i32> = Rc::new(RefCell::new(5));
     let mut arr1: [i32; 5] = [0, 0, 0, 0, 0];
     let mut arr2: [i32; 5] = [1, 1, 1, 1, 1];
     {
         let mut i: i32 = 0;
-        'loop_: while (i < N) {
+        'loop_: while (i < (*N.borrow())) {
             'for_body: {
                 arr1[(i) as usize] = (i + arr2[(i) as usize]);
             }
@@ -26,7 +28,7 @@ fn main_0() -> i32 {
     let mut fatorial: i32 = 1;
     {
         let mut i: i32 = 0;
-        'loop_: while (i < N) {
+        'loop_: while (i < (*N.borrow())) {
             'for_body: {
                 fatorial *= arr1[(i) as usize];
             }
@@ -34,6 +36,6 @@ fn main_0() -> i32 {
         }
     }
     assert!((fatorial == 120));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

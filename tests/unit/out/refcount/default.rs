@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -41,11 +43,11 @@ pub struct SmallArrays {
     pub a: Box<[i32]>,
     #[offset(128)]
     #[byte_size(8)]
-    pub f: FnPtr<fn(i32) -> i32>,
+    pub f: FnPtr<fn(i32) -> Result<i32, Exc>>,
     #[offset(136)]
     #[byte_size(16)]
     #[array_len(2)]
-    pub fs: Box<[FnPtr<fn(i32) -> i32>]>,
+    pub fs: Box<[FnPtr<fn(i32) -> Result<i32, Exc>>]>,
     #[offset(152)]
     #[byte_size(288)]
     #[array_len(2)]
@@ -64,9 +66,9 @@ pub struct BigArray {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut default_pointers: Ptr<Pointers> = Ptr::alloc_array(
         (0..10_usize)
             .map(|_| <Pointers>::default())
@@ -85,6 +87,6 @@ fn main_0() -> i32 {
             .collect::<Box<[BigArray]>>(),
     );
     big.delete();
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

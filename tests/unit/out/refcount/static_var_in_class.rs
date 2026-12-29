@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -16,9 +18,9 @@ thread_local!(
 #[byte_size(1)]
 pub struct C {}
 impl C {
-    pub fn get(this: LvalueRef<Self>) -> i32 {
+    pub fn get(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = this.as_pointer();
-        return inner_const_0.with(|rc| *rc.borrow());
+        return Ok(inner_const_0.with(|rc| *rc.borrow()));
     }
 }
 thread_local!(
@@ -33,8 +35,8 @@ pub const anon_3_kValue: anon_3 = 3;
 #[byte_size(1)]
 pub struct S {}
 impl S {
-    pub fn f() -> i32 {
-        return counter_2.with(|rc| *rc.borrow());
+    pub fn f() -> Result<i32, Exc> {
+        return Ok(counter_2.with(|rc| *rc.borrow()));
     }
 }
 thread_local!(
@@ -42,11 +44,11 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let c: Value<C> = Rc::new(RefCell::new(<C>::default()));
-    assert!((({ C::get(LvalueRef::bind(c.as_pointer()),) }) == 1));
+    assert!((({ C::get(LvalueRef::bind(c.as_pointer()),)? }) == 1));
     assert!((inner_const_1.with(|rc| *rc.borrow()) == 2));
     let s: Value<S> = Rc::new(RefCell::new(<S>::default()));
     let mut p: Ptr<S> = (s.as_pointer());
@@ -59,9 +61,9 @@ fn main_0() -> i32 {
     (*counter_2.with(Value::clone).borrow_mut()) += 5;
     assert!((counter_2.with(|rc| *rc.borrow()) == 25));
     assert!((counter_2.with(|rc| *rc.borrow()) == 25));
-    assert!((({ S::f() }) == 25));
-    assert!((({ S::f() }) == 25));
-    return 0;
+    assert!((({ S::f()? }) == 25));
+    assert!((({ S::f()? }) == 25));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = inner_const_0.with(|_| ());

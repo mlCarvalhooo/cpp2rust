@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,15 +8,15 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn deref_0(mut p: *mut i32) -> i32 {
-    return (*p);
+pub unsafe fn deref_0(mut p: *mut i32) -> Result<i32, Exc> {
+    return Ok((*p));
 }
-pub unsafe fn strlen_1(mut s: *mut libc::c_char) -> i32 {
+pub unsafe fn strlen_1(mut s: *mut libc::c_char) -> Result<i32, Exc> {
     let mut c: i32 = 0;
     'loop_: while ((*s.postfix_inc()) != 0) {
         c.prefix_inc();
     }
-    return c;
+    return Ok(c);
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -28,10 +29,10 @@ pub struct Row {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: [i32; 2] = [1, 2];
     let mut s: [libc::c_char; 4] = [
         ('a' as libc::c_char),
@@ -39,7 +40,7 @@ unsafe fn main_0() -> i32 {
         ('c' as libc::c_char),
         ('\0' as libc::c_char),
     ];
-    assert!((((deref_0(a.as_mut_ptr(),)) + (strlen_1(s.as_mut_ptr(),))) == (4)));
+    assert!((((deref_0(a.as_mut_ptr(),)?) + (strlen_1(s.as_mut_ptr(),)?)) == (4)));
     let mut m: [[i32; 3]; 2] = [[1, 2, 3], [4, 5, 6]];
     let mut r: Row = Row { a: [7, 8, 9] };
     let mut row: *mut [i32; 3] = (&mut m[(1) as usize] as *mut [i32; 3]);
@@ -63,6 +64,6 @@ unsafe fn main_0() -> i32 {
     assert!((((*lit)[(1) as usize] as i32) == (('b' as libc::c_char) as i32)));
     let mut lit16: *const [u16; 2] = (&[97 as u16, 0 as u16] as *const [u16; 2]);
     assert!((((*lit16)[(0) as usize] as i32) == ((97 as u16) as i32)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

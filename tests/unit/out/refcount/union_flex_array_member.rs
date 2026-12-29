@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -35,9 +37,9 @@ pub struct node {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut tail_size: usize = 32_usize;
     let mut n: Ptr<node> =
         libcc2rs::c_malloc(((24usize as u64).wrapping_add((tail_size as u64)) as usize))
@@ -75,6 +77,6 @@ fn main_0() -> i32 {
     q.write(187_u8);
     assert!((((q.read()) as i32) == 187));
     libcc2rs::c_free(((n).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

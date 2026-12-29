@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -40,9 +42,9 @@ pub struct Node {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut p: Ptr<S> = libcc2rs::c_calloc((1_usize), (32usize)).reinterpret_cast::<S>();
     assert!((!((p).is_null())));
     let mut q: Ptr<S> = (p).clone();
@@ -68,6 +70,6 @@ fn main_0() -> i32 {
     (*s.borrow_mut()).self_ = (s.as_pointer());
     field!({ (*s.borrow()).self_.clone() }, x).write(({ (*s.borrow()).x } + 1));
     assert!(({ (*s.borrow()).x } == 2));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

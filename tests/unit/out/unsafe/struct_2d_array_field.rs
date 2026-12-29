@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -32,10 +33,10 @@ pub static mut T2_1: std::cell::LazyCell<table> = std::cell::LazyCell::new(|| un
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut T1_0)).count) == (1_usize)));
     assert!(
         ((libc::strcmp(
@@ -97,7 +98,7 @@ unsafe fn main_0() -> i32 {
     assert!((((*p.offset((0) as isize)) as i32) == ('t' as i32)));
     assert!(((local.count) == (3_usize)));
     let mut copy: table = <table>::default();
-    {
+    _ = {
         let mut __tmp_0 =
             { ((&mut copy.rows as *mut [[libc::c_char; 10]; 3]) as *mut ::libc::c_void) };
         let mut __tmp_1 =
@@ -134,7 +135,7 @@ unsafe fn main_0() -> i32 {
         ],
     ];
     let mut other: [[libc::c_char; 3]; 2] = [[(0 as libc::c_char); 3]; 2];
-    {
+    _ = {
         let mut __tmp_2 = { ((&mut other as *mut [[libc::c_char; 3]; 2]) as *mut ::libc::c_void) };
         let mut __tmp_3 = { ((&mut grid as *mut [[libc::c_char; 3]; 2]) as *const ::libc::c_void) };
         if (::std::mem::size_of::<[[libc::c_char; 3]; 2]>()) != 0 {
@@ -150,7 +151,7 @@ unsafe fn main_0() -> i32 {
         (((other[(1) as usize][(2) as usize] as i32) == ('f' as i32))
             && ((other[(0) as usize][(1) as usize] as i32) == ('b' as i32)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const T1_0);

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     let less: Ptr<libcc2rs::WeakOrdering> = libcc2rs::weak_ordering_less();
     let greater: Ptr<libcc2rs::WeakOrdering> = libcc2rs::weak_ordering_greater();
     assert!(({ (less).clone() } == { (libcc2rs::weak_ordering_less()) }));
@@ -37,8 +39,9 @@ pub fn test_0() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         }))
     );
+    Ok(())
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let less: Value<libcc2rs::PartialOrdering> = Rc::new(RefCell::new(
         libcc2rs::PartialOrdering::from(({ (*libcc2rs::weak_ordering_less().upgrade().deref()) })),
     ));
@@ -83,8 +86,9 @@ pub fn test_1() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
+    Ok(())
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let less: Value<libcc2rs::WeakOrdering> = Rc::new(RefCell::new(
         (*libcc2rs::weak_ordering_less().upgrade().deref()),
     ));
@@ -117,15 +121,16 @@ pub fn test_2() {
             && (!(libcc2rs::is_lt(({ (*greater.borrow()) })))))
     );
     assert!((!(libcc2rs::is_eq(({ (*greater.borrow()) })))));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

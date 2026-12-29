@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -41,52 +42,56 @@ impl Tracked {
         (*o).v = 0;
     }
 }
-pub unsafe fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Overload {
+pub unsafe fn chosen_overload_0(_a0: LvalueRef<Const<Tracked>>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *const Tracked);
-    return Overload_kLvalueOverload;
+    return Ok(Overload_kLvalueOverload);
 }
-pub unsafe fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Overload {
+pub unsafe fn chosen_overload_1(_a0: RvalueRef<Tracked>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *mut Tracked);
-    return Overload_kRvalueOverload;
+    return Ok(Overload_kRvalueOverload);
 }
-pub unsafe fn chosen_overload_2(_a0: LvalueRef<Const<i32>>) -> Overload {
+pub unsafe fn chosen_overload_2(_a0: LvalueRef<Const<i32>>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *const i32);
-    return Overload_kIntLvalueOverload;
+    return Ok(Overload_kIntLvalueOverload);
 }
-pub unsafe fn chosen_overload_3(_a0: RvalueRef<i32>) -> Overload {
+pub unsafe fn chosen_overload_3(_a0: RvalueRef<i32>) -> Result<Overload, Exc> {
     let _a0 = (_a0.as_ptr() as *mut i32);
-    return Overload_kIntRvalueOverload;
+    return Ok(Overload_kIntRvalueOverload);
 }
-pub unsafe fn copy_or_move_into_param_4(__return: *mut Tracked, t: ParameterObject<Tracked>) {
+pub unsafe fn copy_or_move_into_param_4(
+    __return: *mut Tracked,
+    t: ParameterObject<Tracked>,
+) -> Result<(), Exc> {
     let t = (t.as_ptr() as *mut Tracked);
     Tracked::constructor_3(__return, RvalueRef::bind(t));
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, Tracked::constructor_1(5));
     assert!(
-        ((chosen_overload_0(LvalueRef::bind(&a),) as i32) == (Overload_kLvalueOverload as i32))
+        ((chosen_overload_0(LvalueRef::bind(&a),)? as i32) == (Overload_kLvalueOverload as i32))
     );
     assert!(((a.v) == (5)));
     assert!(
-        ((chosen_overload_1(RvalueRef::bind(&mut a),) as i32) == (Overload_kRvalueOverload as i32))
+        ((chosen_overload_1(RvalueRef::bind(&mut a),)? as i32)
+            == (Overload_kRvalueOverload as i32))
     );
     assert!(((a.v) == (5)));
     object!(b, Tracked::constructor_1(6));
     object!(moved, (Tracked), |moved| {
         temporary!(__tmp_0: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_0,
                 Tracked::constructor_3(&raw mut __tmp_0, RvalueRef::bind(&mut b))
             );
-            copy_or_move_into_param_4(moved, ParameterObject::bind(&mut __tmp_0))
+            copy_or_move_into_param_4(moved, ParameterObject::bind(&mut __tmp_0))?
         })
     });
     assert!(((moved.v) == (6)));
@@ -97,11 +102,11 @@ unsafe fn main_0() -> i32 {
     object!(copied, (Tracked), |copied| {
         temporary!(__tmp_1: Tracked = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_1,
                 Tracked::constructor_2(&raw mut __tmp_1, LvalueRef::bind(&c))
             );
-            copy_or_move_into_param_4(copied, ParameterObject::bind(&mut __tmp_1))
+            copy_or_move_into_param_4(copied, ParameterObject::bind(&mut __tmp_1))?
         })
     });
     assert!(((copied.v) == (7)));
@@ -110,17 +115,17 @@ unsafe fn main_0() -> i32 {
     assert!(((c.v) == (7)));
     let mut i: i32 = 8;
     assert!(
-        ((chosen_overload_2(LvalueRef::bind(&i),) as i32) == (Overload_kIntLvalueOverload as i32))
+        ((chosen_overload_2(LvalueRef::bind(&i),)? as i32) == (Overload_kIntLvalueOverload as i32))
     );
     assert!(
-        ((chosen_overload_3(RvalueRef::bind(&mut i),) as i32)
+        ((chosen_overload_3(RvalueRef::bind(&mut i),)? as i32)
             == (Overload_kIntRvalueOverload as i32))
     );
     assert!(
-        ((chosen_overload_3(RvalueRef::bind(&mut i),) as i32)
+        ((chosen_overload_3(RvalueRef::bind(&mut i),)? as i32)
             == (Overload_kIntRvalueOverload as i32))
     );
     assert!(((i) == (8)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

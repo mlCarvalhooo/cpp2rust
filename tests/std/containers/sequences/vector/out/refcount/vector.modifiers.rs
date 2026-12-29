@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -41,7 +43,7 @@ impl p2_push_back_nothrow_move_Element {
         field!(this, copies).write(other.with(|__s| __s.copies));
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(mut v, (CxxVector<p2_push_back_nothrow_move_Element>), |v| {
         CxxVector::construct((v), ())
     });
@@ -77,6 +79,7 @@ pub fn test_0() {
             && ((v).element((1_usize)).with(|__s| __s.moves) == 1))
             && ((v).element((1_usize)).with(|__s| __s.copies) == 0))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_copy_constructible]
@@ -115,7 +118,7 @@ impl p2_push_back_throwing_move_copyable_Element {
         field!(this, copies).write(other.with(|__s| __s.copies));
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(
         mut v,
         (CxxVector<p2_push_back_throwing_move_copyable_Element>),
@@ -153,6 +156,7 @@ pub fn test_1() {
             && ((v).element((1_usize)).with(|__s| __s.moves) == 1))
             && ((v).element((1_usize)).with(|__s| __s.copies) == 0))
     );
+    Ok(())
 }
 #[derive(TypeTraits, CppRecord, Destructible, TriviallyDestructible)]
 #[byte_size(8)]
@@ -176,7 +180,7 @@ impl p2_push_back_throwing_move_not_copyable_Element {
         field!(this, moves).write((other.with(|__s| __s.moves) + 1));
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     object!(
         mut v,
         (CxxVector<p2_push_back_throwing_move_not_copyable_Element>),
@@ -218,6 +222,7 @@ pub fn test_2() {
         (((v).element((1_usize)).with(|__s| __s.value) == 2)
             && ((v).element((1_usize)).with(|__s| __s.moves) == 1))
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_copy_constructible]
@@ -251,7 +256,7 @@ impl Default for p2_push_back_vector_of_vectors_Element {
         { p2_push_back_vector_of_vectors_Element { copies: 0 } }
     }
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     object!(
         inner,
         (CxxVector<p2_push_back_vector_of_vectors_Element>),
@@ -274,6 +279,7 @@ pub fn test_3() {
             .with(|__s| __s.copies)
             == 1)
     );
+    Ok(())
 }
 thread_local!(
     pub static destructions_4: Value<i32> = Rc::new(RefCell::new(0));
@@ -316,7 +322,7 @@ impl Destructible for p5_erase_range_counts_Element {
         (*destructions_4.with(Value::clone).borrow_mut()).prefix_inc();
     }
 }
-pub fn test_6() {
+pub fn test_6() -> Result<(), Exc> {
     object!(v, (CxxVector<p5_erase_range_counts_Element>), |v| {
         CxxVector::construct((v.clone()), ())
     });
@@ -342,7 +348,7 @@ pub fn test_6() {
     }
     destructions_4.with(|rc| *rc.borrow_mut() = 0);
     assignments_5.with(|rc| *rc.borrow_mut() = 0);
-    {
+    _ = {
         temporary!(__tmp_9: Value<RandomAccessIterator<p5_erase_range_counts_Element> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_8: Value<RandomAccessIterator<p5_erase_range_counts_Element> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_7: Value<RandomAccessIterator<p5_erase_range_counts_Element> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -397,18 +403,19 @@ pub fn test_6() {
                 && (({ (*v.borrow()).element((2_usize)) }).with(|__s| __s.value) == 4)
         })
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_3() });
-    ({ test_6() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    ({ test_6()? });
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_push_back_nothrow_move_Element {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {

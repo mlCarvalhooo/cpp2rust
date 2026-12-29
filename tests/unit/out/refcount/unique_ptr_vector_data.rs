@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,15 +8,15 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn first_0(u: LvalueRef<Const<Option<Value<CxxVector<u8>>>>>) -> Ptr<u8> {
+pub fn first_0(u: LvalueRef<Const<Option<Value<CxxVector<u8>>>>>) -> Result<Ptr<u8>, Exc> {
     let u = u.const_cast();
-    return ({ (*({ (*u.upgrade().deref()).as_pointer() }).upgrade().deref()).data() });
+    return Ok(({ (*({ (*u.upgrade().deref()).as_pointer() }).upgrade().deref()).data() }));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let v: Value<Option<Value<CxxVector<u8>>>> = Rc::new(RefCell::new(
         ({
             let __p = Ptr::alloc(<CxxVector<u8>>::zero_init());
@@ -26,9 +28,9 @@ fn main_0() -> i32 {
     let _dtor_v = DestroyGuard::new(&v);
     let mut p: Ptr<u8> = ({ (*({ (*v.borrow()).as_pointer() }).upgrade().deref()).data() });
     elem!(p, 2).write(1_u8);
-    elem!(({ first_0(LvalueRef::bind(v.as_pointer()),) }), 0).write(5_u8);
+    elem!(({ first_0(LvalueRef::bind(v.as_pointer()),)? }), 0).write(5_u8);
     assert!((((elem!(p, 0).read()) as i32) == 5));
-    assert!((((elem!(({ first_0(LvalueRef::bind(v.as_pointer()),) }), 2).read()) as i32) == 1));
-    return 0;
+    assert!((((elem!(({ first_0(LvalueRef::bind(v.as_pointer()),)? }), 2).read()) as i32) == 1));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

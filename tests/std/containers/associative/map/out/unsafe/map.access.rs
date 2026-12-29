@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut m: Map<i32, (i32, Vec<libc::c_char>)> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     let mut key: i32 = 1;
@@ -17,8 +18,9 @@ pub unsafe fn test_0() {
             == (('\0' as libc::c_char) as i32))
     );
     assert!((((m).len()) == (1_usize)));
+    Ok(())
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut m: Map<i32, (i32, Vec<libc::c_char>)> = Map::new();
     let _dtor_m = DestroyGuard::new(&raw mut m);
     assert!((((*(m).subscript_move((&mut (1)), || vec![0])).len() - 1) == (0_usize)));
@@ -27,16 +29,17 @@ pub unsafe fn test_1() {
             == (('\0' as libc::c_char) as i32))
     );
     assert!((((m).len()) == (1_usize)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    test_1();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    test_1()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

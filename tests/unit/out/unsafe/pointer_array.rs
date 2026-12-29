@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -15,7 +16,7 @@ use std::rc::Rc;
 pub struct StackArray {
     pub arr: [*mut i32; 3],
 }
-pub unsafe fn IncrementAll_0(s: LvalueRef<StackArray>) {
+pub unsafe fn IncrementAll_0(s: LvalueRef<StackArray>) -> Result<(), Exc> {
     let s = (s.as_ptr() as *mut StackArray);
     {
         let mut i: i32 = 0;
@@ -26,14 +27,15 @@ pub unsafe fn IncrementAll_0(s: LvalueRef<StackArray>) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 0;
     let mut s: StackArray = StackArray {
         arr: [
@@ -42,8 +44,8 @@ unsafe fn main_0() -> i32 {
             (&mut x as *mut i32),
         ],
     };
-    IncrementAll_0(LvalueRef::bind(&mut s));
+    IncrementAll_0(LvalueRef::bind(&mut s))?;
     assert!(((x) == (3)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

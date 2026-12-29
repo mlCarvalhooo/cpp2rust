@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,19 +8,20 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn next_0() -> i32 {
-    return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_1)).prefix_inc());
+pub unsafe fn next_0() -> Result<i32, Exc> {
+    return Ok((*(*std::cell::LazyCell::force_mut(&mut *&raw mut counter_1)).prefix_inc()));
 }
 static mut counter_1: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 0 });
-pub unsafe fn marker_2(mut tag: u8) -> u8 {
-    return ((((tag as i32) << (3)) | (2)) as u8);
+pub unsafe fn marker_2(mut tag: u8) -> Result<u8, Exc> {
+    return Ok(((((tag as i32) << (3)) | (2)) as u8));
 }
-pub static mut signature_3: std::cell::LazyCell<[u8; 3]> =
-    std::cell::LazyCell::new(|| unsafe { [marker_2(1_u8), 4_u8, (('B' as libc::c_char) as u8)] });
+pub static mut signature_3: std::cell::LazyCell<[u8; 3]> = std::cell::LazyCell::new(|| unsafe {
+    [marker_2(1_u8).unwrap(), 4_u8, (('B' as libc::c_char) as u8)]
+});
 pub static mut single_4: std::cell::LazyCell<u8> =
-    std::cell::LazyCell::new(|| unsafe { marker_2(2_u8) });
+    std::cell::LazyCell::new(|| unsafe { marker_2(2_u8).unwrap() });
 pub static mut from_call_5: std::cell::LazyCell<i32> =
-    std::cell::LazyCell::new(|| unsafe { next_0() });
+    std::cell::LazyCell::new(|| unsafe { next_0().unwrap() });
 pub static mut depends_on_call_6: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe {
     ((*std::cell::LazyCell::force_mut(&mut *&raw mut from_call_5)) + (1))
 });
@@ -41,7 +43,11 @@ impl Ctor {
 }
 impl Default for Ctor {
     fn default() -> Self {
-        unsafe { Ctor { v: next_0() } }
+        unsafe {
+            Ctor {
+                v: next_0().expect("unsupported exception"),
+            }
+        }
     }
 }
 pub static mut default_ctor_7: std::cell::LazyCell<Ctor> =
@@ -88,12 +94,13 @@ pub struct Holder {
     __empty: u8,
 }
 pub static mut member_10: std::cell::LazyCell<i32> =
-    std::cell::LazyCell::new(|| unsafe { next_0() });
-pub unsafe fn local_static_12() -> i32 {
-    return ((*std::cell::LazyCell::force_mut(&mut *&raw mut once_13))
-        + ((*std::cell::LazyCell::force_mut(&mut *&raw mut local_ctor_14)).v));
+    std::cell::LazyCell::new(|| unsafe { next_0().unwrap() });
+pub unsafe fn local_static_12() -> Result<i32, Exc> {
+    return Ok(((*std::cell::LazyCell::force_mut(&mut *&raw mut once_13))
+        + ((*std::cell::LazyCell::force_mut(&mut *&raw mut local_ctor_14)).v)));
 }
-static mut once_13: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { next_0() });
+static mut once_13: std::cell::LazyCell<i32> =
+    std::cell::LazyCell::new(|| unsafe { next_0().expect("unsupported exception") });
 static mut local_ctor_14: std::cell::LazyCell<Ctor> = std::cell::LazyCell::new(|| unsafe {
     {
         let mut __v: Ctor = ZeroInitialization::zero_init();
@@ -113,8 +120,10 @@ impl Singleton {
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
     }
-    pub unsafe fn instance() -> LvalueRef<Singleton> {
-        return LvalueRef::bind(&mut (*std::cell::LazyCell::force_mut(&mut *&raw mut s_15)));
+    pub unsafe fn instance() -> Result<LvalueRef<Singleton>, Exc> {
+        return Ok(LvalueRef::bind(
+            &mut (*std::cell::LazyCell::force_mut(&mut *&raw mut s_15)),
+        ));
     }
 }
 impl Default for Singleton {
@@ -127,10 +136,10 @@ static mut s_15: std::cell::LazyCell<Singleton> =
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(
         (((*std::cell::LazyCell::force_mut(&mut *&raw mut signature_3))[(0) as usize] as i32)
             == (10))
@@ -158,20 +167,20 @@ unsafe fn main_0() -> i32 {
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut member_10)) == (3)));
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut inline_member_11)).v) == (5)));
-    assert!(((local_static_12()) == (7)));
-    assert!(((local_static_12()) == (7)));
-    (*((Singleton::instance()).as_ptr() as *mut Singleton))
+    assert!(((local_static_12()?) == (7)));
+    assert!(((local_static_12()?) == (7)));
+    (*((Singleton::instance()?).as_ptr() as *mut Singleton))
         .hits
         .postfix_inc();
-    (*((Singleton::instance()).as_ptr() as *mut Singleton))
+    (*((Singleton::instance()?).as_ptr() as *mut Singleton))
         .hits
         .postfix_inc();
-    assert!((((*((Singleton::instance()).as_ptr() as *mut Singleton)).hits) == (2)));
+    assert!((((*((Singleton::instance()?).as_ptr() as *mut Singleton)).hits) == (2)));
     assert!(
-        (((Singleton::instance()).as_ptr() as *mut Singleton)
-            == ((Singleton::instance()).as_ptr() as *mut Singleton))
+        (((Singleton::instance()?).as_ptr() as *mut Singleton)
+            == ((Singleton::instance()?).as_ptr() as *mut Singleton))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const signature_3);

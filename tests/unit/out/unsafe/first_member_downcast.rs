@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,10 +22,10 @@ pub struct derived {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut d: *mut derived = (c_malloc((::std::mem::size_of::<derived>())) as *mut derived);
     assert!((!((d).is_null())));
     (*d).head.kind = 3;
@@ -39,6 +40,6 @@ unsafe fn main_0() -> i32 {
     (*b).kind = 4;
     assert!((((*d).head.kind) == (4)));
     c_free((back as *mut ::libc::c_void));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

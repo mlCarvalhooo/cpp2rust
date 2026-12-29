@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,9 +21,9 @@ pub struct Entry {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let table: Value<Box<[Entry]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         Entry {
             bits: 1_u8,
@@ -57,7 +59,7 @@ fn main_0() -> i32 {
         },
     ])));
     let mut table_size: usize = 4_usize;
-    {
+    _ = {
         let mut __tmp_0 = { (table.decay().offset(table_size)).to_any() };
         (__tmp_0).memcpy(
             &((table.decay().offset(0)).to_any()),
@@ -81,6 +83,6 @@ fn main_0() -> i32 {
         ((({ (*table.borrow())[(7) as usize].bits } as i32) == 4)
             && (({ (*table.borrow())[(7) as usize].value } as i32) == 17476))
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

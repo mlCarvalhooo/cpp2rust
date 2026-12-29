@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -72,11 +74,11 @@ pub struct Outer {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let ex: Value<Outer> = <Value<Outer>>::default();
-    {
+    _ = {
         let mut __tmp_0 = { (ex.as_pointer()).to_any() };
         (__tmp_0).memset((0) as u8, (144usize));
         ((__tmp_0).clone())
@@ -100,6 +102,6 @@ fn main_0() -> i32 {
         .with(|__s| __s.code) as i32)
             == 2)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -192,17 +193,18 @@ impl Default for Tracked {
         unsafe { Tracked { copied_from: 0 } }
     }
 }
-pub unsafe fn touch_1(mut t: *const Tracked) {
+pub unsafe fn touch_1(mut t: *const Tracked) -> Result<(), Exc> {
     (*(&raw const (*t).copied_from).cast_mut()).prefix_inc();
+    Ok(())
 }
-pub unsafe fn by_value_2(c: ParameterObject<Counted>) -> i32 {
+pub unsafe fn by_value_2(c: ParameterObject<Counted>) -> Result<i32, Exc> {
     let c = (c.as_ptr() as *mut Counted);
-    return (*c).v;
+    return Ok((*c).v);
 }
-pub unsafe fn make_3(__return: *mut Counted, mut v: i32) {
+pub unsafe fn make_3(__return: *mut Counted, mut v: i32) -> Result<(), Exc> {
     object!(c, Counted::constructor_1(v));
     Counted::constructor_2(__return, LvalueRef::bind(&c));
-    return;
+    return Ok(());
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -256,10 +258,10 @@ impl Derived {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(a, Counted::constructor_1(1));
     object!(b, Counted::constructor_2(LvalueRef::bind(&a)));
     object!(c, Counted::constructor_2(LvalueRef::bind(&a)));
@@ -270,16 +272,16 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_2: Counted = ZeroInitialization::zero_init());
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_2,
                     Counted::constructor_2(&raw mut __tmp_2, LvalueRef::bind(&a))
                 );
-                by_value_2(ParameterObject::bind(&mut __tmp_2))
+                by_value_2(ParameterObject::bind(&mut __tmp_2))?
             }) == (1))
         )
     };
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (4)));
-    object!(e, (Counted), |e| make_3(e, 5,));
+    object!(e, (Counted), |e| make_3(e, 5,)?);
     assert!(((e.v) == (5)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (5)));
     object!(f, Counted::constructor_1(6));
@@ -334,7 +336,7 @@ unsafe fn main_0() -> i32 {
     assert!(((t1.copied_from) == (2)));
     let ct: Tracked = <Tracked>::default();
     object!(t3, Tracked::constructor_2(LvalueRef::bind(&ct)));
-    touch_1((&ct as *const Tracked));
+    touch_1((&ct as *const Tracked))?;
     assert!(((ct.copied_from) == (2)));
     let mut before: i32 = (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0));
     object!(der, Derived::constructor_1());
@@ -400,7 +402,7 @@ unsafe fn main_0() -> i32 {
         ((((*(temps).element((0_usize))).v) == (30))
             && ((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == ((before) + (3))))
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Self>,)> for Counted {
     unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Self>,)) {

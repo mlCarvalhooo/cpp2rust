@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -45,7 +46,7 @@ pub static mut static_holds_padded_2: std::cell::LazyCell<
 pub static mut static_padded_array_3: std::cell::LazyCell<
     [p6_2_zero_initialized_padding_Padded; 2],
 > = std::cell::LazyCell::new(|| unsafe { [<p6_2_zero_initialized_padding_Padded>::default(); 2] });
-pub unsafe fn check_zero_bytes_4(mut bytes: *const u8, mut size: u64) {
+pub unsafe fn check_zero_bytes_4(mut bytes: *const u8, mut size: u64) -> Result<(), Exc> {
     {
         let mut i: u64 = 0_u64;
         'loop_: while ((i) < (size)) {
@@ -55,50 +56,51 @@ pub unsafe fn check_zero_bytes_4(mut bytes: *const u8, mut size: u64) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
-pub unsafe fn test_5() {
+pub unsafe fn test_5() -> Result<(), Exc> {
     check_zero_bytes_4(
         ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut static_padded_0))
             as *mut p6_2_zero_initialized_padding_Padded) as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_Padded>() as u64),
-    );
+    )?;
     check_zero_bytes_4(
         ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut static_tail_padded_1))
             as *mut p6_2_zero_initialized_padding_TailPadded) as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_TailPadded>() as u64),
-    );
+    )?;
     check_zero_bytes_4(
         ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut static_holds_padded_2))
             as *mut p6_2_zero_initialized_padding_HoldsPadded) as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_HoldsPadded>() as u64),
-    );
+    )?;
     ({
         let _bytes: *const u8 =
             ((&raw mut (*std::cell::LazyCell::force_mut(&mut *&raw mut static_padded_array_3))
                 as *mut [p6_2_zero_initialized_padding_Padded; 2]) as *const u8);
         let _size: u64 =
             (::std::mem::size_of::<[p6_2_zero_initialized_padding_Padded; 2]>() as u64);
-        check_zero_bytes_4(_bytes, _size)
+        check_zero_bytes_4(_bytes, _size)?
     });
     let mut value_padded: p6_2_zero_initialized_padding_Padded =
         <p6_2_zero_initialized_padding_Padded>::default();
     check_zero_bytes_4(
         ((&mut value_padded as *mut p6_2_zero_initialized_padding_Padded) as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_Padded>() as u64),
-    );
+    )?;
     let mut value_holds_padded: p6_2_zero_initialized_padding_HoldsPadded =
         <p6_2_zero_initialized_padding_HoldsPadded>::default();
     check_zero_bytes_4(
         ((&mut value_holds_padded as *mut p6_2_zero_initialized_padding_HoldsPadded) as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_HoldsPadded>() as u64),
-    );
+    )?;
     let mut heap_padded: *mut p6_2_zero_initialized_padding_Padded =
         (Box::leak(Box::new(<p6_2_zero_initialized_padding_Padded>::default()))
             as *mut p6_2_zero_initialized_padding_Padded);
     check_zero_bytes_4(
         (heap_padded as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_Padded>() as u64),
-    );
+    )?;
     {
         let __p = heap_padded;
         if !__p.is_null() {
@@ -112,23 +114,24 @@ pub unsafe fn test_5() {
     check_zero_bytes_4(
         (heap_tail_padded as *const u8),
         (::std::mem::size_of::<p6_2_zero_initialized_padding_TailPadded>() as u64),
-    );
+    )?;
     {
         let __p = heap_tail_padded;
         if !__p.is_null() {
             ::std::mem::drop(Box::from_raw(__p))
         }
     };
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_5();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_5()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const static_padded_0);

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_stat_0() {
+pub fn test_stat_0() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stat_test.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -16,7 +18,7 @@ pub fn test_stat_0() {
         None => Ptr::null(),
     };
     assert!((!((fp).is_null())));
-    match (Ptr::<i8>::from_string_literal(b"hello"))
+    _ = match (Ptr::<i8>::from_string_literal(b"hello"))
         .with_c_bytes(|__bytes| (fp).with_mut(|__f| __f.write(__bytes)) == __bytes.len())
     {
         true => 0,
@@ -47,15 +49,16 @@ pub fn test_stat_0() {
     );
     assert!(({ (*st.borrow()).st_size } == (5 as ::libc::off_t)));
     assert!(((field_ptr!((st.as_pointer()), st_mtime).read()) > (0 as ::libc::time_t)));
-    match (path).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+    _ = match (path).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
         Ok(()) => 0,
         Err(__e) => {
             libcc2rs::cpp2rust_errno().write(__e as i32);
             -1
         }
     };
+    Ok(())
 }
-pub fn test_fstat_1() {
+pub fn test_fstat_1() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_fstat_test.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -65,13 +68,13 @@ pub fn test_fstat_1() {
         None => Ptr::null(),
     };
     assert!((!((fp).is_null())));
-    match (Ptr::<i8>::from_string_literal(b"hello world"))
+    _ = match (Ptr::<i8>::from_string_literal(b"hello world"))
         .with_c_bytes(|__bytes| (fp).with_mut(|__f| __f.write(__bytes)) == __bytes.len())
     {
         true => 0,
         false => -1,
     };
-    0;
+    _ = 0;
     let mut fd: i32 = (fp).with(|__f| __f.fd);
     let st: Value<libcc2rs::Stat> = Rc::new(RefCell::new(Default::default()));
     assert!(
@@ -98,15 +101,16 @@ pub fn test_fstat_1() {
             __r
         } == 0)
     );
-    match (path).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
+    _ = match (path).with_c_bytes(|__path| nix::unistd::unlink(__path)) {
         Ok(()) => 0,
         Err(__e) => {
             libcc2rs::cpp2rust_errno().write(__e as i32);
             -1
         }
     };
+    Ok(())
 }
-pub fn test_st_mtime_access_2() {
+pub fn test_st_mtime_access_2() -> Result<(), Exc> {
     let st: Value<libcc2rs::Stat> = Rc::new(RefCell::new(Default::default()));
     let mut sp: Ptr<libcc2rs::Stat> = (st.as_pointer());
     field_ptr!((st.as_pointer()), st_mtime).write((5 as ::libc::time_t));
@@ -134,15 +138,16 @@ pub fn test_st_mtime_access_2() {
     assert!(((mtime.read()) == (11 as ::libc::time_t)));
     let mut copy: ::libc::time_t = (field_ptr!((sp), st_mtime).read());
     assert!((copy == (11 as ::libc::time_t)));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_stat_0() });
-    ({ test_fstat_1() });
-    ({ test_st_mtime_access_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_stat_0()? });
+    ({ test_fstat_1()? });
+    ({ test_st_mtime_access_2()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

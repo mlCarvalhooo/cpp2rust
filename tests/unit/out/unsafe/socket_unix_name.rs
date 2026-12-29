@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,9 +8,9 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn check_name_0(mut fd: i32, mut path: *const libc::c_char) {
+pub unsafe fn check_name_0(mut fd: i32, mut path: *const libc::c_char) -> Result<(), Exc> {
     let mut full: libc::sockaddr_storage = std::mem::zeroed();
-    {
+    _ = {
         let mut __tmp_0 = { ((&mut full as *mut libc::sockaddr_storage) as *mut ::libc::c_void) };
         let byte_0 = (__tmp_0) as *mut u8;
         for offset in 0..(::std::mem::size_of::<libc::sockaddr_storage>()) {
@@ -91,7 +92,7 @@ pub unsafe fn check_name_0(mut fd: i32, mut path: *const libc::c_char) {
         {
             'for_body: {
                 let mut out: [u8; 136] = [0_u8; 136];
-                {
+                _ = {
                     let mut __tmp_2 = { (out.as_mut_ptr() as *mut ::libc::c_void) };
                     let byte_0 = (__tmp_2) as *mut u8;
                     for offset in 0..(::std::mem::size_of::<[u8; 136]>()) {
@@ -148,19 +149,20 @@ pub unsafe fn check_name_0(mut fd: i32, mut path: *const libc::c_char) {
             i.prefix_inc();
         }
     }
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut fd: i32 = libc::socket((1), (libc::SOCK_DGRAM), (0));
     assert!(((fd) >= (0)));
-    check_name_0(fd, std::ptr::null());
+    check_name_0(fd, std::ptr::null())?;
     let mut addr: libc::sockaddr_storage = std::mem::zeroed();
-    {
+    _ = {
         let mut __tmp_4 = { ((&mut addr as *mut libc::sockaddr_storage) as *mut ::libc::c_void) };
         let byte_0 = (__tmp_4) as *mut u8;
         for offset in 0..(::std::mem::size_of::<libc::sockaddr_storage>()) {
@@ -179,7 +181,7 @@ unsafe fn main_0() -> i32 {
     );
     let mut un: *mut libc::sockaddr_un =
         ((&mut addr as *mut libc::sockaddr_storage) as *mut libc::sockaddr_un);
-    {
+    _ = {
         let mut __tmp_5 = { ((*un).sun_path.as_mut_ptr() as *mut ::libc::c_void) };
         if (::std::mem::size_of::<[libc::c_char; 17]>()) != 0 {
             ::std::ptr::copy_nonoverlapping(
@@ -199,9 +201,9 @@ unsafe fn main_0() -> i32 {
                 as libc::socklen_t)
         )) == (0))
     );
-    check_name_0(fd, ((*un).sun_path.as_mut_ptr()).cast_const());
+    check_name_0(fd, ((*un).sun_path.as_mut_ptr()).cast_const())?;
     assert!(((libc::close((fd))) == (0)));
     assert!(((libc::unlink((((*un).sun_path.as_mut_ptr()).cast_const()))) == (0)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

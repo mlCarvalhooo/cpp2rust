@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,16 +17,16 @@ pub struct p1_as_const_Counter {
     pub value: i32,
 }
 impl p1_as_const_Counter {
-    pub unsafe fn get_1(this: LvalueRef<Self>) -> i32 {
+    pub unsafe fn get_1(this: LvalueRef<Self>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut p1_as_const_Counter);
-        return (((*this).value) + (1));
+        return Ok((((*this).value) + (1)));
     }
-    pub unsafe fn get_2(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn get_2(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p1_as_const_Counter);
-        return (*this).value;
+        return Ok((*this).value);
     }
 }
-pub unsafe fn test_0() {
+pub unsafe fn test_0() -> Result<(), Exc> {
     let mut number: i32 = 3;
     let ref_: *const i32 = &number;
     assert!(((ref_) == ((&mut number as *mut i32).cast_const())));
@@ -35,17 +36,18 @@ pub unsafe fn test_0() {
     let mut pointer: *mut i32 = (&mut number as *mut i32);
     assert!(((pointer) == (&mut number as *mut i32)));
     let mut counter: p1_as_const_Counter = p1_as_const_Counter { value: 5 };
-    assert!(((p1_as_const_Counter::get_2(LvalueRef::bind(&raw const counter),)) == (5)));
-    assert!(((p1_as_const_Counter::get_1(LvalueRef::bind(&raw mut counter),)) == (6)));
+    assert!(((p1_as_const_Counter::get_2(LvalueRef::bind(&raw const counter),)?) == (5)));
+    assert!(((p1_as_const_Counter::get_1(LvalueRef::bind(&raw mut counter),)?) == (6)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_0();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_0()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

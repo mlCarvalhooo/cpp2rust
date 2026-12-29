@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut b1: u8 = 1_u8;
     let mut ushift1: u32 = 3_u32;
     let mut shl1: u8 = (((b1) as u32) << (ushift1)) as u8;
@@ -22,12 +23,12 @@ unsafe fn main_0() -> i32 {
     let mut shr1: u8 = (((shl1) as u32) >> (ushift2)) as u8;
     assert!(((shr1) == ((2) as u8)));
     let mut ushift3: u32 = 5_u32;
-    {
+    _ = {
         (b1) = (((b1) as u32) << (ushift3)) as u8;
     };
     assert!(((b1) == ((32) as u8)));
     let mut ushift4: u32 = 3_u32;
-    {
+    _ = {
         (b1) = (((b1) as u32) >> (ushift4)) as u8;
     };
     assert!(((b1) == ((4) as u8)));
@@ -42,13 +43,13 @@ unsafe fn main_0() -> i32 {
     let mut shr2: u8 = (((b2) as u32) >> (ushift6)) as u8;
     assert!(((shr2) == ((0) as u8)));
     let mut ushift7: u32 = 9_u32;
-    {
+    _ = {
         (b2) = (((b2) as u32) << (ushift7)) as u8;
     };
     assert!(((b2) == ((0) as u8)));
     let mut b3: u8 = 129_u8;
     let mut ushift8: u32 = 8_u32;
-    {
+    _ = {
         (b3) = (((b3) as u32) >> (ushift8)) as u8;
     };
     assert!(((b3) == ((0) as u8)));
@@ -60,7 +61,7 @@ unsafe fn main_0() -> i32 {
     let mut shl5: u8 = (((b4) as u32) << (lshift)) as u8;
     assert!(((shl5) == ((0) as u8)));
     let mut b5: u8 = 1_u8;
-    {
+    _ = {
         ({
             ({
                 (b5) = (((b5) as u32) << (ushift3)) as u8;
@@ -74,6 +75,6 @@ unsafe fn main_0() -> i32 {
         }
     };
     assert!(((b5) == ((16) as u8)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

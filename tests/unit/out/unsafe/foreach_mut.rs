@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v1, (CxxVector<i32>), |v1| Constructor::construct((v1), ()));
     CxxVector::push_back((&mut v1).bind_lvalue(), (1));
     CxxVector::push_back((&mut v1).bind_lvalue(), (2));
@@ -135,6 +136,6 @@ unsafe fn main_0() -> i32 {
         }
     }
     assert!(((sum) == (168)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

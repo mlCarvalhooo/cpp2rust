@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,13 +21,13 @@ pub struct pair {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut x: i32 = 0_i32;
     x = (x + 1);
     let mut p: pair = <pair>::default();
     p = pair { a: 1, b: (p.a + 1) };
-    return (x + p.b);
+    return Ok((x + p.b));
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn first_nonnull_0(count: i32, __args: Box<[VaArg]>) -> i32 {
+pub fn first_nonnull_0(count: i32, __args: Box<[VaArg]>) -> Result<i32, Exc> {
     let __args: Value<Box<[VaArg]>> = Rc::new(RefCell::new(__args.into()));
     let count: Value<i32> = Rc::new(RefCell::new(count));
     let ap: Value<Ptr<VaArg>> = Rc::new(RefCell::new(Ptr::<VaArg>::default()));
@@ -25,20 +27,20 @@ pub fn first_nonnull_0(count: i32, __args: Box<[VaArg]>) -> i32 {
             i.postfix_inc();
         }
     };
-    return result;
+    return Ok(result);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let x: Value<i32> = Rc::new(RefCell::new(42));
     assert!(
         (({
             first_nonnull_0(
                 2,
                 Box::new([(AnyPtr::default()).into(), (x.as_pointer()).into()]),
-            )
+            )?
         }) == 42)
     );
     assert!(
@@ -50,10 +52,10 @@ fn main_0() -> i32 {
                     (AnyPtr::default()).into(),
                     (x.as_pointer()).into(),
                 ]),
-            )
+            )?
         }) == 42)
     );
-    assert!((({ first_nonnull_0(1, Box::new([(AnyPtr::default()).into(),])) }) == -1_i32));
-    return 0;
+    assert!((({ first_nonnull_0(1, Box::new([(AnyPtr::default()).into(),]))? }) == -1_i32));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -18,11 +19,11 @@ pub struct Point {
     pub x: i32,
     pub y: f64,
 }
-pub unsafe fn take_1(mut value: i32, mut seen: *mut i32) -> i32 {
+pub unsafe fn take_1(mut value: i32, mut seen: *mut i32) -> Result<i32, Exc> {
     (*seen) = value;
-    return value;
+    return Ok(value);
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut x: i32 = 0;
     let mut old: i32 = x.postfix_inc();
     assert!((((old) == (0)) && ((x) == (1))));
@@ -72,7 +73,7 @@ pub unsafe fn test_2() {
     let mut q_old: *mut i32 = (*qq).postfix_inc();
     assert!((((q_old) == (a.as_mut_ptr())) && ((q) == (a.as_mut_ptr().offset((1) as isize)))));
     let mut seen: i32 = 0;
-    let mut passed: i32 = take_1(x.postfix_inc(), (&mut seen as *mut i32));
+    let mut passed: i32 = take_1(x.postfix_inc(), (&mut seen as *mut i32))?;
     assert!(((((passed) == (4)) && ((seen) == (4))) && ((x) == (5))));
     let mut sum: i32 = 0;
     {
@@ -85,8 +86,9 @@ pub unsafe fn test_2() {
         }
     }
     assert!(((sum) == (3)));
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut n: i32 = 3;
     let mut iterations: i32 = 0;
     'loop_: while (n.postfix_dec() != 0) {
@@ -115,17 +117,18 @@ pub unsafe fn test_3() {
     assert!((((last) == (3)) && ((p) == (a.as_mut_ptr().offset((1) as isize)))));
     let mut q: *mut i32 = p.postfix_dec();
     assert!((((q) == (a.as_mut_ptr().offset((1) as isize))) && ((p) == (a.as_mut_ptr()))));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_2();
-    test_3();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_2()?;
+    test_3()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const global_counter_0);

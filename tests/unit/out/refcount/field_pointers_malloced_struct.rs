@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,21 +21,21 @@ pub struct S {
     #[offset(8)]
     pub c: i32,
 }
-pub fn bump_0(mut s: Ptr<S>) -> i32 {
+pub fn bump_0(mut s: Ptr<S>) -> Result<i32, Exc> {
     {
         field!(s, b).with_mut(|__v| *__v = *__v + 10)
     };
-    return s.with(|__s| __s.b);
+    return Ok(s.with(|__s| __s.b));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut s: Ptr<S> = libcc2rs::c_calloc((1_usize), (12usize)).reinterpret_cast::<S>();
     assert!((!((s).is_null())));
     field!(s, b).write(1);
-    let __rhs = ({ bump_0((s).clone()) });
+    let __rhs = ({ bump_0((s).clone())? });
     field!(s, a).write(__rhs);
     assert!((s.with(|__s| __s.a) == 11));
     assert!((s.with(|__s| __s.b) == 11));
@@ -67,7 +69,7 @@ fn main_0() -> i32 {
         }),
     );
     assert!(((s.with(|__s| __s.c) == 99) && (y == 99)));
-    let __rhs = ({ bump_0((s).clone()) });
+    let __rhs = ({ bump_0((s).clone())? });
     {
         field!(s, a).with_mut(|__v| *__v = *__v + __rhs)
     };
@@ -76,6 +78,6 @@ fn main_0() -> i32 {
             && (s.with(|__s| __s.c) == 99))
     );
     libcc2rs::c_free(((s).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

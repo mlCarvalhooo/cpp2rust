@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut special: *const libc::c_char =
         c"\x07\x08\t\n\x0b\x0c\r !\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~\xff".as_ptr();
     {
@@ -33,7 +34,7 @@ unsafe fn main_0() -> i32 {
             i.postfix_inc();
         }
     }
-    return 0;
+    return Ok(0);
 }
 static mut expected_0: std::cell::LazyCell<[libc::c_char; 41]> =
     std::cell::LazyCell::new(|| unsafe {

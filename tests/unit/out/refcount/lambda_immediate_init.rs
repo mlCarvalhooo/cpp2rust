@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,8 +8,8 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn pick_0(mut x: i32) -> i32 {
-    return x;
+pub fn pick_0(mut x: i32) -> Result<i32, Exc> {
+    return Ok(x);
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -31,12 +33,13 @@ impl Default for S {
             S {
                 j: 10,
                 k: (({
-                    FnPtr::<fn() -> i32>::new(|| -> i32 {
+                    FnPtr::<fn() -> Result<i32, Exc>>::new(|| -> Result<i32, Exc> {
                         {
-                            return 3;
+                            return Ok(3);
                         }
                     })
                     .call()
+                    .expect("unsupported exception")
                 }) + 1),
             }
         }
@@ -45,7 +48,7 @@ impl Default for S {
 thread_local!(
     pub static g_1: Value<i32> = Rc::new(RefCell::new(
         ({
-            FnPtr::<fn() -> i32>::new(|| -> i32 {
+            FnPtr::<fn() -> Result<i32, Exc>>::new(|| -> Result<i32, Exc> {
                 {
                     let mut s: i32 = 0;
                     {
@@ -57,33 +60,34 @@ thread_local!(
                             i.postfix_inc();
                         }
                     }
-                    return s;
+                    return Ok(s);
                 }
             })
             .call()
+            .unwrap()
         }),
     ));
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(
         (({
             pick_0(
                 ({
-                    FnPtr::<fn() -> i32>::new(|| -> i32 {
+                    FnPtr::<fn() -> Result<i32, Exc>>::new(|| -> Result<i32, Exc> {
                         {
-                            return 237;
+                            return Ok(237);
                         }
                     })
-                    .call()
+                    .call()?
                 }),
-            )
+            )?
         }) == 237)
     );
-    assert!((({ pick_0(1,) }) == 1));
+    assert!((({ pick_0(1,)? }) == 1));
     let mut s: S = <S>::default();
     assert!((s.k == 4));
     assert!((g_1.with(|rc| *rc.borrow()) == 10));
@@ -93,16 +97,16 @@ fn main_0() -> i32 {
             {
                 let a: Ptr<i32> = a.as_pointer();
             },
-            || -> i32 {
+            || -> Result<i32, Exc> {
                 a.with_mut(|__v| __v.postfix_inc());
-                return ((a.read()) * 10);
+                return Ok(((a.read()) * 10));
             }
         )
-        .call()
+        .call()?
     });
     assert!((c == 30));
     assert!(({ ((*a.borrow()) == 3) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = g_1.with(|_| ());

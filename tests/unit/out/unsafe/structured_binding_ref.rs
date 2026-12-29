@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,18 +18,18 @@ pub struct Triple {
     pub b: bool,
     pub c: i32,
 }
-pub unsafe fn sum_0(t: LvalueRef<Const<Triple>>) -> i32 {
+pub unsafe fn sum_0(t: LvalueRef<Const<Triple>>) -> Result<i32, Exc> {
     let t = (t.as_ptr() as *const Triple);
     let __decomp_1: *const Triple = t;
-    return ((((*__decomp_1).a) + (if (*__decomp_1).b { 1 } else { 0 })) + ((*__decomp_1).c));
+    return Ok(((((*__decomp_1).a) + (if (*__decomp_1).b { 1 } else { 0 })) + ((*__decomp_1).c)));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut t: Triple = Triple {
         a: 10,
         b: false,
@@ -48,7 +49,7 @@ unsafe fn main_0() -> i32 {
     assert!((((*__decomp_3).a) == (12)));
     assert!(((*__decomp_3).b));
     assert!((((*__decomp_3).c) == (30)));
-    assert!(((sum_0(LvalueRef::bind(&t),)) == (43)));
-    return 0;
+    assert!(((sum_0(LvalueRef::bind(&t),)?) == (43)));
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

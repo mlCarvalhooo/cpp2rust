@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -30,9 +32,9 @@ pub struct Reading {
     pub raw_: i32,
 }
 impl Reading {
-    pub fn to_i64(this: LvalueRef<Const<Self>>) -> i64 {
+    pub fn to_i64(this: LvalueRef<Const<Self>>) -> Result<i64, Exc> {
         let this = this.const_cast();
-        return ((this.with(|__s| __s.raw_) as i64) * 10_i64);
+        return Ok(((this.with(|__s| __s.raw_) as i64) * 10_i64));
     }
 }
 #[derive(TypeTraits)]
@@ -93,9 +95,9 @@ impl Entry {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let src: Value<Box<[u32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1_u32, 2_u32, 3_u32])));
     object!(mut v1, (CxxVector<u32>), |v1| CxxVector::construct_range(
         (v1),
@@ -226,7 +228,7 @@ fn main_0() -> i32 {
                     == 30)
         })
     );
-    {
+    _ = {
         temporary!(__tmp_8: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_7: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_6: Value<RandomAccessIterator<(Value<i32>, Value<i32>)> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
@@ -334,7 +336,7 @@ fn main_0() -> i32 {
             && (({ (*v10.borrow()).element((1_usize)) }).with(|__s| __s.seen) == 3))
             && ({ (*counters.borrow())[(1) as usize].hits } == 3))
     );
-    {
+    _ = {
         temporary!(__tmp_9: Value<RandomAccessIterator<Observer> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         CxxVector::insert_iterators(
             (v10.as_pointer()).bind_lvalue(),
@@ -400,7 +402,7 @@ fn main_0() -> i32 {
             .read())
                 == 31))
     );
-    return 0;
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<i32>,)> for Degrees {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<i32>,)) {
@@ -447,7 +449,9 @@ impl Constructor<(RvalueRef<Self>,)> for Degrees {
 impl ConversionFunction<i64> for Reading {
     fn convert(__return: Ptr<i64>, from: RvalueRef<Self>) {
         let from = from.as_pointer();
-        __return.write(({ Self::to_i64(LvalueRef::bind((from).clone())) }));
+        __return.write(
+            ({ Self::to_i64(LvalueRef::bind((from).clone())).expect("unsupported exception") }),
+        );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Observer {

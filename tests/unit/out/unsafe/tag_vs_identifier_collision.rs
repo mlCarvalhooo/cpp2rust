@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -53,20 +54,20 @@ pub struct Outer {
 pub struct Inner_struct {
     pub typedef_field: i32,
 }
-pub unsafe fn is_active_0(mut w: *mut widget) -> i32 {
-    return ((((*w).mode as u32) == ((widget_enum_MODE_ACTIVE as i32) as u32)) as i32);
+pub unsafe fn is_active_0(mut w: *mut widget) -> Result<i32, Exc> {
+    return Ok(((((*w).mode as u32) == ((widget_enum_MODE_ACTIVE as i32) as u32)) as i32));
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut w: widget = <widget>::default();
     w.id = 7;
     w.mode = widget_enum_MODE_ACTIVE;
-    assert!((is_active_0((&mut w as *mut widget),) != 0));
+    assert!((is_active_0((&mut w as *mut widget),)? != 0));
     w.mode = widget_enum_MODE_DONE;
     assert!(((w.mode as u32) == ((widget_enum_MODE_DONE as i32) as u32)));
     let mut p: point_struct = <point_struct>::default();
@@ -91,6 +92,6 @@ unsafe fn main_0() -> i32 {
     o.field.tag_field = 33;
     assert!(((o.field.tag_field) == (33)));
     assert!(((w.id) == (7)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

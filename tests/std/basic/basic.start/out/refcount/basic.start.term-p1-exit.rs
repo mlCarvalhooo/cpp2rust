@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,13 +21,13 @@ pub struct Tracker {
 impl Tracker {
     pub fn constructor_1(this: Ptr<Self>, mut tag: i32) {
         field!(this, tag).write(tag);
-        printf!(b"construct %d\n", tag);
+        _ = printf!(b"construct %d\n", tag);
     }
 }
 impl Destructible for Tracker {
     fn destroy(this: LvalueRef<Self>) {
         let this = this.as_pointer();
-        printf!(b"destroy %d\n", this.with(|__s| __s.tag));
+        _ = printf!(b"destroy %d\n", this.with(|__s| __s.tag));
     }
 }
 thread_local!(
@@ -43,12 +45,13 @@ thread_local!(
         __static
     };
 );
-pub fn exit_from_nested_call_1() {
-    printf!(b"local static %d\n", {
+pub fn exit_from_nested_call_1() -> Result<(), Exc> {
+    _ = printf!(b"local static %d\n", {
         (*local_static_2.with(Value::clone).borrow()).tag
     });
     object!(automatic, Tracker::constructor_1(3));
     libcc2rs::cpp2rust_exit((0));
+    Ok(())
 }
 thread_local!(
     static local_static_2: Value<Tracker> = {
@@ -67,12 +70,12 @@ thread_local!(
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ exit_from_nested_call_1() });
-    printf!(b"not reached\n");
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ exit_from_nested_call_1()? });
+    _ = printf!(b"not reached\n");
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = global_0.with(|_| ());

@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,20 +8,21 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn less_than_zero_0(mut o: libcc2rs::StrongOrdering) -> i32 {
-    return ((libcc2rs::is_lt((o))) as i32);
+pub unsafe fn less_than_zero_0(mut o: libcc2rs::StrongOrdering) -> Result<i32, Exc> {
+    return Ok(((libcc2rs::is_lt((o))) as i32));
 }
-pub unsafe fn test_1() {
+pub unsafe fn test_1() -> Result<(), Exc> {
     let mut o: libcc2rs::StrongOrdering =
         libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&(1), &(2)));
     let mut a: i32 = ((libcc2rs::is_lt((o))) as i32);
     assert!(((a) == (1)));
-    assert!(((less_than_zero_0(o,)) == (1)));
+    assert!(((less_than_zero_0(o,)?) == (1)));
     assert!((((libcc2rs::is_lt((o))) as i32) == (1)));
     let mut d: i64 = ((libcc2rs::is_gt((o))) as i64);
     assert!(((d) == (0_i64)));
+    Ok(())
 }
-pub unsafe fn test_2() {
+pub unsafe fn test_2() -> Result<(), Exc> {
     let mut less: libcc2rs::PartialOrdering =
         libcc2rs::PartialOrdering::from((libcc2rs::STRONG_ORDERING_LESS));
     let mut equal: libcc2rs::PartialOrdering =
@@ -54,8 +56,9 @@ pub unsafe fn test_2() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
+    Ok(())
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut less: libcc2rs::WeakOrdering =
         libcc2rs::WeakOrdering::from((libcc2rs::STRONG_ORDERING_LESS));
     let mut equal: libcc2rs::WeakOrdering =
@@ -89,8 +92,9 @@ pub unsafe fn test_3() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
+    Ok(())
 }
-pub unsafe fn test_4() {
+pub unsafe fn test_4() -> Result<(), Exc> {
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from((libcc2rs::STRONG_ORDERING_EQUAL));
@@ -114,18 +118,19 @@ pub unsafe fn test_4() {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         }))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_1();
-    test_2();
-    test_3();
-    test_4();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_1()?;
+    test_2()?;
+    test_3()?;
+    test_4()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

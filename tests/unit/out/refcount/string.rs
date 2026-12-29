@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn counted_string_0(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
+pub fn counted_string_0(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) -> Result<(), Exc> {
     let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
@@ -16,21 +18,24 @@ pub fn counted_string_0(__return: Ptr<Vec<i8>>, calls: LvalueRef<i32>) {
         __bytes.push(0);
         __bytes
     });
-    return;
+    return Ok(());
 }
-pub fn counted_ref_1(s: LvalueRef<Vec<i8>>, calls: LvalueRef<i32>) -> LvalueRef<Vec<i8>> {
+pub fn counted_ref_1(
+    s: LvalueRef<Vec<i8>>,
+    calls: LvalueRef<i32>,
+) -> Result<LvalueRef<Vec<i8>>, Exc> {
     let s = s.as_pointer();
     let calls = calls.as_pointer();
     calls.with_mut(|__v| {
         __v.prefix_inc();
     });
-    return LvalueRef::bind((s).clone());
+    return Ok(LvalueRef::bind((s).clone()));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let empty: Value<Vec<i8>> = Rc::new(RefCell::new(vec![0]));
     let _dtor_empty = DestroyGuard::new(&empty);
     assert!(({ (((*empty.borrow()).len() - 1) == 0_usize) }));
@@ -452,9 +457,9 @@ fn main_0() -> i32 {
         __tmp1
     }));
     let _dtor_once = DestroyGuard::new(&once);
-    printf!(b"position: %s %zu\n", (once.decay()), substr_pos);
+    _ = printf!(b"position: %s %zu\n", (once.decay()), substr_pos);
     let mut substr_count: usize = 2_usize;
-    {
+    _ = {
         temporary!(__tmp_1: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
             (*once.borrow_mut()) = (temporary!(
@@ -472,9 +477,9 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(b"count: %s %zu\n", (once.decay()), substr_count);
+    _ = printf!(b"count: %s %zu\n", (once.decay()), substr_count);
     let receiver_calls: Value<i32> = Rc::new(RefCell::new(0));
-    {
+    _ = {
         temporary!(__tmp_4: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         temporary!(__tmp_2: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         {
@@ -486,7 +491,7 @@ fn main_0() -> i32 {
                             counted_string_0(
                                 __tmp_4.as_pointer(),
                                 LvalueRef::bind(receiver_calls.as_pointer()),
-                            )
+                            )?
                         })
                     ),)
                     {
@@ -508,7 +513,7 @@ fn main_0() -> i32 {
             .with_mut(|__v: &mut Vec<i8>| __v.take_chars());
         }
     };
-    printf!(
+    _ = printf!(
         b"receiver: %s %d\n",
         (once.decay()),
         (*receiver_calls.borrow())
@@ -524,7 +529,7 @@ fn main_0() -> i32 {
         counted_ref_1(
             LvalueRef::bind(target.as_pointer()),
             LvalueRef::bind(ref_calls.as_pointer()),
-        )
+        )?
     })
     .as_pointer(),)
     {
@@ -538,7 +543,7 @@ fn main_0() -> i32 {
         counted_ref_1(
             LvalueRef::bind(target.as_pointer()),
             LvalueRef::bind(ref_calls.as_pointer()),
-        )
+        )?
     })
     .as_pointer(),)
     {
@@ -550,12 +555,12 @@ fn main_0() -> i32 {
         }
     }
     .write(('A' as i8));
-    printf!(
+    _ = printf!(
         b"reference receiver: %s %d\n",
         (target.decay()),
         (*ref_calls.borrow())
     );
-    {
+    _ = {
         temporary!(__tmp_7: Value<Vec<i8> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         printf!(
             b"copy: %s\n",
@@ -583,7 +588,7 @@ fn main_0() -> i32 {
             (*__b0).push(0)
         }),
     };
-    printf!(
+    _ = printf!(
         b"element receiver: %s %s %d\n",
         (targets.decay().offset(0).decay()),
         (targets.decay().offset(1).decay()),
@@ -591,7 +596,7 @@ fn main_0() -> i32 {
     );
     let chained: Value<Vec<i8>> = Rc::new(RefCell::new(vec![0]));
     let _dtor_chained = DestroyGuard::new(&chained);
-    {
+    _ = {
         {
             ({
                 (*chained.borrow_mut()) = ({ (*target.borrow()).clone() });
@@ -617,7 +622,7 @@ fn main_0() -> i32 {
             }))
         })
     );
-    {
+    _ = {
         ({
             (*chained.borrow_mut()) = { (*once.borrow_mut()).take_chars() };
         });
@@ -641,7 +646,7 @@ fn main_0() -> i32 {
     }));
     let _dtor_self_ = DestroyGuard::new(&self_);
     let self_ptr: Value<Ptr<Vec<i8>>> = Rc::new(RefCell::new((self_.as_pointer())));
-    {
+    _ = {
         let mut __tmp_9 = { { (*self_.borrow())[0_usize] } };
         self_.with_mut(|__b0| {
             (*__b0).pop();
@@ -649,7 +654,7 @@ fn main_0() -> i32 {
             (*__b0).push(0);
         })
     };
-    {
+    _ = {
         let mut __tmp_10 = { (index!((*self_ptr.borrow()), 1_usize).read()) };
         (*self_ptr.borrow()).with_mut(|__b0| {
             (*__b0).pop();
@@ -664,7 +669,7 @@ fn main_0() -> i32 {
             })
         })
     );
-    {
+    _ = {
         (*self_ptr.borrow()).with_mut(|__b0| {
             (*__b0).pop();
             (*__b0).resize((*__b0).len() + (1_usize), ('c' as i8));
@@ -682,7 +687,7 @@ fn main_0() -> i32 {
         (*__b0).push(0);
         self_.as_pointer()
     });
-    self_ref.with_mut(|__b0| {
+    _ = self_ref.with_mut(|__b0| {
         (*__b0).pop();
         (*__b0).resize((*__b0).len() + (1_usize), ('f' as i8));
         (*__b0).push(0);
@@ -700,7 +705,7 @@ fn main_0() -> i32 {
         __bytes
     }));
     let _dtor_local = DestroyGuard::new(&local);
-    {
+    _ = {
         {
             let mut __tmp_11 = { { (*local.borrow())[0_usize] } };
             local.with_mut(|__b0| {
@@ -715,7 +720,7 @@ fn main_0() -> i32 {
             (*__b0).push(0);
         })
     };
-    {
+    _ = {
         (*local.borrow_mut()) = ({ (*local.borrow()).clone() });
     };
     assert!(
@@ -1028,6 +1033,6 @@ fn main_0() -> i32 {
             }))
         )
     };
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -23,9 +25,9 @@ pub struct derived {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut d: Ptr<derived> = libcc2rs::c_malloc((16usize)).reinterpret_cast::<derived>();
     assert!((!((d).is_null())));
     field!(field!(d, head), kind).write(3);
@@ -40,6 +42,6 @@ fn main_0() -> i32 {
     field!(b, kind).write(4);
     assert!((d.with(|__s| __s.head.kind) == 4));
     libcc2rs::c_free(((back).to_any()));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -9,27 +11,28 @@ use std::rc::{Rc, Weak};
 thread_local!(
     pub static width_0: Value<i32> = Rc::new(RefCell::new(3));
 );
-pub fn area_1(mut height: i32) -> i32 {
-    return (5 * height);
+pub fn area_1(mut height: i32) -> Result<i32, Exc> {
+    return Ok((5 * height));
 }
-pub fn area_2(mut height: i32) -> i32 {
-    return (7 * height);
+pub fn area_2(mut height: i32) -> Result<i32, Exc> {
+    return Ok((7 * height));
 }
-pub fn plain_area_3(mut height: i32) -> i32 {
-    return (width_0.with(|rc| *rc.borrow()) * height);
+pub fn plain_area_3(mut height: i32) -> Result<i32, Exc> {
+    return Ok((width_0.with(|rc| *rc.borrow()) * height));
 }
-pub fn test_4() {
-    assert!((({ area_1(2,) }) == 10));
-    assert!((({ area_2(2,) }) == 14));
-    assert!((({ plain_area_3(2,) }) == 6));
+pub fn test_4() -> Result<(), Exc> {
+    assert!((({ area_1(2,)? }) == 10));
+    assert!((({ area_2(2,)? }) == 14));
+    assert!((({ plain_area_3(2,)? }) == 6));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_4() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_4()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = width_0.with(|_| ());

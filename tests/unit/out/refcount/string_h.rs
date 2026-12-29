@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_memcpy_0() {
+pub fn test_memcpy_0() -> Result<(), Exc> {
     let src: Value<Box<[i8]>> = Rc::new(RefCell::new(i8::array_from_literal(b"hello\0")));
     let dst: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([0_i8; 6])));
     let mut r: AnyPtr = {
@@ -29,8 +31,9 @@ pub fn test_memcpy_0() {
                 && (((*dst.borrow())[(5) as usize] as i32) == ('\0' as i32)))
         })
     );
+    Ok(())
 }
-pub fn test_memset_1() {
+pub fn test_memset_1() -> Result<(), Exc> {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new((0..4).map(|_| 0_i8).collect::<Box<[i8]>>()));
     let mut r: AnyPtr = {
         let mut __tmp_1 = { (buf.decay()).to_any() };
@@ -46,16 +49,18 @@ pub fn test_memset_1() {
                 && (((*buf.borrow())[(3) as usize] as i32) == ('x' as i32)))
         })
     );
+    Ok(())
 }
-pub fn test_memcmp_2() {
+pub fn test_memcmp_2() -> Result<(), Exc> {
     let a: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([1_i8, 2_i8, 3_i8, 4_i8])));
     let b: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([1_i8, 2_i8, 3_i8, 4_i8])));
     let c: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([1_i8, 2_i8, 9_i8, 4_i8])));
     assert!((((a.decay()).to_any()).memcmp(&((b.decay()).to_any()), (4_usize)) == 0));
     assert!((((a.decay()).to_any()).memcmp(&((c.decay()).to_any()), (4_usize)) < 0));
     assert!((((c.decay()).to_any()).memcmp(&((a.decay()).to_any()), (4_usize)) > 0));
+    Ok(())
 }
-pub fn test_memmove_3() {
+pub fn test_memmove_3() -> Result<(), Exc> {
     let buf: Value<Box<[i8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         (('a' as i32) as i8),
         (('b' as i32) as i8),
@@ -84,8 +89,9 @@ pub fn test_memmove_3() {
                 && (((*buf.borrow())[(5) as usize] as i32) == ('\0' as i32)))
         })
     );
+    Ok(())
 }
-pub fn test_strchr_4() {
+pub fn test_strchr_4() -> Result<(), Exc> {
     let mut s: Ptr<i8> = Ptr::<i8>::from_string_literal(b"hello world");
     let mut r: Ptr<i8> = {
         let mut __tmp_3 = { s.reinterpret_cast::<i8>() };
@@ -120,8 +126,9 @@ pub fn test_strchr_4() {
         })
         .is_null())
     );
+    Ok(())
 }
-pub fn test_strlen_5() {
+pub fn test_strlen_5() -> Result<(), Exc> {
     assert!(
         ((Ptr::<i8>::from_string_literal(b""))
             .to_c_string_iterator()
@@ -166,8 +173,9 @@ pub fn test_strlen_5() {
     (*big.borrow_mut())[(2) as usize] = (('x' as i32) as i8);
     (*big.borrow_mut())[(3) as usize] = (('\0' as i32) as i8);
     assert!(((big.decay()).to_c_string_iterator().count() == 3_usize));
+    Ok(())
 }
-pub fn test_strcmp_6() {
+pub fn test_strcmp_6() -> Result<(), Exc> {
     assert!(
         ({
             let mut __it1 = (Ptr::<i8>::from_string_literal(b"abc")).to_c_string_iterator();
@@ -272,8 +280,9 @@ pub fn test_strcmp_6() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_strncmp_7() {
+pub fn test_strncmp_7() -> Result<(), Exc> {
     assert!(
         ({
             let mut __it1 = (Ptr::<i8>::from_string_literal(b"abcdef"))
@@ -395,8 +404,9 @@ pub fn test_strncmp_7() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_memchr_8() {
+pub fn test_memchr_8() -> Result<(), Exc> {
     let data: Value<Box<[i8]>> =
         Rc::new(RefCell::new(Box::<[_]>::from([16_i8, 32_i8, 48_i8, 64_i8])));
     let mut r: AnyPtr = {
@@ -451,8 +461,9 @@ pub fn test_memchr_8() {
             }
         } == { (p).clone() })
     );
+    Ok(())
 }
-pub fn test_strrchr_9() {
+pub fn test_strrchr_9() -> Result<(), Exc> {
     let mut s: Ptr<i8> = Ptr::<i8>::from_string_literal(b"hello world");
     let mut r: Ptr<i8> = {
         let mut __tmp_6 = { s.reinterpret_cast::<i8>() };
@@ -525,8 +536,9 @@ pub fn test_strrchr_9() {
             }
         } == (buf.decay().offset(2)))
     );
+    Ok(())
 }
-pub fn test_strcspn_10() {
+pub fn test_strcspn_10() -> Result<(), Exc> {
     assert!(
         ((Ptr::<i8>::from_string_literal(b"hello"))
             .to_c_string_iterator()
@@ -562,8 +574,9 @@ pub fn test_strcspn_10() {
             .count()
             == 1_usize)
     );
+    Ok(())
 }
-pub fn test_strspn_11() {
+pub fn test_strspn_11() -> Result<(), Exc> {
     assert!(
         ((Ptr::<i8>::from_string_literal(b"hello"))
             .to_c_string_iterator()
@@ -599,8 +612,9 @@ pub fn test_strspn_11() {
             .count()
             == 4_usize)
     );
+    Ok(())
 }
-pub fn test_strstr_12() {
+pub fn test_strstr_12() -> Result<(), Exc> {
     let mut h: Ptr<i8> = Ptr::<i8>::from_string_literal(b"hello world");
     let mut r: Ptr<i8> = {
         let mut __p = (h.reinterpret_cast::<i8>());
@@ -665,8 +679,9 @@ pub fn test_strstr_12() {
             }
         } == (buf.decay().offset(2)))
     );
+    Ok(())
 }
-pub fn test_strpbrk_13() {
+pub fn test_strpbrk_13() -> Result<(), Exc> {
     let mut s: Ptr<i8> = Ptr::<i8>::from_string_literal(b"hello world");
     let mut r: Ptr<i8> = {
         let mut __tmp_9 = { s.reinterpret_cast::<i8>() };
@@ -714,8 +729,9 @@ pub fn test_strpbrk_13() {
             }
         } == (buf.decay().offset(1)))
     );
+    Ok(())
 }
-pub fn test_strcasecmp_14() {
+pub fn test_strcasecmp_14() -> Result<(), Exc> {
     assert!(
         ({
             let mut __it1 = (Ptr::<i8>::from_string_literal(b"HELLO"))
@@ -798,27 +814,28 @@ pub fn test_strcasecmp_14() {
             }
         } == 0)
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_memcpy_0() });
-    ({ test_memset_1() });
-    ({ test_memcmp_2() });
-    ({ test_memmove_3() });
-    ({ test_strchr_4() });
-    ({ test_strlen_5() });
-    ({ test_strcmp_6() });
-    ({ test_strncmp_7() });
-    ({ test_memchr_8() });
-    ({ test_strrchr_9() });
-    ({ test_strcspn_10() });
-    ({ test_strspn_11() });
-    ({ test_strstr_12() });
-    ({ test_strpbrk_13() });
-    ({ test_strcasecmp_14() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_memcpy_0()? });
+    ({ test_memset_1()? });
+    ({ test_memcmp_2()? });
+    ({ test_memmove_3()? });
+    ({ test_strchr_4()? });
+    ({ test_strlen_5()? });
+    ({ test_strcmp_6()? });
+    ({ test_strncmp_7()? });
+    ({ test_memchr_8()? });
+    ({ test_strrchr_9()? });
+    ({ test_strcspn_10()? });
+    ({ test_strspn_11()? });
+    ({ test_strstr_12()? });
+    ({ test_strpbrk_13()? });
+    ({ test_strcasecmp_14()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

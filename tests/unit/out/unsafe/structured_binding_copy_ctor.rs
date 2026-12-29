@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -29,17 +30,17 @@ impl Counted {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)).prefix_inc();
     }
 }
-pub unsafe fn make_counted_1(__return: *mut Counted) {
+pub unsafe fn make_counted_1(__return: *mut Counted) -> Result<(), Exc> {
     Counted::constructor_1(__return, 5, 6);
-    return;
+    return Ok(());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(s, Counted::constructor_1(1, 2));
     object!(__decomp_2, Counted::constructor_2(LvalueRef::bind(&s)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (1)));
@@ -54,11 +55,11 @@ unsafe fn main_0() -> i32 {
     assert!((((*__decomp_4).x) == (1)));
     object!(__decomp_5, (Counted), |__decomp_5| make_counted_1(
         __decomp_5,
-    ));
+    )?);
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut copies_0)) == (1)));
     assert!(((__decomp_5.x) == (5)));
     assert!(((__decomp_5.y) == (6)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const copies_0);

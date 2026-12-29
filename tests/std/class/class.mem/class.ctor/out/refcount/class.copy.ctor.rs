@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -28,10 +30,10 @@ impl p11_defaulted_move_constructor_is_trivial_MoveOnly {
 }
 pub fn pass_0(
     object: p11_defaulted_move_constructor_is_trivial_MoveOnly,
-) -> p11_defaulted_move_constructor_is_trivial_MoveOnly {
+) -> Result<p11_defaulted_move_constructor_is_trivial_MoveOnly, Exc> {
     let object: Value<p11_defaulted_move_constructor_is_trivial_MoveOnly> =
         Rc::new(RefCell::new(object));
-    return {
+    return Ok({
         let __v: Value<p11_defaulted_move_constructor_is_trivial_MoveOnly> =
             Rc::new(RefCell::new(ZeroInitialization::zero_init()));
         p11_defaulted_move_constructor_is_trivial_MoveOnly::constructor_3(
@@ -39,26 +41,29 @@ pub fn pass_0(
             RvalueRef::bind(object.as_pointer()),
         );
         Rc::try_unwrap(__v).ok().unwrap().into_inner()
-    };
+    });
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut result: p11_defaulted_move_constructor_is_trivial_MoveOnly = ({
         pass_0({
             let __v: Value<p11_defaulted_move_constructor_is_trivial_MoveOnly> =
                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             p11_defaulted_move_constructor_is_trivial_MoveOnly::constructor_1(__v.as_pointer(), 7);
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
-        })
+        })?
     });
     assert!((result.value == 7));
+    Ok(())
 }
-pub fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) -> i32 {
+pub fn read_by_value_2(it: ParameterObject<RandomAccessIterator<i32>>) -> Result<i32, Exc> {
     let it = it.as_pointer();
-    return ((Indirection::indirection(((it).clone()).bind_lvalue_const()))
-        .as_pointer()
-        .read());
+    return Ok(
+        ((Indirection::indirection(((it).clone()).bind_lvalue_const()))
+            .as_pointer()
+            .read()),
+    );
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     temporary!(__tmp_0: Value<Box<[ i32 ]> > = Rc::new(RefCell::new((0..3).map(|_| ZeroInitialization::zero_init()).collect())));
     let source: Value<CxxInitializerList<i32>> = Rc::new(RefCell::new(CxxInitializerList::new(
         (temporary!(__tmp_0 = Rc::new(RefCell::new(Box::<[_]>::from([1, 2, 3,])))).decay()),
@@ -82,14 +87,14 @@ pub fn test_3() {
         temporary!(__tmp_1: Value<RandomAccessIterator<i32> > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         assert!(
             (({
-                temporary!(
+                _ = temporary!(
                     __tmp_1,
                     Constructor::construct(
                         (__tmp_1.as_pointer()),
                         ((it.as_pointer()).bind_rvalue(),)
                     )
                 );
-                read_by_value_2(ParameterObject::bind(__tmp_1.as_pointer()))
+                read_by_value_2(ParameterObject::bind(__tmp_1.as_pointer()))?
             }) == 7)
         )
     };
@@ -114,6 +119,7 @@ pub fn test_3() {
             .read())
             == 7)
     );
+    Ok(())
 }
 thread_local!(
     pub static copies_4: Value<i32> = Rc::new(RefCell::new(0));
@@ -239,15 +245,15 @@ impl p14_array_member_copied_elementwise_WithGrid {
 pub fn pass_through_5(
     __return: Ptr<p14_array_member_copied_elementwise_WithArray>,
     holder: ParameterObject<p14_array_member_copied_elementwise_WithArray>,
-) {
+) -> Result<(), Exc> {
     let holder = holder.as_pointer();
     p14_array_member_copied_elementwise_WithArray::constructor_3(
         __return.clone(),
         RvalueRef::bind((holder).clone()),
     );
-    return;
+    return Ok(());
 }
-pub fn test_6() {
+pub fn test_6() -> Result<(), Exc> {
     object!(
         source,
         (p14_array_member_copied_elementwise_WithArray),
@@ -344,16 +350,17 @@ pub fn test_6() {
         )
     };
     assert!((copies_4.with(|rc| *rc.borrow()) == 8));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    ({ test_3() });
-    ({ test_6() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    ({ test_3()? });
+    ({ test_6()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = copies_4.with(|_| ());

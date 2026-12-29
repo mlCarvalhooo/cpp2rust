@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,32 +17,32 @@ pub struct Complex {
     pub re: f64,
     pub img: f64,
 }
-pub unsafe fn Product_0(mut z1: Complex, mut z2: Complex) -> Complex {
+pub unsafe fn Product_0(mut z1: Complex, mut z2: Complex) -> Result<Complex, Exc> {
     let mut ac: f64 = ((z1.re) * (z2.re));
     let mut bd: f64 = ((z1.img) * (z2.img));
     let mut ad: f64 = ((z1.re) * (z2.img));
     let mut bc: f64 = ((z1.img) * (z2.re));
-    return Complex {
+    return Ok(Complex {
         re: ((ac) - (bd)),
         img: ((ad) + (bc)),
-    };
+    });
 }
-pub unsafe fn Sum_1(mut z1: Complex, mut z2: Complex) -> Complex {
+pub unsafe fn Sum_1(mut z1: Complex, mut z2: Complex) -> Result<Complex, Exc> {
     let mut ac: f64 = ((z1.re) + (z2.re));
     let mut bd: f64 = ((z1.img) + (z2.img));
-    return Complex { re: ac, img: bd };
+    return Ok(Complex { re: ac, img: bd });
 }
-pub unsafe fn Neg_2(mut z1: Complex) -> Complex {
-    return Complex {
+pub unsafe fn Neg_2(mut z1: Complex) -> Result<Complex, Exc> {
+    return Ok(Complex {
         re: -z1.re,
         img: -z1.img,
-    };
+    });
 }
 pub unsafe fn fft_3(
     __return: *mut Option<Box<[Complex]>>,
     a: LvalueRef<Option<Box<[Complex]>>>,
     mut N: i32,
-) {
+) -> Result<(), Exc> {
     let a = (a.as_ptr() as *mut Option<Box<[Complex]>>);
     let mut y: Option<Box<[Complex]>> = Some(
         (0..(N as usize))
@@ -66,7 +67,7 @@ pub unsafe fn fft_3(
             .img,
         };
         __return.write((y).take());
-        return;
+        return Ok(());
     }
     let mut w: Option<Box<[Complex]>> = Some(
         (0..(N as usize))
@@ -145,12 +146,12 @@ pub unsafe fn fft_3(
         y0,
         LvalueRef::bind(&mut A0),
         ((N) / (2)),
-    ));
+    )?);
     object!(y1, (Option<Box<[Complex]>>), |y1| fft_3(
         y1,
         LvalueRef::bind(&mut A1),
         ((N) / (2)),
-    ));
+    )?);
     {
         let mut k: i32 = 0;
         'loop_: while ((k) < ((N) / (2))) {
@@ -169,9 +170,9 @@ pub unsafe fn fft_3(
                             .as_deref()
                             .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
                             .add((k as usize)));
-                        Product_0(_z1, _z2)
+                        Product_0(_z1, _z2)?
                     });
-                    Sum_1(_z1, _z2)
+                    Sum_1(_z1, _z2)?
                 });
                 (*(y)
                     .as_deref()
@@ -195,10 +196,10 @@ pub unsafe fn fft_3(
                                 .as_deref()
                                 .map_or(::std::ptr::null_mut(), |s| s.as_ptr() as *mut Complex)
                                 .add((k as usize)));
-                            Product_0(_z1, _z2)
+                            Product_0(_z1, _z2)?
                         }),
-                    );
-                    Sum_1(_z1, _z2)
+                    )?;
+                    Sum_1(_z1, _z2)?
                 });
                 (*(y)
                     .as_deref()
@@ -212,18 +213,18 @@ pub unsafe fn fft_3(
         }
     }
     __return.write((y).take());
-    return;
+    return Ok(());
 }
-pub unsafe fn magnitude_4() -> i64 {
-    return (-9_i64).abs();
+pub unsafe fn magnitude_4() -> Result<i64, Exc> {
+    return Ok((-9_i64).abs());
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut N: i32 = 4;
     let mut a: Option<Box<[Complex]>> = Some(
         (0..(N as usize))
@@ -250,7 +251,7 @@ unsafe fn main_0() -> i32 {
         b,
         LvalueRef::bind(&mut a),
         N,
-    ));
+    )?);
     let mut reals: Option<Box<[i32]>> =
         Some((0..(N as usize)).map(|_| 0_i32).collect::<Box<[_]>>());
     let _dtor_reals = DestroyGuard::new(&raw mut reals);
@@ -334,8 +335,8 @@ unsafe fn main_0() -> i32 {
     let mut narrowed_ll: i32 = (((small_ll).abs()) as i32);
     assert!(((narrowed) == (7)));
     assert!(((narrowed_ll) == (8)));
-    assert!(((magnitude_4()) == (9_i64)));
-    return 0;
+    assert!(((magnitude_4()?) == (9_i64)));
+    return Ok(0);
 }
 impl Constructor<()> for Complex {
     unsafe fn construct(__return: *mut Self, __args: ()) {

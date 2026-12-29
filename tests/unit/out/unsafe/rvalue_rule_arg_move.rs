@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -35,15 +36,15 @@ impl Elem {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<Elem>), |v| Constructor::construct((v), ()));
     CxxVector::reserve((&mut v).bind_lvalue(), (4_usize));
     object!(a, Elem::constructor_1(1));
     object!(b, Elem::constructor_1(2));
-    {
+    _ = {
         temporary!(__tmp_0: RandomAccessIterator<Elem> = ZeroInitialization::zero_init());
         CxxVector::insert(
             (&mut v).bind_lvalue(),
@@ -58,7 +59,7 @@ unsafe fn main_0() -> i32 {
             (&mut a).bind_rvalue(),
         )
     };
-    {
+    _ = {
         temporary!(__tmp_1: RandomAccessIterator<Elem> = ZeroInitialization::zero_init());
         CxxVector::insert(
             (&mut v).bind_lvalue(),
@@ -84,7 +85,7 @@ unsafe fn main_0() -> i32 {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_1)),
         ((*pa).v),
     );
-    return if ok { 0 } else { 1 };
+    return Ok(if ok { 0 } else { 1 });
 }
 impl Constructor<(RvalueRef<Self>,)> for Elem {
     unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {

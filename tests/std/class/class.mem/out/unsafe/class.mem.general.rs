@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -8,8 +9,8 @@ use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
 pub static mut stock_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 100 });
-pub unsafe fn minimum_1() -> i32 {
-    return 50;
+pub unsafe fn minimum_1() -> Result<i32, Exc> {
+    return Ok(50);
 }
 pub type anon_2 = u32;
 pub const anon_2_reserve: anon_2 = 30;
@@ -22,18 +23,18 @@ pub struct p7_1_function_body_names_later_member_HasLaterMembers {
     pub stock: i32,
 }
 impl p7_1_function_body_names_later_member_HasLaterMembers {
-    pub unsafe fn take(this: LvalueRef<Self>, mut amount: i32) -> i32 {
+    pub unsafe fn take(this: LvalueRef<Self>, mut amount: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *mut p7_1_function_body_names_later_member_HasLaterMembers);
         (*this).stock -= amount;
-        return ((((*this).stock)
-            + (p7_1_function_body_names_later_member_HasLaterMembers::minimum(LvalueRef::bind(
-                (this).cast_const(),
-            ))))
-            + (anon_2_reserve as i32));
+        return Ok(((((*this).stock)
+            + (p7_1_function_body_names_later_member_HasLaterMembers::minimum(
+                LvalueRef::bind((this).cast_const()),
+            )?))
+            + (anon_2_reserve as i32)));
     }
-    pub unsafe fn minimum(this: LvalueRef<Const<Self>>) -> i32 {
+    pub unsafe fn minimum(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p7_1_function_body_names_later_member_HasLaterMembers);
-        return 2;
+        return Ok(2);
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -44,17 +45,18 @@ impl Default for p7_1_function_body_names_later_member_HasLaterMembers {
         unsafe { p7_1_function_body_names_later_member_HasLaterMembers { stock: 9 } }
     }
 }
-pub unsafe fn test_3() {
+pub unsafe fn test_3() -> Result<(), Exc> {
     let mut object: p7_1_function_body_names_later_member_HasLaterMembers =
         <p7_1_function_body_names_later_member_HasLaterMembers>::default();
     assert!(
         ((p7_1_function_body_names_later_member_HasLaterMembers::take(
             LvalueRef::bind(&raw mut object),
             3,
-        )) == (38))
+        )?) == (38))
     );
     assert!(((object.stock) == (6)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut stock_0)) == (100)));
+    Ok(())
 }
 pub static mut step_4: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 100 });
 pub static mut step_5: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 4 });
@@ -67,11 +69,11 @@ pub struct p7_2_default_argument_names_later_member_HasLaterStaticStep {
     pub total: i32,
 }
 impl p7_2_default_argument_names_later_member_HasLaterStaticStep {
-    pub unsafe fn advance(this: LvalueRef<Self>, mut amount: i32) -> i32 {
+    pub unsafe fn advance(this: LvalueRef<Self>, mut amount: i32) -> Result<i32, Exc> {
         let this =
             (this.as_ptr() as *mut p7_2_default_argument_names_later_member_HasLaterStaticStep);
         (*this).total += amount;
-        return (*this).total;
+        return Ok((*this).total);
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         this.write(<Self as Default>::default());
@@ -82,28 +84,29 @@ impl Default for p7_2_default_argument_names_later_member_HasLaterStaticStep {
         unsafe { p7_2_default_argument_names_later_member_HasLaterStaticStep { total: 1 } }
     }
 }
-pub unsafe fn test_6() {
+pub unsafe fn test_6() -> Result<(), Exc> {
     let mut object: p7_2_default_argument_names_later_member_HasLaterStaticStep =
         <p7_2_default_argument_names_later_member_HasLaterStaticStep>::default();
     assert!(
         ((p7_2_default_argument_names_later_member_HasLaterStaticStep::advance(
             LvalueRef::bind(&raw mut object),
             (*std::cell::LazyCell::force_mut(&mut *&raw mut step_5)),
-        )) == (5))
+        )?) == (5))
     );
     assert!(
         ((p7_2_default_argument_names_later_member_HasLaterStaticStep::advance(
             LvalueRef::bind(&raw mut object),
             2,
-        )) == (7))
+        )?) == (7))
     );
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut step_4)) == (100)));
+    Ok(())
 }
 pub static mut member_calls_7: std::cell::LazyCell<i32> =
     std::cell::LazyCell::new(|| unsafe { 0_i32 });
 pub static mut base_8: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 100 });
-pub unsafe fn scaled_9(mut amount: i32) -> i32 {
-    return ((amount) * (1000));
+pub unsafe fn scaled_9(mut amount: i32) -> Result<i32, Exc> {
+    return Ok(((amount) * (1000)));
 }
 pub static mut base_10: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 4 });
 #[repr(C)]
@@ -116,35 +119,36 @@ pub struct p7_5_default_member_initializer_names_later_member_HasLaterInitialize
     pub second: i32,
 }
 impl p7_5_default_member_initializer_names_later_member_HasLaterInitializerOperands {
-    pub unsafe fn scaled(this: LvalueRef<Const<Self>>, mut amount: i32) -> i32 {
+    pub unsafe fn scaled(this: LvalueRef<Const<Self>>, mut amount: i32) -> Result<i32, Exc> {
         let this = (this.as_ptr() as *const p7_5_default_member_initializer_names_later_member_HasLaterInitializerOperands );
         (*std::cell::LazyCell::force_mut(&mut *&raw mut member_calls_7)).prefix_inc();
-        return ((amount) * (10));
+        return Ok(((amount) * (10)));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).first)
             .write(((*std::cell::LazyCell::force_mut(&mut *&raw mut base_10)) + (1)));
-        (&raw mut (*this).second).write(( { let _amount: i32  = ( * this ) . first ; p7_5_default_member_initializer_names_later_member_HasLaterInitializerOperands :: scaled ( LvalueRef::bind(( this ) .cast_const() ) , _amount , ) } ) );
+        (&raw mut (*this).second).write(( { let _amount: i32  = ( * this ) . first ; p7_5_default_member_initializer_names_later_member_HasLaterInitializerOperands :: scaled ( LvalueRef::bind(( this ) .cast_const() ) , _amount , ) .expect("unsupported exception") } ) );
     }
 }
-pub unsafe fn test_11() {
+pub unsafe fn test_11() -> Result<(), Exc> {
     object!(object, p7_5_default_member_initializer_names_later_member_HasLaterInitializerOperands::constructor_1());
     assert!(((object.first) == (5)));
     assert!(((object.second) == (50)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut member_calls_7)) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut base_8)) == (100)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_3();
-    test_6();
-    test_11();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_3()?;
+    test_6()?;
+    test_11()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const stock_0);

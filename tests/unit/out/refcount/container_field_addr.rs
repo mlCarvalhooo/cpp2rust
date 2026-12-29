@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -30,11 +32,12 @@ impl S {
         CxxVector::construct((field_ptr!(this, v)), ());
     }
 }
-pub fn add_0(mut v: Ptr<CxxVector<i32>>, mut k: i32) {
+pub fn add_0(mut v: Ptr<CxxVector<i32>>, mut k: i32) -> Result<(), Exc> {
     CxxVector::push_back(((v).clone()).bind_lvalue(), (k));
+    Ok(())
 }
-pub fn run_1(mut h: Ptr<S>) {
-    ({ add_0((field_ptr!(h, v)), h.with(|__s| __s.tag)) });
+pub fn run_1(mut h: Ptr<S>) -> Result<(), Exc> {
+    ({ add_0((field_ptr!(h, v)), h.with(|__s| __s.tag))? });
     let mut pv: Ptr<CxxVector<i32>> = (field_ptr!(h, v));
     CxxVector::push_back(
         ((pv).clone()).bind_lvalue(),
@@ -48,22 +51,23 @@ pub fn run_1(mut h: Ptr<S>) {
         })
     );
     assert!((h.with(|__s| __s.tag) == 7));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(local, S::constructor_1());
     (*local.borrow_mut()).tag = 7;
-    ({ run_1((local.as_pointer())) });
+    ({ run_1((local.as_pointer()))? });
     let mut heap: Ptr<S> = {
         let __p = Ptr::alloc(<S>::zero_init());
         S::constructor_1(__p.clone());
         __p
     };
     field!(heap, tag).write(7);
-    ({ run_1((heap).clone()) });
+    ({ run_1((heap).clone())? });
     {
         let __p = heap;
         if !__p.is_null() {
@@ -71,6 +75,6 @@ fn main_0() -> i32 {
             __p.delete();
         }
     };
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

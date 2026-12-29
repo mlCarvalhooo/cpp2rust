@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -29,7 +30,7 @@ pub struct Outer {
     pub pp: *mut *mut i32,
     pub inner: Inner,
     pub x: i32,
-    pub fn_: Option<unsafe fn(i32) -> i32>,
+    pub fn_: Option<unsafe fn(i32) -> Result<i32, Exc>>,
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -39,11 +40,11 @@ pub struct Outer {
 pub struct Foo {
     pub s1: *const libc::c_char,
     pub s2: *const libc::c_char,
-    pub fn1: Option<unsafe fn(i32) -> i32>,
-    pub fn2: Option<unsafe fn(i32) -> i32>,
+    pub fn1: Option<unsafe fn(i32) -> Result<i32, Exc>>,
+    pub fn2: Option<unsafe fn(i32) -> Result<i32, Exc>>,
     pub n: i32,
 }
-pub static mut static_fn_0: std::cell::LazyCell<Option<unsafe fn(i32) -> i32>> =
+pub static mut static_fn_0: std::cell::LazyCell<Option<unsafe fn(i32) -> Result<i32, Exc>>> =
     std::cell::LazyCell::new(|| unsafe { None });
 pub static mut static_outer_1: std::cell::LazyCell<Outer> =
     std::cell::LazyCell::new(|| unsafe { <Outer>::default() });
@@ -77,25 +78,26 @@ pub static mut static_foo_array_4: std::cell::LazyCell<[Foo; 2]> =
             },
         ]
     });
-pub unsafe fn check_local_static_5() {
+pub unsafe fn check_local_static_5() -> Result<(), Exc> {
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut local_outer_6)).p1).is_null()));
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut local_outer_6)).fn_).is_none()));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut local_fn_7)).is_none()));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut local_p_8)).is_null()));
+    Ok(())
 }
 static mut local_outer_6: std::cell::LazyCell<Outer> =
     std::cell::LazyCell::new(|| unsafe { <Outer>::default() });
-static mut local_fn_7: std::cell::LazyCell<Option<unsafe fn(i32) -> i32>> =
+static mut local_fn_7: std::cell::LazyCell<Option<unsafe fn(i32) -> Result<i32, Exc>>> =
     std::cell::LazyCell::new(|| unsafe { None });
 static mut local_p_8: std::cell::LazyCell<*mut i32> =
     std::cell::LazyCell::new(|| unsafe { std::ptr::null_mut() });
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut static_fn_0)).is_none()));
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut static_outer_1)).p1).is_null()));
     assert!((((*std::cell::LazyCell::force_mut(&mut *&raw mut static_outer_1)).p2).is_null()));
@@ -165,8 +167,8 @@ unsafe fn main_0() -> i32 {
             i.prefix_inc();
         }
     }
-    check_local_static_5();
-    return 0;
+    check_local_static_5()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {
     std::cell::LazyCell::force(&*&raw const static_fn_0);

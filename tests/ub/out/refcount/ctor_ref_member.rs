@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -24,9 +26,9 @@ impl S {
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     object!(s, (S), |s| {
         temporary!(__tmp_0: Value<i32 > = Rc::new(RefCell::new(ZeroInitialization::zero_init())));
         S::constructor_1(
@@ -35,6 +37,6 @@ fn main_0() -> i32 {
         )
     });
     assert!((({ (*s.borrow()).r.clone() }.read()) == 5));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

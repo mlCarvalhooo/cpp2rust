@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut neg: i32 = -1_i32;
     let mut words: *mut u16 = ((&mut neg as *mut i32) as *mut u16);
     assert!((((*words.offset((0) as isize)) as i32) == (65535)));
@@ -24,6 +25,6 @@ unsafe fn main_0() -> i32 {
     assert!((((*quarters.offset((1) as isize)) as i32) == (-1_i32)));
     assert!((((*quarters.offset((2) as isize)) as i32) == (-1_i32)));
     assert!((((*quarters.offset((3) as isize)) as i32) == (-1_i32)));
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

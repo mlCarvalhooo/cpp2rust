@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -41,7 +43,7 @@ pub struct Sink {
     #[byte_size(8)]
     pub out: anon_0,
 }
-pub fn write_count_1(mut s: Ptr<Sink>, mut count: i64) {
+pub fn write_count_1(mut s: Ptr<Sink>, mut count: i64) -> Result<(), Exc> {
     'switch: {
         match { (s.with(|__s| __s.width) as u32) } {
             __v if __v == ((Width_enum_W_64 as i32) as u32) => {
@@ -65,28 +67,29 @@ pub fn write_count_1(mut s: Ptr<Sink>, mut count: i64) {
             _ => {}
         }
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let buf64: Value<i64> = Rc::new(RefCell::new(0_i64));
     let buf32: Value<i32> = Rc::new(RefCell::new(0));
     let buf16: Value<i16> = Rc::new(RefCell::new(0_i16));
     let s: Value<Sink> = <Value<Sink>>::default();
     (*s.borrow_mut()).width = Width_enum_W_64;
     anon_0::handle(field_ptr!(s.as_pointer(), out)).write((buf64.as_pointer()).to_any());
-    ({ write_count_1((s.as_pointer()), 1234605616436508552_i64) });
+    ({ write_count_1((s.as_pointer()), 1234605616436508552_i64)? });
     assert!(({ ((*buf64.borrow()) == 1234605616436508552_i64) }));
     (*s.borrow_mut()).width = Width_enum_W_32;
     anon_0::handle(field_ptr!(s.as_pointer(), out)).write((buf32.as_pointer()).to_any());
-    ({ write_count_1((s.as_pointer()), 305419896_i64) });
+    ({ write_count_1((s.as_pointer()), 305419896_i64)? });
     assert!(({ ((*buf32.borrow()) == 305419896) }));
     (*s.borrow_mut()).width = Width_enum_W_16;
     anon_0::handle(field_ptr!(s.as_pointer(), out)).write((buf16.as_pointer()).to_any());
-    ({ write_count_1((s.as_pointer()), 4660_i64) });
+    ({ write_count_1((s.as_pointer()), 4660_i64)? });
     assert!(({ (((*buf16.borrow()) as i32) == 4660) }));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

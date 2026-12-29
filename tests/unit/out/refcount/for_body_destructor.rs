@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,30 +19,31 @@ pub struct Guard {
     pub digit: i32,
 }
 impl Guard {
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
+    pub fn to_bool(this: LvalueRef<Const<Self>>) -> Result<bool, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.digit) != 0);
+        return Ok((this.with(|__s| __s.digit) != 0));
     }
 }
 impl Destructible for Guard {
     fn destroy(this: LvalueRef<Self>) {
         let this = this.as_pointer();
-        printf!(b"%d ", this.with(|__s| __s.digit));
+        _ = printf!(b"%d ", this.with(|__s| __s.digit));
     }
 }
-pub fn step_0(i: LvalueRef<i32>) {
+pub fn step_0(i: LvalueRef<i32>) -> Result<(), Exc> {
     let i = i.as_pointer();
-    printf!(b"9 ");
+    _ = printf!(b"9 ");
     i.with_mut(|__v| {
         __v.prefix_inc();
     });
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    printf!(b"normal/continue: ");
+fn main_0() -> Result<i32, Exc> {
+    _ = printf!(b"normal/continue: ");
     {
         let i: Value<i32> = Rc::new(RefCell::new(0));
         'loop_: while ((*i.borrow()) < 2) {
@@ -53,10 +56,10 @@ fn main_0() -> i32 {
                     break 'for_body;
                 }
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(LvalueRef::bind(i.as_pointer()))? });
         }
     }
-    printf!(b"\nbreak: ");
+    _ = printf!(b"\nbreak: ");
     {
         let i: Value<i32> = Rc::new(RefCell::new(0));
         'loop_: while ((*i.borrow()) < 2) {
@@ -65,10 +68,10 @@ fn main_0() -> i32 {
                 let _dtor_g = DestroyGuard::new(&g);
                 break 'loop_;
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(LvalueRef::bind(i.as_pointer()))? });
         }
     }
-    printf!(b"\nnested for: ");
+    _ = printf!(b"\nnested for: ");
     {
         let i: Value<i32> = Rc::new(RefCell::new(0));
         'loop_: while ((*i.borrow()) < 1) {
@@ -86,15 +89,15 @@ fn main_0() -> i32 {
                             }
                             break 'loop_;
                         }
-                        ({ step_0(LvalueRef::bind(j.as_pointer())) });
+                        ({ step_0(LvalueRef::bind(j.as_pointer()))? });
                     }
                 }
                 break 'for_body;
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(LvalueRef::bind(i.as_pointer()))? });
         }
     }
-    printf!(b"\ninner while/do/range: ");
+    _ = printf!(b"\ninner while/do/range: ");
     {
         let i: Value<i32> = Rc::new(RefCell::new(0));
         'loop_: while ((*i.borrow()) < 1) {
@@ -108,7 +111,7 @@ fn main_0() -> i32 {
                     if (j == 1) {
                         continue 'loop_;
                     }
-                    break;
+                    break 'loop_;
                 }
                 let mut __do_while = true;
                 'loop_: while __do_while || (false) {
@@ -132,21 +135,21 @@ fn main_0() -> i32 {
                         if (value == 1) {
                             continue 'loop_;
                         }
-                        break;
+                        break 'loop_;
                     }
                 }
                 break 'for_body;
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(LvalueRef::bind(i.as_pointer()))? });
         }
     }
-    printf!(b"\ncondition: ");
+    _ = printf!(b"\ncondition: ");
     {
         let mut i: i32 = 2;
         'loop_: loop {
             let condition: Value<Guard> = Rc::new(RefCell::new(Guard { digit: i }));
             let _dtor_condition = DestroyGuard::new(&condition);
-            if !({ Guard::to_bool(LvalueRef::bind(condition.as_pointer())) }) {
+            if !({ Guard::to_bool(LvalueRef::bind(condition.as_pointer()))? }) {
                 break;
             }
             'for_body: {
@@ -162,7 +165,7 @@ fn main_0() -> i32 {
             };
         }
     }
-    printf!(b"\ninit/noncompound: ");
+    _ = printf!(b"\ninit/noncompound: ");
     let i: Value<i32> = Rc::new(RefCell::new(0));
     {
         let init: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 5 }));
@@ -172,10 +175,10 @@ fn main_0() -> i32 {
                 let body: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 6 }));
                 let _dtor_body = DestroyGuard::new(&body);
             }
-            ({ step_0(LvalueRef::bind(i.as_pointer())) });
+            ({ step_0(LvalueRef::bind(i.as_pointer()))? });
         }
     }
-    printf!(b"\nno increment: ");
+    _ = printf!(b"\nno increment: ");
     {
         let mut j: i32 = 0;
         'loop_: while (j < 2) {
@@ -186,7 +189,7 @@ fn main_0() -> i32 {
             continue 'loop_;
         }
     }
-    printf!(b"\n");
-    return 0;
+    _ = printf!(b"\n");
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

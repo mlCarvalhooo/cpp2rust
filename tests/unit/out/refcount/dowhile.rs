@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn dowhile_0(mut x: i32) -> i32 {
+pub fn dowhile_0(mut x: i32) -> Result<i32, Exc> {
     let mut __do_while = true;
     'loop_: while __do_while || (x <= 200) {
         __do_while = false;
@@ -19,14 +21,14 @@ pub fn dowhile_0(mut x: i32) -> i32 {
         }
         x += 1;
     }
-    return x;
+    return Ok(x);
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    assert!((({ dowhile_0(0,) }) == 202));
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    assert!((({ dowhile_0(0,)? }) == 202));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

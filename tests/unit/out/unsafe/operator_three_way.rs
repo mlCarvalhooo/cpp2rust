@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -20,21 +21,24 @@ impl S {
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<S>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
         if (((*this).v) < ((*o).v)) {
-            return (libcc2rs::STRONG_ORDERING_LESS);
+            return Ok((libcc2rs::STRONG_ORDERING_LESS));
         }
         if (((*this).v) > ((*o).v)) {
-            return (libcc2rs::STRONG_ORDERING_GREATER);
+            return Ok((libcc2rs::STRONG_ORDERING_GREATER));
         }
-        return (libcc2rs::STRONG_ORDERING_EQUAL);
+        return Ok((libcc2rs::STRONG_ORDERING_EQUAL));
     }
-    pub unsafe fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub unsafe fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<S>>,
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const S);
         let o = (o.as_ptr() as *const S);
-        return (((*this).v) == ((*o).v));
+        return Ok((((*this).v) == ((*o).v)));
     }
 }
 #[repr(C)]
@@ -50,17 +54,17 @@ impl Defaulted {
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         _a0: LvalueRef<Const<Defaulted>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = (this.as_ptr() as *const Defaulted);
         let _a0 = (_a0.as_ptr() as *const Defaulted);
         {
             let mut cmp: libcc2rs::StrongOrdering =
                 libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&((*this).n), &((*_a0).n)));
             if !(libcc2rs::is_eq((cmp))) {
-                return cmp;
+                return Ok(cmp);
             }
         }
-        return (libcc2rs::STRONG_ORDERING_EQUAL);
+        return Ok((libcc2rs::STRONG_ORDERING_EQUAL));
     }
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
@@ -84,21 +88,24 @@ impl Descending {
     pub unsafe fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<Descending>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = (this.as_ptr() as *const Descending);
         let o = (o.as_ptr() as *const Descending);
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(&((*o).n), &((*this).n)));
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+            &((*o).n),
+            &((*this).n),
+        )));
     }
     pub unsafe fn operator_eq(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<Descending>>,
-    ) -> bool {
+    ) -> Result<bool, Exc> {
         let this = (this.as_ptr() as *const Descending);
         let o = (o.as_ptr() as *const Descending);
-        return (((*this).n) == ((*o).n));
+        return Ok((((*this).n) == ((*o).n)));
     }
 }
-pub unsafe fn min_max_three_way_0() {
+pub unsafe fn min_max_three_way_0() -> Result<(), Exc> {
     let mut a: Defaulted = Defaulted { n: 1 };
     let mut b: Defaulted = Defaulted { n: 2 };
     assert!(
@@ -173,33 +180,38 @@ pub unsafe fn min_max_three_way_0() {
                 .n)
                 == (3)))
     );
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut a: S = S { v: 1 };
     let mut b: S = S { v: 2 };
     assert!(
-        (libcc2rs::is_lt((S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))))
+        (libcc2rs::is_lt((S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?)))
     );
     assert!(
-        (libcc2rs::is_gt((S::operator_cmp(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),))))
+        (libcc2rs::is_gt((S::operator_cmp(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),)?)))
     );
     assert!(
-        (libcc2rs::is_lteq((S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))))
+        (libcc2rs::is_lteq(
+            (S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?)
+        ))
     );
     assert!(
-        (libcc2rs::is_gteq((S::operator_cmp(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),))))
+        (libcc2rs::is_gteq(
+            (S::operator_cmp(LvalueRef::bind(&raw const b), LvalueRef::bind(&a),)?)
+        ))
     );
-    assert!((!(S::operator_eq(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),))));
+    assert!((!(S::operator_eq(LvalueRef::bind(&raw const a), LvalueRef::bind(&b),)?)));
     assert!(
         ({
             let __a = libcc2rs::PartialOrdering::from(
-                (S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b))),
+                (S::operator_cmp(LvalueRef::bind(&raw const a), LvalueRef::bind(&b))?),
             );
             let __b = libcc2rs::PartialOrdering::from((libcc2rs::STRONG_ORDERING_LESS));
             libcc2rs::is_lt(__a) == libcc2rs::is_lt(__b)
@@ -207,8 +219,8 @@ unsafe fn main_0() -> i32 {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
-    min_max_three_way_0();
-    return 0;
+    min_max_three_way_0()?;
+    return Ok(0);
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Defaulted {
     type Result = bool;
@@ -216,7 +228,8 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
         __return.write(libcc2rs::is_lt(
-            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))),
+            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception")),
         ));
     }
 }
@@ -226,7 +239,8 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
         __return.write(libcc2rs::is_lt(
-            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))),
+            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception")),
         ));
     }
 }
@@ -239,6 +253,7 @@ impl ThreeWayComparable for Descending {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
         Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+            .expect("unsupported exception")
     }
 }
 impl GreaterThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Descending {
@@ -247,7 +262,8 @@ impl GreaterThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
         __return.write(libcc2rs::is_gt(
-            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))),
+            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception")),
         ));
     }
 }
@@ -261,7 +277,8 @@ impl LessEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> f
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
         __return.write(libcc2rs::is_lteq(
-            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))),
+            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception")),
         ));
     }
 }
@@ -275,7 +292,8 @@ impl GreaterEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
         __return.write(libcc2rs::is_gteq(
-            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))),
+            (Self::operator_cmp(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception")),
         ));
     }
 }
@@ -284,10 +302,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception"),
+        );
     }
 }
 impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Descending {
@@ -295,7 +313,10 @@ impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
     unsafe fn not_equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(!(Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))));
+        __return.write(
+            !(Self::operator_eq(LvalueRef::bind(&raw const (*a)), LvalueRef::bind(b))
+                .expect("unsupported exception")),
+        );
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {}

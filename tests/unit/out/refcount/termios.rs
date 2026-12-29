@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -8,9 +10,9 @@ use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_termios_test.tmp");
     let mut fd: i32 = {
         let __mode = match Box::<[VaArg]>::from([(420).into()]).first() {
@@ -81,6 +83,6 @@ fn main_0() -> i32 {
             }
         } == 0)
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

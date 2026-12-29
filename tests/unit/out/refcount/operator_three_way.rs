@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -20,21 +22,21 @@ impl S {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<S>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
         if ({ this.with(|__s| __s.v) } < { o.with(|__s| __s.v) }) {
-            return (*libcc2rs::strong_ordering_less().upgrade().deref());
+            return Ok((*libcc2rs::strong_ordering_less().upgrade().deref()));
         }
         if ({ this.with(|__s| __s.v) } > { o.with(|__s| __s.v) }) {
-            return (*libcc2rs::strong_ordering_greater().upgrade().deref());
+            return Ok((*libcc2rs::strong_ordering_greater().upgrade().deref()));
         }
-        return (*libcc2rs::strong_ordering_equal().upgrade().deref());
+        return Ok((*libcc2rs::strong_ordering_equal().upgrade().deref()));
     }
-    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> bool {
+    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<S>>) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) });
+        return Ok(({ this.with(|__s| __s.v) } == { o.with(|__s| __s.v) }));
     }
 }
 #[derive(TypeTraits)]
@@ -51,7 +53,7 @@ impl Defaulted {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         _a0: LvalueRef<Const<Defaulted>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let _a0 = _a0.const_cast();
         {
@@ -60,10 +62,10 @@ impl Defaulted {
                     std::cmp::Ord::cmp(&(this.with(|__s| __s.n)), &(_a0.with(|__s| __s.n))),
                 )));
             if !(libcc2rs::is_eq(({ (*cmp.borrow()) }))) {
-                return (*cmp.borrow_mut());
+                return Ok((*cmp.borrow_mut()));
             }
         }
-        return (*libcc2rs::strong_ordering_equal().upgrade().deref());
+        return Ok((*libcc2rs::strong_ordering_equal().upgrade().deref()));
     }
     pub fn operator_eq(this: LvalueRef<Const<Self>>, _a0: LvalueRef<Const<Defaulted>>) -> bool {
         let this = this.const_cast();
@@ -85,21 +87,24 @@ impl Descending {
     pub fn operator_cmp(
         this: LvalueRef<Const<Self>>,
         o: LvalueRef<Const<Descending>>,
-    ) -> libcc2rs::StrongOrdering {
+    ) -> Result<libcc2rs::StrongOrdering, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
+        return Ok(libcc2rs::StrongOrdering::from(std::cmp::Ord::cmp(
             &(o.with(|__s| __s.n)),
             &(this.with(|__s| __s.n)),
-        ));
+        )));
     }
-    pub fn operator_eq(this: LvalueRef<Const<Self>>, o: LvalueRef<Const<Descending>>) -> bool {
+    pub fn operator_eq(
+        this: LvalueRef<Const<Self>>,
+        o: LvalueRef<Const<Descending>>,
+    ) -> Result<bool, Exc> {
         let this = this.const_cast();
         let o = o.const_cast();
-        return ({ this.with(|__s| __s.n) } == { o.with(|__s| __s.n) });
+        return Ok(({ this.with(|__s| __s.n) } == { o.with(|__s| __s.n) }));
     }
 }
-pub fn min_max_three_way_0() {
+pub fn min_max_three_way_0() -> Result<(), Exc> {
     let a: Value<Defaulted> = Rc::new(RefCell::new(Defaulted { n: 1 }));
     let b: Value<Defaulted> = Rc::new(RefCell::new(Defaulted { n: 2 }));
     assert!(
@@ -166,12 +171,13 @@ pub fn min_max_three_way_0() {
             .with(|__s| __s.n)
                 == 3))
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<S> = Rc::new(RefCell::new(S { v: 1 }));
     let b: Value<S> = Rc::new(RefCell::new(S { v: 2 }));
     assert!(
@@ -180,7 +186,7 @@ fn main_0() -> i32 {
                 S::operator_cmp(
                     LvalueRef::bind(a.as_pointer()),
                     LvalueRef::bind(b.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -190,7 +196,7 @@ fn main_0() -> i32 {
                 S::operator_cmp(
                     LvalueRef::bind(b.as_pointer()),
                     LvalueRef::bind(a.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -200,7 +206,7 @@ fn main_0() -> i32 {
                 S::operator_cmp(
                     LvalueRef::bind(a.as_pointer()),
                     LvalueRef::bind(b.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -210,7 +216,7 @@ fn main_0() -> i32 {
                 S::operator_cmp(
                     LvalueRef::bind(b.as_pointer()),
                     LvalueRef::bind(a.as_pointer()),
-                )
+                )?
             })
         ))
     );
@@ -219,7 +225,7 @@ fn main_0() -> i32 {
             S::operator_eq(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(b.as_pointer()),
-            )
+            )?
         }))
     );
     assert!(
@@ -229,7 +235,7 @@ fn main_0() -> i32 {
                     S::operator_cmp(
                         LvalueRef::bind(a.as_pointer()),
                         LvalueRef::bind(b.as_pointer()),
-                    )
+                    )?
                 }),
             );
             let __b = libcc2rs::PartialOrdering::from(
@@ -240,8 +246,8 @@ fn main_0() -> i32 {
                 && libcc2rs::is_gt(__a) == libcc2rs::is_gt(__b)
         })
     );
-    ({ min_max_three_way_0() });
-    return 0;
+    ({ min_max_three_way_0()? });
+    return Ok(0);
 }
 impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Defaulted {
     type Result = bool;
@@ -249,7 +255,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -259,7 +268,10 @@ impl LessThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -268,7 +280,10 @@ impl ThreeWayComparable for Descending {
     fn three_way(a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) -> libcc2rs::StrongOrdering {
         let a = a.const_cast();
         let b = b.const_cast();
-        ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) })
+        ({
+            Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                .expect("unsupported exception")
+        })
     }
 }
 impl GreaterThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> for Descending {
@@ -277,7 +292,10 @@ impl GreaterThanComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_gt(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -287,7 +305,10 @@ impl LessEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> f
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_lteq(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -297,7 +318,10 @@ impl GreaterEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(libcc2rs::is_gteq(
-            ({ Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_cmp(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         ));
     }
 }
@@ -307,7 +331,10 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }
@@ -317,7 +344,10 @@ impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>> fo
         let a = a.const_cast();
         let b = b.const_cast();
         __return.write(
-            !({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            !({
+                Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone()))
+                    .expect("unsupported exception")
+            }),
         );
     }
 }

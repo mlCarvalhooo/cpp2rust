@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -47,32 +49,33 @@ pub struct p1_convertible_to_Ratio {
     pub denominator: i32,
 }
 impl p1_convertible_to_Ratio {
-    pub fn to_i32(this: LvalueRef<Const<Self>>) -> i32 {
+    pub fn to_i32(this: LvalueRef<Const<Self>>) -> Result<i32, Exc> {
         let this = this.const_cast();
-        return (this.with(|__s| __s.numerator) / this.with(|__s| __s.denominator));
+        return Ok((this.with(|__s| __s.numerator) / this.with(|__s| __s.denominator)));
     }
 }
 const _: () = assert!(true, "std::convertible_to<int, Meters>");
 const _: () = assert!(!(false), "!std::convertible_to<int, Celsius>");
 const _: () = assert!(true, "std::convertible_to<const Ratio &, int>");
-pub fn to_meters_0(mut meters: p1_convertible_to_Meters) -> p1_convertible_to_Meters {
-    return meters;
+pub fn to_meters_0(mut meters: p1_convertible_to_Meters) -> Result<p1_convertible_to_Meters, Exc> {
+    return Ok(meters);
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     let mut meters: p1_convertible_to_Meters = ({
         to_meters_0({
             let __v: Value<p1_convertible_to_Meters> =
                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             p1_convertible_to_Meters::constructor_1(__v.as_pointer(), 7);
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
-        })
+        })?
     });
     assert!((meters.value == 7));
     let ratio: Value<p1_convertible_to_Ratio> = Rc::new(RefCell::new(p1_convertible_to_Ratio {
         numerator: 8,
         denominator: 4,
     }));
-    let mut value: i32 = ({ p1_convertible_to_Ratio::to_i32(LvalueRef::bind(ratio.as_pointer())) });
+    let mut value: i32 =
+        ({ p1_convertible_to_Ratio::to_i32(LvalueRef::bind(ratio.as_pointer()))? });
     assert!((value == 2));
     object!(
         converted,
@@ -98,8 +101,9 @@ pub fn test_1() {
                 && ((*(*converted.borrow()).1.borrow()) == 2)
         })
     );
+    Ok(())
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     let source: Value<(Value<i32>, Value<i16>)> = Rc::new(RefCell::new((
         Rc::new(RefCell::new((1))),
         Rc::new(RefCell::new((2 as i16))),
@@ -125,15 +129,16 @@ pub fn test_2() {
         )
     });
     assert!(({ (*(*flags.borrow()).0.borrow()) && ((*(*flags.borrow()).1.borrow()) == 4_f64) }));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_1() });
-    ({ test_2() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_1()? });
+    ({ test_2()? });
+    return Ok(0);
 }
 impl Constructor<(RvalueRef<i32>,)> for p1_convertible_to_Meters {
     fn construct(__return: Ptr<Self>, __args: (RvalueRef<i32>,)) {
@@ -145,7 +150,9 @@ impl Constructor<(RvalueRef<i32>,)> for p1_convertible_to_Meters {
 impl ConversionFunction<i32> for p1_convertible_to_Ratio {
     fn convert(__return: Ptr<i32>, from: RvalueRef<Self>) {
         let from = from.as_pointer();
-        __return.write(({ Self::to_i32(LvalueRef::bind((from).clone())) }));
+        __return.write(
+            ({ Self::to_i32(LvalueRef::bind((from).clone())).expect("unsupported exception") }),
+        );
     }
 }
 pub fn __cpp2rust_init_globals() {}

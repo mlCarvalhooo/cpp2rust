@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -10,10 +11,10 @@ use std::rc::Rc;
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     object!(v, (CxxVector<i32>), |v| Constructor::construct(
         (v),
         (
@@ -22,7 +23,7 @@ unsafe fn main_0() -> i32 {
         )
     ));
     let mut it: RandomAccessIterator<i32> = (v).begin();
-    PrefixIncrement::prefix_increment((&mut it).bind_lvalue()).as_ptr();
+    _ = PrefixIncrement::prefix_increment((&mut it).bind_lvalue()).as_ptr();
     let mut r: RandomAccessIterator<i32> = {
         temporary!(__tmp_1: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_0: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
@@ -50,7 +51,7 @@ unsafe fn main_0() -> i32 {
     );
     assert!((((v).size()) == (3_usize)));
     let mut it2: RandomAccessIterator<i32> = (v).begin();
-    {
+    _ = {
         temporary!(__tmp_3: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         temporary!(__tmp_2: RandomAccessIterator<i32> = ZeroInitialization::zero_init());
         MoveAssignable::move_assign(
@@ -86,7 +87,7 @@ unsafe fn main_0() -> i32 {
     );
     let c: *const CxxVector<i32> = &v;
     let mut i: i32 = 1;
-    assert!((((*(*c).at((i.postfix_inc() as usize))) == (1)) && ((i) == (2))));
+    assert!((((*(*c).at((i.postfix_inc() as usize))?) == (1)) && ((i) == (2))));
     object!(w, (CxxVector<i32>), |w| Constructor::construct(
         (w),
         (
@@ -146,7 +147,7 @@ unsafe fn main_0() -> i32 {
                 .bind_lvalue_const(),
         )
     ));
-    PrefixIncrement::prefix_increment((&mut k).bind_lvalue()).as_ptr();
+    _ = PrefixIncrement::prefix_increment((&mut k).bind_lvalue()).as_ptr();
     assert!(
         (((*((Indirection::indirection((&mut k).bind_lvalue_const())).as_ptr() as *mut i32))
             == (40))
@@ -154,6 +155,6 @@ unsafe fn main_0() -> i32 {
                 as *mut i32))
                 == (30)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

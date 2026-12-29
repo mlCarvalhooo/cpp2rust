@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,22 +8,22 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn get_0(v: LvalueRef<Const<V>>) -> i32 {
+pub fn get_0(v: LvalueRef<Const<V>>) -> Result<i32, Exc> {
     let v = v.const_cast();
-    return v.with(|__s| __s.x);
+    return Ok(v.with(|__s| __s.x));
 }
-pub fn operator_eq_1(a: LvalueRef<Const<V>>, b: LvalueRef<Const<V>>) -> bool {
+pub fn operator_eq_1(a: LvalueRef<Const<V>>, b: LvalueRef<Const<V>>) -> Result<bool, Exc> {
     let a = a.const_cast();
     let b = b.const_cast();
-    return ({ a.with(|__s| __s.x) } == { b.with(|__s| __s.x) });
+    return Ok(({ a.with(|__s| __s.x) } == { b.with(|__s| __s.x) }));
 }
-pub fn scaled_2(v: LvalueRef<Const<V>>, mut k: i32) -> i32 {
+pub fn scaled_2(v: LvalueRef<Const<V>>, mut k: i32) -> Result<i32, Exc> {
     let v = v.const_cast();
-    return ({ v.with(|__s| __s.x) } * { k });
+    return Ok(({ v.with(|__s| __s.x) } * { k }));
 }
-pub fn scaled_3(v: LvalueRef<Const<V>>, mut k: f64) -> f64 {
+pub fn scaled_3(v: LvalueRef<Const<V>>, mut k: f64) -> Result<f64, Exc> {
     let v = v.const_cast();
-    return ({ (v.with(|__s| __s.x) as f64) } * { k });
+    return Ok(({ (v.with(|__s| __s.x) as f64) } * { k }));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -32,9 +34,9 @@ pub struct V {
     #[offset(0)]
     pub x: i32,
 }
-pub fn get_4(w: LvalueRef<Const<W_int_>>) -> i32 {
+pub fn get_4(w: LvalueRef<Const<W_int_>>) -> Result<i32, Exc> {
     let w = w.const_cast();
-    return w.with(|__s| __s.x);
+    return Ok(w.with(|__s| __s.x));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -45,9 +47,9 @@ pub struct W_int_ {
     #[offset(0)]
     pub x: i32,
 }
-pub fn get_5(w: LvalueRef<Const<W_long_>>) -> i64 {
+pub fn get_5(w: LvalueRef<Const<W_long_>>) -> Result<i64, Exc> {
     let w = w.const_cast();
-    return w.with(|__s| __s.x);
+    return Ok(w.with(|__s| __s.x));
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -67,25 +69,25 @@ pub struct D {
     #[offset(0)]
     pub x: i32,
 }
-pub fn declared_then_defined_6(d: LvalueRef<Const<D>>) -> i32 {
+pub fn declared_then_defined_6(d: LvalueRef<Const<D>>) -> Result<i32, Exc> {
     let d = d.const_cast();
-    return (d.with(|__s| __s.x) + 1);
+    return Ok((d.with(|__s| __s.x) + 1));
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let a: Value<V> = Rc::new(RefCell::new(V { x: 3 }));
     let b: Value<V> = Rc::new(RefCell::new(V { x: 3 }));
     let c: Value<V> = Rc::new(RefCell::new(V { x: 4 }));
-    assert!((({ get_0(LvalueRef::bind(a.as_pointer()),) }) == 3));
+    assert!((({ get_0(LvalueRef::bind(a.as_pointer()),)? }) == 3));
     assert!(
         ({
             operator_eq_1(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(b.as_pointer()),
-            )
+            )?
         })
     );
     assert!(
@@ -93,17 +95,17 @@ fn main_0() -> i32 {
             operator_eq_1(
                 LvalueRef::bind(a.as_pointer()),
                 LvalueRef::bind(c.as_pointer()),
-            )
+            )?
         }))
     );
-    assert!((({ scaled_2(LvalueRef::bind(c.as_pointer()), 2,) }) == 8));
-    assert!((({ scaled_3(LvalueRef::bind(c.as_pointer()), 1.5_f64,) }) == 6_f64));
+    assert!((({ scaled_2(LvalueRef::bind(c.as_pointer()), 2,)? }) == 8));
+    assert!((({ scaled_3(LvalueRef::bind(c.as_pointer()), 1.5_f64,)? }) == 6_f64));
     let wi: Value<W_int_> = Rc::new(RefCell::new(W_int_ { x: 5 }));
     let wl: Value<W_long_> = Rc::new(RefCell::new(W_long_ { x: 6_i64 }));
-    assert!((({ get_4(LvalueRef::bind(wi.as_pointer()),) }) == 5));
-    assert!((({ get_5(LvalueRef::bind(wl.as_pointer()),) }) == 6_i64));
+    assert!((({ get_4(LvalueRef::bind(wi.as_pointer()),)? }) == 5));
+    assert!((({ get_5(LvalueRef::bind(wl.as_pointer()),)? }) == 6_i64));
     let d: Value<D> = Rc::new(RefCell::new(D { x: 7 }));
-    assert!((({ declared_then_defined_6(LvalueRef::bind(d.as_pointer()),) }) == 8));
-    return 0;
+    assert!((({ declared_then_defined_6(LvalueRef::bind(d.as_pointer()),)? }) == 8));
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

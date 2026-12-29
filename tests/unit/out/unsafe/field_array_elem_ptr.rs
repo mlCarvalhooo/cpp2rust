@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -27,7 +28,7 @@ pub struct Shape {
     pub points: [Point; 3],
     pub tail: i32,
 }
-pub unsafe fn sum_0(mut p: *const i32, mut n: i32) -> i32 {
+pub unsafe fn sum_0(mut p: *const i32, mut n: i32) -> Result<i32, Exc> {
     let mut s: i32 = 0;
     {
         let mut i: i32 = 0;
@@ -38,18 +39,19 @@ pub unsafe fn sum_0(mut p: *const i32, mut n: i32) -> i32 {
             i.prefix_inc();
         }
     }
-    return s;
+    return Ok(s);
 }
-pub unsafe fn set_y_1(mut p: *mut Point, mut y: i32) {
+pub unsafe fn set_y_1(mut p: *mut Point, mut y: i32) -> Result<(), Exc> {
     (*p).y = y;
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut s: Shape = Shape {
         id: 1,
         coords: [10, 20, 30, 40],
@@ -74,11 +76,11 @@ unsafe fn main_0() -> i32 {
             == (3_i64))
     );
     assert!(((*c.offset((-1_i32) as isize)) == (30)));
-    assert!(((sum_0((s.coords.as_mut_ptr()).cast_const(), 4,)) == (101)));
-    assert!(((sum_0((&mut s.coords[(2) as usize] as *mut i32).cast_const(), 2,)) == (70)));
+    assert!(((sum_0((s.coords.as_mut_ptr()).cast_const(), 4,)?) == (101)));
+    assert!(((sum_0((&mut s.coords[(2) as usize] as *mut i32).cast_const(), 2,)?) == (70)));
     let mut p: *mut Point = (&mut s.points[(1) as usize] as *mut Point);
     assert!((((*p).x) == (3)));
-    set_y_1(p.offset((1) as isize), 60);
+    set_y_1(p.offset((1) as isize), 60)?;
     assert!(((s.points[(2) as usize].y) == (60)));
     let mut py: *mut i32 = (&mut s.points[(0) as usize].y as *mut i32);
     (*py) = 7;
@@ -103,6 +105,6 @@ unsafe fn main_0() -> i32 {
         ((((t.coords[(1) as usize]) == (21)) && ((t.points[(2) as usize].y) == (60)))
             && ((t.tail) == (99)))
     );
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

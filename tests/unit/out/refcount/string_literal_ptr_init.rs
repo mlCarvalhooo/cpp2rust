@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -14,32 +16,32 @@ pub struct label {
     pub name: Ptr<i8>,
     #[offset(8)]
     #[byte_size(8)]
-    pub probe: FnPtr<fn() -> i32>,
+    pub probe: FnPtr<fn() -> Result<i32, Exc>>,
     #[offset(16)]
     pub mask: i32,
 }
-pub fn probe_two_0() -> i32 {
-    return 1;
+pub fn probe_two_0() -> Result<i32, Exc> {
+    return Ok(1);
 }
 thread_local!(
     pub static table_1: Value<Box<[label]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         label {
             name: Ptr::<i8>::from_string_literal(b"first"),
-            probe: FnPtr::<fn() -> i32>::null(),
+            probe: FnPtr::<fn() -> Result<i32, Exc>>::null(),
             mask: (1 << 4),
         },
         label {
             name: Ptr::<i8>::from_string_literal(b"second"),
-            probe: (FnPtr::<fn() -> i32>::new(probe_two_0)),
+            probe: (FnPtr::<fn() -> Result<i32, Exc>>::new(probe_two_0)),
             mask: (1 << 5),
         },
     ])));
 );
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     assert!(
         (((elem!(
             {
@@ -92,7 +94,7 @@ fn main_0() -> i32 {
                     .probe
                     .clone()
             }
-            .call()
+            .call()?
         }) == 1)
     );
     assert!(({ (*table_1.with(Value::clone).borrow())[(1) as usize].mask } == 32));
@@ -124,7 +126,7 @@ fn main_0() -> i32 {
         (Ptr::<i8>::from_string_literal(b"")).to_any()
     };
     assert!((((elem!((p.reinterpret_cast::<i8>()), 0).read()) as i32) == ('f' as i32)));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {
     let _ = table_1.with(|_| ());

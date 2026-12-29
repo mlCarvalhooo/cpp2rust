@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,14 +8,14 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_s6_addr_access_0() {
+pub fn test_s6_addr_access_0() -> Result<(), Exc> {
     let loopback: Value<Box<[u8]>> = Rc::new(RefCell::new(Box::<[_]>::from([
         0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8, 0_u8,
         1_u8,
     ])));
     let addr: Value<libcc2rs::In6Addr> = Rc::new(RefCell::new(Default::default()));
     let mut ap: Ptr<libcc2rs::In6Addr> = (addr.as_pointer());
-    {
+    _ = {
         let mut __tmp_0 = { (In6Addr::s6_addr((addr.as_pointer()))).to_any() };
         (__tmp_0).memcpy(&((loopback.decay()).to_any()), (16_usize));
         ((__tmp_0).clone())
@@ -39,7 +41,7 @@ pub fn test_s6_addr_access_0() {
     let mut fourth: Ptr<u8> = (In6Addr::s6_addr(((ap).clone())).offset((3) as isize));
     fourth.write(8_u8);
     assert!((((elem!(In6Addr::s6_addr((addr.as_pointer())), 3).read()) as i32) == 8));
-    {
+    _ = {
         let mut __tmp_1 = { (In6Addr::s6_addr(((ap).clone()))).to_any() };
         (__tmp_1).memcpy(&((loopback.decay()).to_any()), (16_usize));
         ((__tmp_1).clone())
@@ -49,13 +51,14 @@ pub fn test_s6_addr_access_0() {
             .memcmp(&((loopback.decay()).to_any()), (16_usize))
             == 0)
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_s6_addr_access_0() });
+fn main_0() -> Result<i32, Exc> {
+    ({ test_s6_addr_access_0()? });
     let buf: Value<Box<[u8]>> = Rc::new(RefCell::new((0..16).map(|_| 0_u8).collect::<Box<[u8]>>()));
     assert!(
         ({
@@ -388,6 +391,6 @@ fn main_0() -> i32 {
         })
         .is_null())
     );
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

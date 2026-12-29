@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,8 +8,9 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn f_0(list: ParameterObject<CxxInitializerList<i32>>) {
+pub unsafe fn f_0(list: ParameterObject<CxxInitializerList<i32>>) -> Result<(), Exc> {
     let list = (list.as_ptr() as *mut CxxInitializerList<i32>);
+    Ok(())
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -31,19 +33,19 @@ impl Holder {
     pub unsafe fn operator_assign_1(
         this: LvalueRef<Self>,
         o: RvalueRef<Pair>,
-    ) -> LvalueRef<Holder> {
+    ) -> Result<LvalueRef<Holder>, Exc> {
         let this = (this.as_ptr() as *mut Holder);
         let o = (o.as_ptr() as *mut Pair);
         (*this).p = (*o);
-        return LvalueRef::bind(&mut (*this));
+        return Ok(LvalueRef::bind(&mut (*this)));
     }
     pub unsafe fn constructor_1(this: *mut Self) {
         (&raw mut (*this).p).write(Pair { a: 0, b: 0 });
     }
 }
-pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> i32 {
+pub unsafe fn sum_1(p: LvalueRef<Const<Pair>>) -> Result<i32, Exc> {
     let p = (p.as_ptr() as *const Pair);
-    return (((*p).a) + ((*p).b));
+    return Ok((((*p).a) + ((*p).b)));
 }
 #[repr(C)]
 #[derive(TypeTraits)]
@@ -66,10 +68,10 @@ impl Default for Seven {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut i1: i32 = 3;
     let mut i2: i32 = 0_i32;
     let mut carr1: [i32; 2] = [1, 2];
@@ -86,18 +88,18 @@ unsafe fn main_0() -> i32 {
         temporary!(__tmp_1: [ i32 ; 4] = ZeroInitialization::zero_init());
         temporary!(__tmp_0: CxxInitializerList<i32> = ZeroInitialization::zero_init());
         ({
-            temporary!(
+            _ = temporary!(
                 __tmp_0 =
                     CxxInitializerList::new((temporary!(__tmp_1 = [1, 2, 3, 4,]) as *const i32), 4)
             );
-            f_0(ParameterObject::bind(&mut __tmp_0))
+            f_0(ParameterObject::bind(&mut __tmp_0))?
         })
     };
     let mut p: Pair = Pair { a: 1, b: 2 };
     object!(h, Holder::constructor_1());
-    Holder::operator_assign_1(LvalueRef::bind(&raw mut h), RvalueRef::bind(&mut p));
+    Holder::operator_assign_1(LvalueRef::bind(&raw mut h), RvalueRef::bind(&mut p))?;
     assert!((((h.p.a) == (1)) && ((h.p.b) == (2))));
-    assert!(((sum_1(LvalueRef::bind(&p),)) == (3)));
+    assert!(((sum_1(LvalueRef::bind(&p),)?) == (3)));
     let mut sevens: [Seven; 4] = [Seven { v: 7 }; 4];
     {
         let mut i: i32 = 0;
@@ -108,6 +110,6 @@ unsafe fn main_0() -> i32 {
             i.postfix_inc();
         }
     }
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

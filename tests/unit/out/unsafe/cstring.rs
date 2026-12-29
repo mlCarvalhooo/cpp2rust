@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Seek, Write};
 use std::os::fd::{AsFd, FromRawFd, IntoRawFd};
 use std::rc::Rc;
-pub unsafe fn test_memcpy_0() {
+pub unsafe fn test_memcpy_0() -> Result<(), Exc> {
     let src: [libc::c_char; 6] = std::mem::transmute(*b"hello\0");
     let mut dst: [libc::c_char; 6] = [(0 as libc::c_char); 6];
     let mut r: *mut ::libc::c_void = {
@@ -29,8 +30,9 @@ pub unsafe fn test_memcpy_0() {
             && ((dst[(4) as usize] as i32) == (('o' as libc::c_char) as i32)))
             && ((dst[(5) as usize] as i32) == (('\0' as libc::c_char) as i32)))
     );
+    Ok(())
 }
-pub unsafe fn test_memset_1() {
+pub unsafe fn test_memset_1() -> Result<(), Exc> {
     let mut buf: [libc::c_char; 4] = [(0 as libc::c_char); 4];
     let mut r: *mut ::libc::c_void = {
         let mut __tmp_2 = { (buf.as_mut_ptr() as *mut ::libc::c_void) };
@@ -47,8 +49,9 @@ pub unsafe fn test_memset_1() {
             && ((buf[(2) as usize] as i32) == (('x' as libc::c_char) as i32)))
             && ((buf[(3) as usize] as i32) == (('x' as libc::c_char) as i32)))
     );
+    Ok(())
 }
-pub unsafe fn test_memcmp_2() {
+pub unsafe fn test_memcmp_2() -> Result<(), Exc> {
     let a: [libc::c_char; 4] = [
         (1 as libc::c_char),
         (2 as libc::c_char),
@@ -127,8 +130,9 @@ pub unsafe fn test_memcmp_2() {
             diff
         }) > (0))
     );
+    Ok(())
 }
-pub unsafe fn test_memmove_3() {
+pub unsafe fn test_memmove_3() -> Result<(), Exc> {
     let mut buf: [libc::c_char; 6] = [
         ('a' as libc::c_char),
         ('b' as libc::c_char),
@@ -156,21 +160,24 @@ pub unsafe fn test_memmove_3() {
             && ((buf[(4) as usize] as i32) == (('d' as libc::c_char) as i32)))
             && ((buf[(5) as usize] as i32) == (('\0' as libc::c_char) as i32)))
     );
+    Ok(())
 }
-pub unsafe fn test_strchr_4() {
+pub unsafe fn test_strchr_4() -> Result<(), Exc> {
     let mut s: *const libc::c_char = c"hello world".as_ptr();
     let mut r: *const libc::c_char =
         (libc::strchr((s), (('w' as libc::c_char) as i32)) as *const libc::c_char);
     assert!((!((r).is_null())));
     assert!((((*r) as i32) == (('w' as libc::c_char) as i32)));
     assert!(((libc::strchr((s), (('z' as libc::c_char) as i32)) as *const libc::c_char).is_null()));
+    Ok(())
 }
-pub unsafe fn test_strlen_5() {
+pub unsafe fn test_strlen_5() -> Result<(), Exc> {
     assert!(((libc::strlen((c"".as_ptr()))) == (0_usize)));
     assert!(((libc::strlen((c"hello".as_ptr()))) == (5_usize)));
     assert!(((libc::strlen((c"hello world".as_ptr()))) == (11_usize)));
+    Ok(())
 }
-pub unsafe fn test_strcmp_6() {
+pub unsafe fn test_strcmp_6() -> Result<(), Exc> {
     assert!(((libc::strcmp((c"abc".as_ptr()), (c"abc".as_ptr()))) == (0)));
     assert!(((libc::strcmp((c"abc".as_ptr()), (c"abd".as_ptr()))) < (0)));
     assert!(((libc::strcmp((c"abd".as_ptr()), (c"abc".as_ptr()))) > (0)));
@@ -185,8 +192,9 @@ pub unsafe fn test_strcmp_6() {
     assert!(((libc::strcmp((p), (p))) == (0)));
     assert!(((libc::strcmp((p), (q))) < (0)));
     assert!(((libc::strcmp(((buf.as_mut_ptr()).cast_const()), (p))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_strncmp_7() {
+pub unsafe fn test_strncmp_7() -> Result<(), Exc> {
     assert!(((libc::strncmp((c"abcdef".as_ptr()), (c"abcxyz".as_ptr()), (3_usize))) == (0)));
     assert!(((libc::strncmp((c"abcdef".as_ptr()), (c"abcxyz".as_ptr()), (4_usize))) < (0)));
     assert!(((libc::strncmp((c"abcxyz".as_ptr()), (c"abcdef".as_ptr()), (4_usize))) > (0)));
@@ -205,8 +213,9 @@ pub unsafe fn test_strncmp_7() {
     assert!(((libc::strncmp((p), (q), (n))) == (0)));
     assert!(((libc::strncmp((p), (q), ((n).wrapping_add(1_usize)))) < (0)));
     assert!(((libc::strncmp(((buf.as_mut_ptr()).cast_const()), (p), (6_usize))) == (0)));
+    Ok(())
 }
-pub unsafe fn test_memchr_8() {
+pub unsafe fn test_memchr_8() -> Result<(), Exc> {
     let data: [libc::c_char; 4] = [
         (16 as libc::c_char),
         (32 as libc::c_char),
@@ -232,8 +241,9 @@ pub unsafe fn test_memchr_8() {
     assert!(
         ((libc::memchr((p) as *const ::libc::c_void, (16), (n)) as *const ::libc::c_void) == (p))
     );
+    Ok(())
 }
-pub unsafe fn test_strrchr_9() {
+pub unsafe fn test_strrchr_9() -> Result<(), Exc> {
     let mut s: *const libc::c_char = c"hello world".as_ptr();
     let mut r: *const libc::c_char =
         (libc::strrchr((s), (('l' as libc::c_char) as i32)) as *const libc::c_char);
@@ -253,8 +263,9 @@ pub unsafe fn test_strrchr_9() {
         ((libc::strrchr((buf.as_mut_ptr()), (('a' as libc::c_char) as i32)))
             == (&mut buf[(2) as usize] as *mut libc::c_char))
     );
+    Ok(())
 }
-pub unsafe fn test_strdup_10() {
+pub unsafe fn test_strdup_10() -> Result<(), Exc> {
     let mut d: *mut libc::c_char = c_strdup((c"hello".as_ptr()));
     assert!((!((d).is_null())));
     assert!(((libc::strcmp(((d).cast_const()), (c"hello".as_ptr()))) == (0)));
@@ -274,24 +285,27 @@ pub unsafe fn test_strdup_10() {
     assert!((!((d3).is_null())));
     assert!(((libc::strcmp(((d3).cast_const()), ((buf.as_mut_ptr()).cast_const()))) == (0)));
     c_free((d3 as *mut ::libc::c_void));
+    Ok(())
 }
-pub unsafe fn test_strcspn_11() {
+pub unsafe fn test_strcspn_11() -> Result<(), Exc> {
     assert!(((libc::strcspn((c"hello".as_ptr()), (c"el".as_ptr()))) == (1_usize)));
     assert!(((libc::strcspn((c"abc".as_ptr()), (c"xyz".as_ptr()))) == (3_usize)));
     assert!(((libc::strcspn((c"".as_ptr()), (c"abc".as_ptr()))) == (0_usize)));
     let mut s: *const libc::c_char = c"hello".as_ptr();
     let mut rej: *const libc::c_char = c"el".as_ptr();
     assert!(((libc::strcspn((s), (rej))) == (1_usize)));
+    Ok(())
 }
-pub unsafe fn test_strspn_12() {
+pub unsafe fn test_strspn_12() -> Result<(), Exc> {
     assert!(((libc::strspn((c"hello".as_ptr()), (c"hel".as_ptr()))) == (4_usize)));
     assert!(((libc::strspn((c"abc".as_ptr()), (c"xyz".as_ptr()))) == (0_usize)));
     assert!(((libc::strspn((c"aaa".as_ptr()), (c"a".as_ptr()))) == (3_usize)));
     let mut s: *const libc::c_char = c"hello".as_ptr();
     let mut acc: *const libc::c_char = c"hel".as_ptr();
     assert!(((libc::strspn((s), (acc))) == (4_usize)));
+    Ok(())
 }
-pub unsafe fn test_strstr_13() {
+pub unsafe fn test_strstr_13() -> Result<(), Exc> {
     let mut h: *const libc::c_char = c"hello world".as_ptr();
     let mut r: *const libc::c_char =
         (libc::strstr((h), (c"world".as_ptr())) as *const libc::c_char);
@@ -310,8 +324,9 @@ pub unsafe fn test_strstr_13() {
         ((libc::strstr((buf.as_mut_ptr()), (c"ll".as_ptr())))
             == (&mut buf[(2) as usize] as *mut libc::c_char))
     );
+    Ok(())
 }
-pub unsafe fn test_strpbrk_14() {
+pub unsafe fn test_strpbrk_14() -> Result<(), Exc> {
     let mut s: *const libc::c_char = c"hello world".as_ptr();
     let mut r: *const libc::c_char = (libc::strpbrk((s), (c"wo".as_ptr())) as *const libc::c_char);
     assert!((!((r).is_null())));
@@ -327,38 +342,40 @@ pub unsafe fn test_strpbrk_14() {
         ((libc::strpbrk((buf.as_mut_ptr()), (c"b".as_ptr())))
             == (&mut buf[(1) as usize] as *mut libc::c_char))
     );
+    Ok(())
 }
-pub unsafe fn test_strcasecmp_15() {
+pub unsafe fn test_strcasecmp_15() -> Result<(), Exc> {
     assert!(((libc::strcasecmp((c"HELLO".as_ptr()), (c"hello".as_ptr()))) == (0)));
     assert!(((libc::strcasecmp((c"abc".as_ptr()), (c"abd".as_ptr()))) < (0)));
     assert!(((libc::strcasecmp((c"abd".as_ptr()), (c"abc".as_ptr()))) > (0)));
     let mut p: *const libc::c_char = c"FOO".as_ptr();
     let mut q: *const libc::c_char = c"foo".as_ptr();
     assert!(((libc::strcasecmp((p), (q))) == (0)));
+    Ok(())
 }
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
-    test_memcpy_0();
-    test_memset_1();
-    test_memcmp_2();
-    test_memmove_3();
-    test_strchr_4();
-    test_strlen_5();
-    test_strcmp_6();
-    test_strncmp_7();
-    test_memchr_8();
-    test_strrchr_9();
-    test_strdup_10();
-    test_strcspn_11();
-    test_strspn_12();
-    test_strstr_13();
-    test_strpbrk_14();
-    test_strcasecmp_15();
-    return 0;
+unsafe fn main_0() -> Result<i32, Exc> {
+    test_memcpy_0()?;
+    test_memset_1()?;
+    test_memcmp_2()?;
+    test_memmove_3()?;
+    test_strchr_4()?;
+    test_strlen_5()?;
+    test_strcmp_6()?;
+    test_strncmp_7()?;
+    test_memchr_8()?;
+    test_strrchr_9()?;
+    test_strdup_10()?;
+    test_strcspn_11()?;
+    test_strspn_12()?;
+    test_strstr_13()?;
+    test_strpbrk_14()?;
+    test_strcasecmp_15()?;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}

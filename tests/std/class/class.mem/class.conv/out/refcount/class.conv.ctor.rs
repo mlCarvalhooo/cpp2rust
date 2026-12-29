@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -29,7 +31,7 @@ impl p1_template_constructor_from_own_type_Probe {
         field!(this, value).write(v);
     }
 }
-pub fn test_0() {
+pub fn test_0() -> Result<(), Exc> {
     object!(
         probe,
         p1_template_constructor_from_own_type_Probe::constructor_1(22)
@@ -41,6 +43,7 @@ pub fn test_0() {
         ))
     );
     assert!(({ (*converted.borrow()).value } == 23));
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -56,7 +59,7 @@ impl p1_implicit_conversion_by_constructor_Meters {
         field!(this, value).write(v);
     }
 }
-pub fn test_1() {
+pub fn test_1() -> Result<(), Exc> {
     object!(
         m,
         p1_implicit_conversion_by_constructor_Meters::constructor_1(5)
@@ -109,6 +112,7 @@ pub fn test_1() {
                 && ((*(*moved.borrow()).1.borrow()) == 7_i64)
         })
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -124,7 +128,7 @@ impl p2_explicit_constructor_Celsius {
         field!(this, degrees).write(d);
     }
 }
-pub fn test_2() {
+pub fn test_2() -> Result<(), Exc> {
     object!(direct, p2_explicit_constructor_Celsius::constructor_1(3));
     assert!(({ (*direct.borrow()).degrees } == 3));
     object!(cast, p2_explicit_constructor_Celsius::constructor_1(4));
@@ -148,6 +152,7 @@ pub fn test_2() {
                 && ((*(*converted.borrow()).1.borrow()) == 6)
         })
     );
+    Ok(())
 }
 #[derive(TypeTraits)]
 #[is_nothrow_move_constructible]
@@ -182,9 +187,9 @@ impl p2_explicit_constructor_and_conversion_function_Target {
 impl p2_explicit_constructor_and_conversion_function_Source {
     pub fn to_p2_explicit_constructor_and_conversion_function_Target(
         this: LvalueRef<Const<Self>>,
-    ) -> p2_explicit_constructor_and_conversion_function_Target {
+    ) -> Result<p2_explicit_constructor_and_conversion_function_Target, Exc> {
         let this = this.const_cast();
-        return {
+        return Ok({
             let __v: Value<p2_explicit_constructor_and_conversion_function_Target> =
                 Rc::new(RefCell::new(ZeroInitialization::zero_init()));
             p2_explicit_constructor_and_conversion_function_Target::constructor_2(
@@ -192,10 +197,10 @@ impl p2_explicit_constructor_and_conversion_function_Source {
                 2,
             );
             Rc::try_unwrap(__v).ok().unwrap().into_inner()
-        };
+        });
     }
 }
-pub fn test_3() {
+pub fn test_3() -> Result<(), Exc> {
     let source: Value<p2_explicit_constructor_and_conversion_function_Source> = Rc::new(
         RefCell::new(p2_explicit_constructor_and_conversion_function_Source { value: 0 }),
     );
@@ -207,20 +212,21 @@ pub fn test_3() {
     );
     assert!(({ (*direct.borrow()).from } == 1));
     let mut copied: p2_explicit_constructor_and_conversion_function_Target = ({
-        p2_explicit_constructor_and_conversion_function_Source :: to_p2_explicit_constructor_and_conversion_function_Target ( LvalueRef::bind(source .as_pointer() ) , )
+        p2_explicit_constructor_and_conversion_function_Source :: to_p2_explicit_constructor_and_conversion_function_Target ( LvalueRef::bind(source .as_pointer() ) , ) ?
     });
     assert!((copied.from == 2));
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_0() });
-    ({ test_1() });
-    ({ test_2() });
-    ({ test_3() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_0()? });
+    ({ test_1()? });
+    ({ test_2()? });
+    ({ test_3()? });
+    return Ok(0);
 }
 impl Constructor<(LvalueRef<Const<i32>>,)> for p1_implicit_conversion_by_constructor_Meters {
     fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<i32>>,)) {

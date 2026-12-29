@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -6,7 +8,7 @@ use std::io::prelude::*;
 use std::io::{Read, Seek, Write};
 use std::os::fd::AsFd;
 use std::rc::{Rc, Weak};
-pub fn test_fputc_fputs_0() {
+pub fn test_fputc_fputs_0() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_puts.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -100,8 +102,9 @@ pub fn test_fputc_fputs_0() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_puts_1() {
+pub fn test_puts_1() -> Result<(), Exc> {
     assert!(
         ({
             let mut __bytes = (Ptr::<i8>::from_string_literal(b"hello from puts")).to_c_u8_bytes();
@@ -112,8 +115,9 @@ pub fn test_puts_1() {
             }
         } >= 0)
     );
+    Ok(())
 }
-pub fn test_fgets_getc_2() {
+pub fn test_fgets_getc_2() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_gets.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -379,8 +383,9 @@ pub fn test_fgets_getc_2() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_fgets_size_one_and_error_flag_3() {
+pub fn test_fgets_size_one_and_error_flag_3() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_gets_flag.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -526,8 +531,9 @@ pub fn test_fgets_size_one_and_error_flag_3() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_freopen_4() {
+pub fn test_freopen_4() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_reopen.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -596,8 +602,9 @@ pub fn test_freopen_4() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_fseeko_5() {
+pub fn test_fseeko_5() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_seek.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -681,8 +688,9 @@ pub fn test_fseeko_5() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_rename_6() {
+pub fn test_rename_6() -> Result<(), Exc> {
     let mut from: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_from.tmp");
     let mut to: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_to.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
@@ -764,8 +772,9 @@ pub fn test_rename_6() {
             }
         } == 0)
     );
+    Ok(())
 }
-pub fn test_setvbuf_7() {
+pub fn test_setvbuf_7() -> Result<(), Exc> {
     let mut path: Ptr<i8> = Ptr::<i8>::from_string_literal(b"cpp2rust_stdio_nofd_vbuf.tmp");
     let mut fp: Ptr<CFile> = match CFile::open(
         &(path).to_c_u8_bytes(),
@@ -800,20 +809,21 @@ pub fn test_setvbuf_7() {
             }
         } == 0)
     );
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
-    ({ test_fputc_fputs_0() });
-    ({ test_puts_1() });
-    ({ test_fgets_getc_2() });
-    ({ test_fgets_size_one_and_error_flag_3() });
-    ({ test_freopen_4() });
-    ({ test_fseeko_5() });
-    ({ test_rename_6() });
-    ({ test_setvbuf_7() });
-    return 0;
+fn main_0() -> Result<i32, Exc> {
+    ({ test_fputc_fputs_0()? });
+    ({ test_puts_1()? });
+    ({ test_fgets_getc_2()? });
+    ({ test_fgets_size_one_and_error_flag_3()? });
+    ({ test_freopen_4()? });
+    ({ test_fseeko_5()? });
+    ({ test_rename_6()? });
+    ({ test_setvbuf_7()? });
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

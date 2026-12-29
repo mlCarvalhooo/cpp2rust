@@ -1,3 +1,5 @@
+#![deny(unused_must_use)]
+
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -19,7 +21,7 @@ pub struct POD {
     #[offset(8)]
     pub x3: i32,
 }
-pub fn PODIncrement_0(pod: LvalueRef<POD>) {
+pub fn PODIncrement_0(pod: LvalueRef<POD>) -> Result<(), Exc> {
     let pod = pod.as_pointer();
     {
         field!(pod, x1).with_mut(|__v| *__v = *__v + 1)
@@ -30,12 +32,13 @@ pub fn PODIncrement_0(pod: LvalueRef<POD>) {
     {
         field!(pod, x3).with_mut(|__v| *__v = *__v + 3)
     };
+    Ok(())
 }
 pub fn main() {
     __cpp2rust_init_globals();
-    libcc2rs::cpp2rust_exit(main_0());
+    libcc2rs::cpp2rust_exit(main_0().unwrap());
 }
-fn main_0() -> i32 {
+fn main_0() -> Result<i32, Exc> {
     let mut p1: POD = POD {
         x1: 10,
         x2: 11,
@@ -46,8 +49,8 @@ fn main_0() -> i32 {
         x2: p1.x2,
         x3: p1.x3,
     }));
-    ({ PODIncrement_0(LvalueRef::bind(p2.as_pointer())) });
+    ({ PODIncrement_0(LvalueRef::bind(p2.as_pointer()))? });
     assert!(((({ (*p2.borrow()).x1 } + { (*p2.borrow()).x2 }) + { (*p2.borrow()).x3 }) == 39));
-    return 0;
+    return Ok(0);
 }
 pub fn __cpp2rust_init_globals() {}

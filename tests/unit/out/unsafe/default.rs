@@ -1,3 +1,4 @@
+#![deny(unused_must_use)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -26,8 +27,8 @@ pub struct Pointers {
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
 pub struct SmallArrays {
     pub a: [i32; 32],
-    pub f: Option<unsafe fn(i32) -> i32>,
-    pub fs: [Option<unsafe fn(i32) -> i32>; 2],
+    pub f: Option<unsafe fn(i32) -> Result<i32, Exc>>,
+    pub fs: [Option<unsafe fn(i32) -> Result<i32, Exc>>; 2],
     pub p: [Pointers; 2],
 }
 #[repr(C)]
@@ -41,10 +42,10 @@ pub struct BigArray {
 pub fn main() {
     unsafe {
         __cpp2rust_init_globals();
-        libcc2rs::cpp2rust_exit(main_0() as i32);
+        libcc2rs::cpp2rust_exit(main_0().unwrap() as i32);
     }
 }
-unsafe fn main_0() -> i32 {
+unsafe fn main_0() -> Result<i32, Exc> {
     let mut default_pointers: *mut Pointers = Box::leak(
         (0..10_usize)
             .map(|_| <Pointers>::default())
@@ -93,6 +94,6 @@ unsafe fn main_0() -> i32 {
             )))
         }
     };
-    return 0;
+    return Ok(0);
 }
 pub unsafe fn __cpp2rust_init_globals() {}
