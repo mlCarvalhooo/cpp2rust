@@ -7,6 +7,7 @@
 use std::any::Any;
 use std::rc::Rc;
 
+use crate::exception::Exc;
 use crate::rc::Ptr;
 use crate::reinterpret::ByteRepr;
 use crate::va_args::VaArg;
@@ -111,6 +112,26 @@ impl<T: ByteRepr> FnPtrArg for crate::ParameterObject<T> {
     }
     fn from_repr(r: ArgRepr) -> Self {
         Self::bind(Ptr::from_repr(r))
+    }
+}
+
+// A pointer to a function may be cast to another type of function pointer. The
+// Ok value is passed as it would be without exceptions, and an Exc as itself.
+impl<T: FnPtrArg> FnPtrArg for Result<T, Exc> {
+    fn to_repr(self) -> ArgRepr {
+        match self {
+            Ok(value) => value.to_repr(),
+            Err(exc) => ArgRepr::Record(Box::new(exc)),
+        }
+    }
+
+    fn from_repr(r: ArgRepr) -> Self {
+        match r {
+            ArgRepr::Record(record) if record.is::<Exc>() => {
+                Err(record_from_repr(ArgRepr::Record(record)))
+            }
+            value => Ok(T::from_repr(value)),
+        }
     }
 }
 

@@ -42,6 +42,12 @@ pub use fn_ptr_arg::{ArgRepr, FnPtrArg, record_from_repr};
 mod fn_ptr;
 pub use fn_ptr::{FnPtr, Generic};
 
+mod exception;
+pub use exception::Exc;
+
+mod sort;
+use sort::sorted_order;
+
 mod capture;
 pub use capture::{
     Destructible, DestructibleUnsafe, TriviallyDestructible, TriviallyDestructibleUnsafe,
@@ -298,11 +304,13 @@ pub mod unsafe_model {
     pub use crate::ZeroInitializationUnsafe as ZeroInitialization;
     pub use crate::array_three_way_unsafe as array_three_way;
     pub use crate::assign_unsafe as assign;
+    pub use crate::c_bsearch_unsafe as c_bsearch;
     pub use crate::c_calloc_unsafe as c_calloc;
     pub use crate::c_fread_unsafe as c_fread;
     pub use crate::c_free_unsafe as c_free;
     pub use crate::c_fwrite_unsafe as c_fwrite;
     pub use crate::c_malloc_unsafe as c_malloc;
+    pub use crate::c_qsort_unsafe as c_qsort;
     pub use crate::c_realloc_unsafe as c_realloc;
     pub use crate::c_stderr_unsafe as c_stderr;
     pub use crate::c_stdin_unsafe as c_stdin;
@@ -325,4 +333,5 @@ pub mod unsafe_model {
     pub use crate::swap_unsafe as swap;
     pub use crate::temporary_unsafe as temporary;
     pub use crate::*;
+    pub use std::cell::RefCell;
 }
