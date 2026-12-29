@@ -126,6 +126,8 @@ pub struct FnIr {
     pub is_extern: Option<bool>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub returns_place: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub throws: bool,
 }
 
 impl FnIr {

@@ -685,6 +685,16 @@ bool HasExprRule(const clang::FunctionDecl *decl) {
          (member && exprs_.contains(RuleKeys::Unqualified{member->name}));
 }
 
+bool Throws(const clang::FunctionDecl *decl) {
+  auto key = RuleKeys::GetDeclKey(decl);
+  if (!key) {
+    return false;
+  }
+  auto [begin, end] = exprs_.equal_range(*key);
+  return std::any_of(
+      begin, end, [](const auto &entry) { return entry.second.rule.throws; });
+}
+
 Matcher::Match<TranslationRule::TypeRule> Search(clang::ASTContext &ctx,
                                                  clang::QualType qual_type) {
   auto match = findType(qual_type);

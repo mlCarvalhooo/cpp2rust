@@ -73,6 +73,23 @@ fn reference_marker(ty: &ast::Type) -> Option<ReferenceMarker> {
     }
 }
 
+/// The T of `Result<T, Exc>`, which a rule that may throw a C++ exception returns.
+fn value_of_result(ty: &ast::Type) -> Option<ast::Type> {
+    let (name, segment) = path_segment(ty)?;
+    if name != "Result" {
+        return None;
+    }
+    let mut args = segment.generic_arg_list()?.generic_args();
+    let (value, error) = (args.next()?, args.next()?);
+    if error.syntax().text() != "Exc" {
+        return None;
+    }
+    match value {
+        ast::GenericArg::TypeArg(value) => value.ty(),
+        _ => None,
+    }
+}
+
 fn is_parameter_object(ty: &ast::Type) -> bool {
     path_segment(ty)
         .is_some_and(|(name, _)| name == "ParameterObject" || name == "ParameterObjectUnsafe")
@@ -826,8 +843,16 @@ impl<'a> FnIrBuilder<'a> {
         params
     }
 
+    fn throws(&self) -> bool {
+        self.fn_item
+            .ret_type()
+            .and_then(|ret| ret.ty())
+            .is_some_and(|ty| value_of_result(&ty).is_some())
+    }
+
     fn return_type(&self) -> Option<TypeInfo> {
         let ty = self.fn_item.ret_type()?.ty()?;
+        let ty = value_of_result(&ty).unwrap_or(ty);
         let ty_str = type_text(&ty);
         if ty_str == "()" {
             None
@@ -1199,6 +1224,7 @@ impl<'a> FnIrBuilder<'a> {
             body,
             is_extern: self.is_extern().then_some(true),
             returns_place: self.returns_place(&params),
+            throws: self.throws(),
         };
         ir.validate(&format!("{}:{}", path.display(), fn_name));
         ir

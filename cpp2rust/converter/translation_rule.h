@@ -157,6 +157,8 @@ struct ExprRule {
   bool multi_statement = false;
   bool is_extern = false;
   bool returns_place = false;
+  // Whether the rule returns a Result, whose value is of return_type.
+  bool throws = false;
 
   void dump() const;
   // The parameter that the body assigns a value to, *a0 = ..., if it does

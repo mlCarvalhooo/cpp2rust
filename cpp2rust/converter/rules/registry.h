@@ -74,6 +74,10 @@ std::vector<clang::QualType>
 GetRequirementTypes(const clang::FunctionDecl *method);
 
 bool HasExprRule(const clang::FunctionDecl *decl);
+
+// Whether a rule for a library function that isn't a method returns a Result.
+bool Throws(const clang::FunctionDecl *decl);
+
 bool IsLibcPassthrough(clang::ASTContext &ctx, const clang::Expr *expr);
 bool ReturnsPointer(clang::ASTContext &ctx, const clang::Expr *expr);
 bool ReturnsReference(const clang::Expr *expr);

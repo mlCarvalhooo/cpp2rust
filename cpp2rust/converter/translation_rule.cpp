@@ -652,6 +652,10 @@ ExprRule ParseExprRuleJSON(const llvm::json::Object &obj) {
     ir.returns_place = *v;
   }
 
+  if (auto v = obj.getBoolean("throws")) {
+    ir.throws = *v;
+  }
+
   ir.bounds = ParseBoundsJSON(obj);
 
   if (auto *body = obj.getArray("body")) {

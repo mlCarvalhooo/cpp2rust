@@ -91,12 +91,14 @@ Every type in the Rules IR (in `params`, `return_type`, and type rules) is a
 The two pointer flags are mutually exclusive; the loader rejects a type with
 both set.
 
-An `ExprRule` carries two flags of its own:
+An `ExprRule` carries these flags of its own:
 
 - `multi_statement`: the body has more than one statement, or a statement
   followed by a tail expression, and must be wrapped in a block to stay a single
   expression.
 - `is_extern`: the rule is an extern passthrough declaration and has no body.
+- `throws`: the rule returns `Result<T, Exc>`, as it may throw a C++ exception. Its
+  `return_type` is `T`, and the translated code propagates the exception.
 
 Fields that are false, empty, or unset are omitted from the Rules IR. A `va`
 parameter is never listed in `params`, and a `()` return type is omitted.
@@ -128,8 +130,8 @@ described above) and produces two maps keyed by rule name, one holding
 
 - An `ExprRule` holds the body
   [fragments](#target-ir-ir_unsafejson--ir_refcountjson), the parameter and
-  return `TypeInfo`s, and the two rule-level flags (`multi_statement` and
-  `is_extern`). The name-keyed Rules IR maps become positional vectors:
+  return `TypeInfo`s, and the rule-level flags (`multi_statement`,
+  `is_extern` and `throws`). The name-keyed Rules IR maps become positional vectors:
   parameter `aN` is entry N of `params`, generic `TN` is entry N-1 of `generics`
   (each entry being the bound list). Rules support at most 9 generic parameters
   (`kMaxGenerics`).
